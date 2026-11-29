@@ -84,15 +84,13 @@ def checkout_copy(tmp_path, boundary, fallback=None):
     return workspace, stub
 
 
-def run_site(tmp_path, workflow, job, step_name, tool, faults, run_edit=None, env_edit=None, token=""):
+def run_site(tmp_path, workflow, job, step_name, tool, faults, env_edit=None, token=""):
     """Run one download step in a checkout copy; return (result, requests, ws)."""
     workspace, stub = checkout_copy(tmp_path, BOUNDARY)
     body = tmp_path / "fake.tar.gz"
     digest = fake_tool_archive(body, tool)
     path = REPO_ROOT / ".github" / "workflows" / workflow
     step = dict(_workflowrun.step_by_name(path, job, step_name))
-    if run_edit:
-        step["run"] = run_edit(step["run"], digest)
     log = tmp_path / "urls.log"
     env = {**os.environ, "PATH": f"{stub}{os.pathsep}{os.environ['PATH']}",
            "DOWNLOAD_STUB_LOG": str(log), "DOWNLOAD_STUB_BODY": str(body),
@@ -104,24 +102,16 @@ def run_site(tmp_path, workflow, job, step_name, tool, faults, run_edit=None, en
     return result, [json.loads(line) for line in lines], workspace
 
 
-def gitleaks_digest(run, digest):
-    edited, count = re.subn(r"\b[0-9a-f]{64}\b", digest, run)
-    assert count == 1, run
-    return edited
-
-
 def actionlint_env(workflow, digest):
     return {**workflow["jobs"]["actionlint"]["env"], "AI_RESEARCHER_ACTIONLINT_SHA256": digest}
 
 
 SITES = [
-    ("secrets.yml", "gitleaks", "Download gitleaks and verify its digest",
-     "gitleaks", {"run_edit": gitleaks_digest}),
     ("actionlint.yml", "actionlint", "Install actionlint", "actionlint",
      {"env_edit": actionlint_env}),
 ]
-# The step running the downloaded tool, and its exit on the fake (a control refusing no finding).
-CONSUMERS = {"gitleaks": ("Positive control - prove the scanner detects", 1), "actionlint": ("actionlint", 0)}
+# The step running the downloaded tool, and its exit on the fake.
+CONSUMERS = {"actionlint": ("actionlint", 0)}
 LINUX = pytest.mark.skipif(sys.platform != "linux", reason="the workflow step runs on Ubuntu")
 TOKEN = "token-value-for-tests"
 

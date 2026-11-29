@@ -1,5 +1,12 @@
 # Test-only toolchain, pinned for the same reason as requirements-dev.txt.
 #
+# UNHASHED ON PURPOSE, installed without --require-hashes (unlike
+# requirements-zizmor.txt): these pins name the direct tools only, and their
+# transitives resolve fresh per run so .github/workflows/audit.yml audits the
+# tree as it stands today; hashing it would freeze that tree and the gate
+# would go stale exactly when an advisory lands. The audit.yml header
+# ("NOT HERMETIC, ON PURPOSE") records the trade-off.
+#
 #   pytest — the runner. NOT interchangeable with `unittest discover` here:
 #   tests/ has no __init__.py and the tests do `import build` from the repo
 #   root, so discovery must come from a runner invoked as `python3 -m pytest`
