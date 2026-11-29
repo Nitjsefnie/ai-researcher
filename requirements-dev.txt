@@ -6,6 +6,13 @@
 # The runtime is pure stdlib: build.py, scripts/fetch_aa.py and
 # scripts/diff_aa.py import nothing off PyPI. So these pins plus
 # requirements-test.txt ARE the entire third-party surface of this repo.
+#
+# UNHASHED ON PURPOSE, installed without --require-hashes (unlike
+# requirements-zizmor.txt): these pins name the direct tools only, and their
+# transitives resolve fresh per run so .github/workflows/audit.yml audits the
+# tree as it stands today; hashing it would freeze that tree and the gate
+# would go stale exactly when an advisory lands. The audit.yml header
+# ("NOT HERMETIC, ON PURPOSE") records the trade-off.
 pycodestyle==2.15.0
 pylint==4.1.4
 pyright==1.1.414

@@ -137,7 +137,7 @@ jobs:
     # when the tests leg does.
     if: ${{ !cancelled() && needs.classify.outputs.docs_only != 'true' && needs.classify.outputs.data_only != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     environment: ${{ github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch && format('{0}-push', github.event.repository.default_branch) || '' }}
     permissions:
       # No pull-requests: write: this job checks out the tree, so its
