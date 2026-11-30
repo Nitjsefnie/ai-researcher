@@ -3034,13 +3034,7 @@
   "price1mOutputTokens": null,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "slug": "nemotron-3-5-bolt-e4b-q4km",
-  "genVariants": [
-   {},
-   {
-    "ctx": 131072
-   }
-  ]
+  "slug": "nemotron-3-5-bolt-e4b-q4km"
  },
  {
   "id": "0985ada8-2ed8-404d-bd8b-7357666ce40f",
@@ -9546,33 +9540,6 @@
   "timeToFirstToken": 2.42779244931487,
   "timeToFirstAnswerToken": 49.5547252153694,
   "slug": "quasar-1-2-358b"
- },
- {
-  "id": "17ea162c-86d3-46cb-8809-09fbc658e2aa",
-  "release": {
-   "slug": "mai-code-2",
-   "name": "MAI Code 2"
-  },
-  "name": "MAI Code 2",
-  "shortName": "MAI Code 2",
-  "suffix": null,
-  "deprecated": false,
-  "isReasoning": true,
-  "isOpenWeights": false,
-  "paramClass": null,
-  "priceClass": null,
-  "modelCreatorName": "Microsoft",
-  "modelCreatorColor": "#0078D5",
-  "modelCreatorLogo": "/img/logos/microsoft.svg",
-  "contextWindowTokens": 922000,
-  "intelligenceIndex": null,
-  "omniscience": null,
-  "scores": {},
-  "price1mInputTokens": null,
-  "price1mOutputTokens": null,
-  "cacheHitPrice": null,
-  "cacheWritePrice": null,
-  "slug": "mai-code-2"
  },
  {
   "id": "18721247-4e56-4cf7-9a9d-c71cc60c0961",
@@ -47650,33 +47617,6 @@
   ]
  },
  {
-  "id": "aee60cc7-1cd4-4ab4-a1c9-e4e97c444888",
-  "release": {
-   "slug": "mai-code-2-1",
-   "name": "MAI Code 2.1"
-  },
-  "name": "MAI Code 2.1",
-  "shortName": "MAI Code 2.1",
-  "suffix": null,
-  "deprecated": false,
-  "isReasoning": true,
-  "isOpenWeights": false,
-  "paramClass": null,
-  "priceClass": null,
-  "modelCreatorName": "Microsoft",
-  "modelCreatorColor": "#0078D5",
-  "modelCreatorLogo": "/img/logos/microsoft.svg",
-  "contextWindowTokens": 922000,
-  "intelligenceIndex": null,
-  "omniscience": null,
-  "scores": {},
-  "price1mInputTokens": null,
-  "price1mOutputTokens": null,
-  "cacheHitPrice": null,
-  "cacheWritePrice": null,
-  "slug": "mai-code-2-1"
- },
- {
   "id": "af74f222-05c7-422d-a653-b9c0707c9c72",
   "release": {
    "slug": "molmo-7b-d",
@@ -62811,387 +62751,69 @@
   ]
  },
  {
-  "id": "094ea3e3-ce41-419e-8bd1-723389663158",
+  "id": "17ea162c-86d3-46cb-8809-09fbc658e2aa",
   "release": {
-   "slug": "step-5-preview",
-   "name": "Step 5 Preview",
-   "deprecatedTo": null
+   "slug": "mai-code-2",
+   "name": "MAI Code 2"
   },
-  "name": "Step 5 Preview",
-  "shortName": "Step 5 Preview",
+  "name": "MAI Code 2",
+  "shortName": "MAI Code 2",
   "suffix": null,
   "deprecated": false,
   "isReasoning": true,
-  "isOpenWeights": true,
-  "paramClass": "large",
-  "priceClass": "medium",
-  "modelCreatorName": "StepFun",
-  "modelCreatorColor": "#00F5E7",
-  "modelCreatorLogo": "/img/logos/stepfun.svg",
-  "contextWindowTokens": 1000000,
-  "intelligenceIndex": 28.5161663448339,
-  "omniscience": 16.433333333333334,
-  "scores": {
-   "aa-briefcase": 1421.07,
-   "omniscience-accuracy": 0.3636666666666667,
-   "omniscience-non-hallucination": 0.6867469879518072,
-   "automationbench-aa": 0.5095659419096288,
-   "terminal-bench-science": 0.0238095238095238,
-   "frontiercode-2-0": 0.115833585858586,
-   "hle-diamond": 0.243,
-   "gdp-pdf": 0.148,
-   "terminalbench-4-1": 0.338383838383838,
-   "critpt-v2-hard": 0.325,
-   "aa-analyst-agent": 0.35,
-   "enterprise-ops-gym-aa": 0.4717994628469114,
-   "gdpval-aa-normalized": 1590.29,
-   "aa-3d": 859.1221,
-   "code2video-aa": 820.57,
-   "itbench-aa": 0.555555555555556,
-   "mlcr-aa": 0.183333333333333,
-   "mmmu-pro": 0.763583815028902,
-   "frontiercode": 0.384270666666667,
-   "mka": 0.2757875766102023,
-   "humanitys-last-exam": 0.464782205746061,
-   "artificial-analysis-long-context-reasoning": 0.883333333333333,
-   "scicode": 0.58912037037037,
-   "critpt": 0.208571428571429,
-   "terminalbench-4-0": 0.333333333333333,
-   "apex-agents-aa": 0.379793510324484
-  },
-  "intelligenceIndexCostPerTask": {
-   "cost": {
-    "total": 3.9375867636287922,
-    "input": 3.631209993779991,
-    "nonCacheInput": 0.0043833629,
-    "cacheRead": 1.3568284656341951,
-    "cacheWrite": 2.269998165245796,
-    "output": 0.30637676984880086,
-    "reasoning": 0.2157499165999972,
-    "answer": 0.09062685324880361
-   },
-   "evaluations": [
-    {
-     "slug": "aa-briefcase",
-     "weightedCostPerTask": 0.586602573932458
-    },
-    {
-     "slug": "automationbench-aa",
-     "weightedCostPerTask": 0.014895837536545045
-    },
-    {
-     "slug": "terminalbench-4-1",
-     "weightedCostPerTask": 0.8689305011976118
-    },
-    {
-     "slug": "frontiercode-2-0",
-     "weightedCostPerTask": 0.5381023104855841
-    },
-    {
-     "slug": "omniscience",
-     "weightedCostPerTask": 0.0022088697299999997
-    },
-    {
-     "slug": "gdp-pdf",
-     "weightedCostPerTask": 0.00610940525
-    },
-    {
-     "slug": "hle-diamond",
-     "weightedCostPerTask": 0.007971366210000002
-    },
-    {
-     "slug": "critpt-v2-hard",
-     "weightedCostPerTask": 0.0442117115964623
-    },
-    {
-     "slug": "terminal-bench-science",
-     "weightedCostPerTask": 1.8685541876901306
-    }
-   ]
-  },
-  "intelligenceIndexTimePerTask": 1424.4206825949707,
-  "price1mInputTokens": 1,
-  "price1mOutputTokens": 2.7,
-  "cacheHitPrice": 0.1,
+  "isOpenWeights": false,
+  "paramClass": null,
+  "priceClass": null,
+  "modelCreatorName": "Microsoft",
+  "modelCreatorColor": "#0078D5",
+  "modelCreatorLogo": "/img/logos/microsoft.svg",
+  "contextWindowTokens": 922000,
+  "intelligenceIndex": null,
+  "omniscience": null,
+  "scores": {},
+  "price1mInputTokens": null,
+  "price1mOutputTokens": null,
+  "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "outputSpeed": 79.6624754949895,
-  "timeToFirstToken": 22.2468029616563,
-  "timeToFirstAnswerToken": 54.4944415782214,
-  "slug": "step-5-preview",
-  "chartDefaultSelected": false,
-  "chartHighlighted": false,
-  "releaseDate": "2026-09-18",
-  "knowledgeCutoffDate": null,
-  "openSourceCategorization": "commercial-license",
-  "parameters": 600,
-  "inferenceParametersActiveBillions": 27,
-  "sizeClass": "large",
-  "licenseName": "StepFun Model License 1.0",
-  "licenseUrl": "https://huggingface.co/stepfun-ai/Step-5-Preview/blob/main/LICENSE.txt",
-  "modelWeightsSourceUrl": "https://huggingface.co/stepfun-ai/Step-5-Preview",
-  "microevalsEnabled": true,
-  "progressIndex": 316.136044016887,
-  "capabilities": {
-   "financeAndAccounting": 40.5321595936584,
-   "strategyAndOps": 44.2400772434679,
-   "legal": 38.6219118437647,
-   "healthcareAndMedical": 39.9119224364554,
-   "engineering": 36.9791759199134,
-   "economics": 38.5605666666667
-  },
-  "omniscienceAccuracy": 0.3636666666666667,
-  "omniscienceHallucinationRate": 0.3132530120481928,
-  "mlcrOverall": 0.183333333333333,
-  "gdpPdfAllPass": 0.148,
-  "gdpval": 1590.29,
-  "gdpvalInterval": {
-   "lower": 1568.49,
-   "upper": 1612.1
-  },
-  "itBenchSre": 0.555555555555556,
-  "tau2": null,
-  "tauBanking": null,
-  "terminalbenchHard": null,
-  "terminalBench21": null,
-  "terminalBench40": 0.333333333333333,
-  "terminalBench41": 0.338383838383838,
-  "frontierCode": 0.384270666666667,
-  "frontierCode20": 0.115833585858586,
-  "terminalBenchScience": 0.0238095238095238,
-  "healthbench": null,
-  "vials": null,
-  "mkaClimbWsr": 0.2757875766102023,
-  "frontierphysics": null,
-  "healthbenchProfessional": null,
-  "hleDiamond": 0.243,
-  "critptAgenticHard": 0.325,
-  "scicode": 0.58912037037037,
-  "lcr": 0.883333333333333,
-  "ifbench": null,
-  "hle": 0.464782205746061,
-  "gpqa": null,
-  "critpt": 0.208571428571429,
-  "apexAgents": 0.379793510324484,
-  "mmmuPro": 0.763583815028902,
-  "livecodebench": null,
-  "aime25": null,
-  "analystAgent": 0.35,
-  "automationBenchPartialScore": 0.5095659419096288,
-  "enterpriseOpsGym": 0.4717994628469114,
-  "cacheHitDiscountPercent": 0.9,
-  "pricePer1k1mpImages": null,
-  "price1mBlended0To3To1": 1.425,
-  "price1mBlended7To2To1": 0.54,
-  "price1mBlended0To1To1": 1.85,
-  "price1mBlended100To1To1": 0.13431372549019607,
-  "price1mBlended0To100To1": 1.0168316831683168,
-  "intelligenceIndexCost": {
-   "total": 2624.41420352761,
-   "input": 2276.90134532761,
-   "nonCacheInput": 9.452014,
-   "cacheRead": 835.6254604080434,
-   "cacheWrite": 1431.8238709195666,
-   "output": 347.5128582,
-   "reasoning": 273.6461016,
-   "answer": 73.8667566
-  },
-  "canonicalIntelligenceIndexTokenCount": {
-   "input": 9797530489,
-   "output": 128708466,
-   "answer": 27358058,
-   "reasoning": 101350408
-  },
-  "intelligenceIndexOutputTokensPerTask": {
-   "reasoning": 79907.37651851749,
-   "answer": 33565.50120326059,
-   "output": 113472.87772177807
-  },
-  "openness": {
-   "opennessIndex": 33.333333333333336,
-   "modelAvailability": 4,
-   "transparencyMethodology": 2,
-   "transparencyPostTrainingData": 0,
-   "transparencyPreTrainingData": 0
-  },
-  "briefcaseBreakdown": {
-   "overall": {
-    "elo": 1421.07,
-    "lower95ci": 1411.21,
-    "upper95ci": 1430.25
-   }
-  },
-  "aa3dElo": 859.1221,
-  "aa3dEloInterval": {
-   "lower": 831.048,
-   "upper": 887.1962
-  },
-  "code2videoElo": 820.57,
-  "code2videoEloInterval": {
-   "lower": 799.2,
-   "upper": 841.94
-  },
-  "personalityBench": {
-   "scores": {
-    "lexicallyVaried": 731.97,
-    "eloquent": 1078.36,
-    "literate": 798.45,
-    "naturalSounding": 836.33,
-    "metaphorical": 1155.07,
-    "structured": 862.49,
-    "scannable": 1249.44,
-    "summarizesBottomLine": 1084.39,
-    "answerFirst": 1000.69,
-    "informationDense": 1055.3,
-    "evidenceBased": 793.47,
-    "resourceSpecific": 1538.72,
-    "providesActionableGuidance": 1352.33,
-    "pragmatic": 961.18,
-    "truthful": 558.66,
-    "admitsUncertainty": 655.55,
-    "disclaimsWithAssumptions": 722.34,
-    "flagsNuances": 914.61,
-    "sycophantic": 990.06,
-    "friendly": 899.63,
-    "humorous": 855.15,
-    "sincere": 662.69,
-    "emotionallyIntelligent": 914.47,
-    "direct": 763.43,
-    "confident": 1163.66,
-    "opinionated": 1095.18,
-    "constructivelyPushesBack": 1100.24,
-    "creative": 993.14,
-    "openEnded": 645.92,
-    "slop": 1439.19
-   },
-   "indexScores": {
-    "expressiveness": 35.859154929577464,
-    "organization": 95.8169014084507,
-    "informativeness": 58.16901408450704,
-    "transparency": 42.83098591549296,
-    "warmth": 38.647887323943664,
-    "conviction": 58.16901408450704,
-    "imagination": 34.46478873239437,
-    "slop": 55.38028169014085
-   },
-   "indexIntervals": {
-    "expressiveness": {
-     "lower": 31,
-     "upper": 39
-    },
-    "organization": {
-     "lower": 90,
-     "upper": 98
-    },
-    "informativeness": {
-     "lower": 54,
-     "upper": 63
-    },
-    "transparency": {
-     "lower": 32,
-     "upper": 51
-    },
-    "warmth": {
-     "lower": 34,
-     "upper": 42
-    },
-    "conviction": {
-     "lower": 54,
-     "upper": 66
-    },
-    "imagination": {
-     "lower": 29,
-     "upper": 42
-    },
-    "slop": {
-     "lower": 53,
-     "upper": 56
-    }
-   }
-  },
-  "personalityBenchMeans": {
-   "charCount": 3227.47444444444,
-   "wordCount": 490.393333333333,
-   "sentenceCount": 37.51,
-   "paragraphCount": 12.1266666666667,
-   "avgSentenceLength": 14.2784563676977,
-   "listCount": 3.41777777777778,
-   "headingCount": 4.28444444444444,
-   "tableCount": 0.157777777777778,
-   "emDashCount": 2.70888888888889,
-   "contractionCount": 7.98111111111111,
-   "exclamationCount": 0.0244444444444444,
-   "questionCount": 2.82444444444444,
-   "parentheticalCount": 2.71444444444444,
-   "quoteCount": 10.9255555555556,
-   "colonCount": 9.00444444444445,
-   "ellipsisCount": 0.117777777777778,
-   "boldCount": 11.5388888888889,
-   "italicsCount": 1.82555555555556,
-   "emojiCount": 0.01,
-   "acronymCount": 2.86666666666667,
-   "endsWithQuestion": 0.0177777777777778
-  },
-  "headline": {
-   "outputSpeed": 79.6624754949895,
-   "timeToFirstToken": 22.2468029616563,
-   "timeToFirstAnswerToken": 54.4944415782214
-  },
-  "multiTurn": {
-   "timeToFirstToken": 7.6846418147039
-  },
-  "workloads": {
-   "1k": {
-    "timeToFirstToken": 4.58637849565794
-   },
-   "10k": {
-    "timeToFirstToken": 7.23058111836838
-   },
-   "100k": {
-    "timeToFirstToken": 98.6099327118
-   }
-  },
-  "performanceDataSource": {
-   "type": "firstParty",
-   "providerName": "StepFun"
-  },
-  "priceDataSource": {
-   "type": "firstParty",
-   "providerName": "StepFun"
-  },
-  "creator": {
-   "id": "ce2e2e8b-7a22-4020-98ec-8ef71000dd42",
-   "slug": "stepfun",
-   "name": "StepFun",
-   "logo": "/img/logos/stepfun.svg",
-   "color": "#00F5E7",
-   "country": "cn"
-  },
-  "hosts": [
-   {
-    "slug": "stepfun",
-    "name": "StepFun",
-    "logo": "/img/logos/stepfun.svg"
-   }
-  ],
-  "inputModalityText": true,
-  "inputModalityImage": true,
-  "inputModalitySpeech": false,
-  "inputModalityVideo": false,
-  "outputModalityText": true,
-  "outputModalityImage": false,
-  "outputModalitySpeech": false,
-  "outputModalityVideo": false,
-  "gdpvalCostPerTask": 1.5362192126006218,
+  "slug": "mai-code-2",
   "crossRunMerged": true,
   "genVariants": [
    {
-    "ii": 28.5161663448339,
-    "cost": 3.9375867636287922,
-    "gdpval": 1590.29,
-    "gdpvalCost": 1.5362192126006218,
-    "ctx": 1000000,
-    "pin": 1,
-    "pout": 2.7
+    "ctx": 922000
+   },
+   {}
+  ]
+ },
+ {
+  "id": "aee60cc7-1cd4-4ab4-a1c9-e4e97c444888",
+  "release": {
+   "slug": "mai-code-2-1",
+   "name": "MAI Code 2.1"
+  },
+  "name": "MAI Code 2.1",
+  "shortName": "MAI Code 2.1",
+  "suffix": null,
+  "deprecated": false,
+  "isReasoning": true,
+  "isOpenWeights": false,
+  "paramClass": null,
+  "priceClass": null,
+  "modelCreatorName": "Microsoft",
+  "modelCreatorColor": "#0078D5",
+  "modelCreatorLogo": "/img/logos/microsoft.svg",
+  "contextWindowTokens": 922000,
+  "intelligenceIndex": null,
+  "omniscience": null,
+  "scores": {},
+  "price1mInputTokens": null,
+  "price1mOutputTokens": null,
+  "cacheHitPrice": null,
+  "cacheWritePrice": null,
+  "slug": "mai-code-2-1",
+  "crossRunMerged": true,
+  "genVariants": [
+   {
+    "ctx": 922000
    },
    {}
   ]
