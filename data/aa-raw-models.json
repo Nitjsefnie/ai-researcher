@@ -61978,6 +61978,240 @@
   ]
  },
  {
+  "id": "ba83cb41-370c-4331-9e7e-3074d6cc66c4",
+  "slug": "inkling-high",
+  "name": "Inkling (High)",
+  "shortName": "Inkling (high)",
+  "suffix": "High",
+  "chartDefaultSelected": false,
+  "chartHighlighted": false,
+  "releaseDate": "2026-07-15",
+  "knowledgeCutoffDate": null,
+  "isReasoning": true,
+  "effort": {
+   "slug": "high",
+   "label": "high",
+   "level": 40
+  },
+  "release": {
+   "slug": "inkling",
+   "name": "Inkling",
+   "deprecatedTo": null,
+   "defaultEffort": {
+    "slug": "high",
+    "label": "high"
+   }
+  },
+  "deprecated": false,
+  "isOpenWeights": true,
+  "openSourceCategorization": "permissive",
+  "parameters": 975,
+  "inferenceParametersActiveBillions": 41,
+  "sizeClass": "large",
+  "contextWindowTokens": 1000000,
+  "licenseName": "Apache 2.0",
+  "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+  "modelWeightsSourceUrl": "https://huggingface.co/thinkingmachines/Inkling",
+  "microevalsEnabled": false,
+  "intelligenceIndex": 11.0316478809701,
+  "progressIndex": 268.109250712594,
+  "capabilities": {
+   "financeAndAccounting": 21.8812144797959,
+   "strategyAndOps": 17.6198095383326,
+   "legal": 21.6912593976616,
+   "engineering": 20.2008643939394,
+   "economics": 23.8477666666667
+  },
+  "omniscience": -5.2,
+  "omniscienceAccuracy": 0.38233333333333336,
+  "omniscienceHallucinationRate": 0.7031840259039396,
+  "gdpPdfAllPass": 0.13,
+  "gdpval": null,
+  "itBenchSre": null,
+  "tau2": null,
+  "tauBanking": null,
+  "terminalbenchHard": null,
+  "terminalBench21": null,
+  "terminalBench40": 0.00505050505050505,
+  "terminalBench41": 0.00505050505050505,
+  "frontierCode": null,
+  "frontierCode20": 0.0283247474747475,
+  "terminalBenchScience": 0,
+  "healthbench": null,
+  "vials": null,
+  "mkaClimbWsr": null,
+  "frontierphysics": null,
+  "healthbenchProfessional": null,
+  "hleDiamond": 0.098,
+  "critptAgenticHard": 0.11,
+  "scicode": null,
+  "lcr": null,
+  "ifbench": null,
+  "hle": null,
+  "gpqa": null,
+  "critpt": null,
+  "apexAgents": null,
+  "mmmuPro": 0.698265895953757,
+  "livecodebench": null,
+  "aime25": null,
+  "analystAgent": null,
+  "automationBenchPartialScore": 0.025661682906041285,
+  "price1mInputTokens": 1,
+  "price1mOutputTokens": 4.05,
+  "cacheHitPrice": 0.17,
+  "cacheHitDiscountPercent": 0.83,
+  "pricePer1k1mpImages": null,
+  "price1mBlended0To3To1": 1.7625,
+  "price1mBlended7To2To1": 0.724,
+  "price1mBlended0To1To1": 2.525,
+  "price1mBlended100To1To1": 0.2161764705882353,
+  "price1mBlended0To100To1": 1.0301980198019802,
+  "intelligenceIndexTimePerTask": 237.97711765467795,
+  "intelligenceIndexCost": {
+   "total": 612.2167288916048,
+   "input": 457.28228194160477,
+   "nonCacheInput": 8.091414,
+   "cacheRead": 368.24540968665923,
+   "cacheWrite": 80.94545825494554,
+   "output": 154.93444695,
+   "reasoning": 124.52600609999999,
+   "answer": 30.40844085
+  },
+  "intelligenceIndexCostPerTask": {
+   "cost": {
+    "total": 0.6169624656051849,
+    "input": 0.5203336774342449,
+    "nonCacheInput": 0.00367732665,
+    "cacheRead": 0.4274695594916988,
+    "cacheWrite": 0.08918679129254607,
+    "output": 0.09662878817094,
+    "reasoning": 0.056363758225848534,
+    "answer": 0.040265029945091485
+   },
+   "evaluations": [
+    {
+     "slug": "aa-briefcase",
+     "weightedCostPerTask": 0.07462970834526353
+    },
+    {
+     "slug": "automationbench-aa",
+     "weightedCostPerTask": 0.006842357023049975
+    },
+    {
+     "slug": "terminalbench-4-1",
+     "weightedCostPerTask": 0.1002981326332021
+    },
+    {
+     "slug": "frontiercode-2-0",
+     "weightedCostPerTask": 0.2758003743738166
+    },
+    {
+     "slug": "omniscience",
+     "weightedCostPerTask": 0.00127222249
+    },
+    {
+     "slug": "gdp-pdf",
+     "weightedCostPerTask": 0.005401191875
+    },
+    {
+     "slug": "hle-diamond",
+     "weightedCostPerTask": 0.006551560485000002
+    },
+    {
+     "slug": "critpt-v2-hard",
+     "weightedCostPerTask": 0.027629441273024496
+    },
+    {
+     "slug": "terminal-bench-science",
+     "weightedCostPerTask": 0.11853747710682813
+    }
+   ]
+  },
+  "canonicalIntelligenceIndexTokenCount": {
+   "input": 2255186341,
+   "output": 38255419,
+   "answer": 7508257,
+   "reasoning": 30747162
+  },
+  "intelligenceIndexOutputTokensPerTask": {
+   "reasoning": 13916.977339715686,
+   "answer": 9941.982702491725,
+   "output": 23858.96004220741
+  },
+  "openness": {
+   "opennessIndex": 38.888888888888886,
+   "modelAvailability": 6,
+   "transparencyMethodology": 1,
+   "transparencyPostTrainingData": 0,
+   "transparencyPreTrainingData": 0
+  },
+  "briefcaseBreakdown": {
+   "overall": {
+    "elo": 820.65,
+    "lower95ci": 810.84,
+    "upper95ci": 830.92
+   }
+  },
+  "headline": {
+   "outputSpeed": 100.25737044529,
+   "timeToFirstToken": 1.66807296164178,
+   "timeToFirstAnswerToken": 11.0379256338415
+  },
+  "multiTurn": {
+   "timeToFirstToken": 1.24710918121666
+  },
+  "workloads": {
+   "1k": {
+    "timeToFirstToken": 2.14019334538237
+   },
+   "10k": {
+    "timeToFirstToken": 2.45884391917653
+   }
+  },
+  "performanceDataSource": {
+   "type": "firstParty",
+   "providerName": "Thinking Machines"
+  },
+  "priceDataSource": {
+   "type": "firstParty",
+   "providerName": "Thinking Machines"
+  },
+  "creator": {
+   "id": "8f3f9fdd-e42f-4814-a35e-5da1925b539b",
+   "slug": "thinking-machines",
+   "name": "Thinking Machines",
+   "logo": "/img/logos/thinking-machines.svg",
+   "color": "#676767",
+   "country": "us"
+  },
+  "hosts": [
+   {
+    "slug": "thinking-machines",
+    "name": "Thinking Machines",
+    "logo": "/img/logos/thinking-machines.svg"
+   }
+  ],
+  "inputModalityText": true,
+  "inputModalityImage": true,
+  "inputModalitySpeech": true,
+  "inputModalityVideo": false,
+  "outputModalityText": true,
+  "outputModalityImage": false,
+  "outputModalitySpeech": false,
+  "outputModalityVideo": false,
+  "modelCreatorName": "Thinking Machines",
+  "genVariants": [
+   {},
+   {
+    "ii": 11.0316478809701,
+    "cost": 0.6169624656051849,
+    "ctx": 1000000,
+    "pin": 1,
+    "pout": 4.05
+   }
+  ]
+ },
+ {
   "id": "27b24366-fd1a-44b7-8011-e24d7501318d",
   "slug": "mistral-large-4-medium",
   "name": "Mistral Large 4 (Medium)",
