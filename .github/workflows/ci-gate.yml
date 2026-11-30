@@ -23,9 +23,9 @@ name: ci gate
 # TRIGGER OWNERSHIP. The seven gate workflows below are called as
 # reusable workflows. The other callees keep `workflow_call`, their crons
 # (audit daily, codeql weekly) and, where configured, `workflow_dispatch`.
-# The size-baseline callee also runs independently on pull requests and
-# main/master pushes; the other callees have no `push` or `pull_request`
-# trigger. Each callee keeps its own `permissions:` blocks and concurrency group.
+# The size-baseline callee also runs on pull requests and main/master
+# pushes, audit on any push or pull request; the rest have no `push` or
+# `pull_request` trigger. Each callee keeps its own `permissions:` blocks and concurrency group.
 # One leg is a job of this workflow, not a callee: `report`, the
 # test-ratchet job that merges the tests leg's coverage, gates it and
 # commits the raised records with the main-push environment's deploy key,
@@ -38,8 +38,8 @@ name: ci gate
 # one group per pull request, per pushed SHA on push, or per ref for
 # standalone schedule/dispatch runs. A later push's legs run in their
 # own groups and never cancel an earlier push's legs, at any
-# stage. The size callee separates called runs by run ID and standalone
-# runs by ref, push runs by SHA too. Pull-request supersession cancels
+# stage. Size and audit split called runs by run ID, standalone runs
+# by ref, push runs by SHA too. Pull-request supersession cancels
 # the older run. A
 # run-level cancel remains DELIBERATE: the aggregate carries
 # `if: always()` and aggregate_gate.py folds a cancelled result as a

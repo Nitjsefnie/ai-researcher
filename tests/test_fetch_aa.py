@@ -1120,7 +1120,7 @@ class PageFetchRetryTests(unittest.TestCase):
 class TransportErrorClassifierTests(unittest.TestCase):
     """The page-retry classifier's verdicts, at the fetch_html boundary
     itself: which answers are transient (retried to the bound) and which
-    are final (attempt 1 refuses). The status table is audit.yml's
+    are final (attempt 1 refuses). The status table is dependency-audit's
     pip-audit retry (issue #128, PR #142) transplanted: 429 rides with the
     5xx family, every other 4xx fails fast."""
 
