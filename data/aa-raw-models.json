@@ -1363,7 +1363,7 @@
   "intelligenceIndex": 30.8700572653482,
   "omniscience": 18.633333333333333,
   "scores": {
-   "aa-briefcase": 1435.93,
+   "aa-briefcase": 1435.8,
    "omniscience-accuracy": 0.45766666666666667,
    "omniscience-non-hallucination": 0.49969268592501537,
    "automationbench-aa": 0.5490962996121462,
@@ -1373,7 +1373,7 @@
    "gdp-pdf": 0.202,
    "terminalbench-4-1": 0.303030303030303,
    "critpt-v2-hard": 0.335,
-   "gdpval-aa-normalized": 1325.86,
+   "gdpval-aa-normalized": 1325.95,
    "mlcr-aa": 0.177777777777778,
    "frontiercode": 0.293075666666667,
    "humanitys-last-exam": 0.39805375347544,
@@ -3228,79 +3228,79 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 731.88,
-    "eloquent": 1079.09,
-    "literate": 798.08,
-    "naturalSounding": 835.85,
-    "metaphorical": 1156.06,
-    "structured": 862.08,
-    "scannable": 1249.65,
-    "summarizesBottomLine": 1086.22,
-    "answerFirst": 1004.91,
-    "informationDense": 1055.95,
-    "evidenceBased": 793.06,
-    "resourceSpecific": 1538.99,
-    "providesActionableGuidance": 1351.72,
-    "pragmatic": 960.92,
-    "truthful": 559.61,
-    "admitsUncertainty": 652.89,
-    "disclaimsWithAssumptions": 721.8,
-    "flagsNuances": 917.36,
-    "sycophantic": 990.64,
-    "friendly": 898.05,
-    "humorous": 855.3,
-    "sincere": 666.65,
-    "emotionallyIntelligent": 914.51,
-    "direct": 754.92,
-    "confident": 1165.07,
-    "opinionated": 1091.94,
-    "constructivelyPushesBack": 1100.33,
-    "creative": 995.97,
-    "openEnded": 650.16,
-    "slop": 1449.53
+    "lexicallyVaried": 731.97,
+    "eloquent": 1078.36,
+    "literate": 798.45,
+    "naturalSounding": 836.33,
+    "metaphorical": 1155.07,
+    "structured": 862.49,
+    "scannable": 1249.44,
+    "summarizesBottomLine": 1084.39,
+    "answerFirst": 1000.69,
+    "informationDense": 1055.3,
+    "evidenceBased": 793.47,
+    "resourceSpecific": 1538.72,
+    "providesActionableGuidance": 1352.33,
+    "pragmatic": 961.18,
+    "truthful": 558.66,
+    "admitsUncertainty": 655.55,
+    "disclaimsWithAssumptions": 722.34,
+    "flagsNuances": 914.61,
+    "sycophantic": 990.06,
+    "friendly": 899.63,
+    "humorous": 855.15,
+    "sincere": 662.69,
+    "emotionallyIntelligent": 914.47,
+    "direct": 763.43,
+    "confident": 1163.66,
+    "opinionated": 1095.18,
+    "constructivelyPushesBack": 1100.24,
+    "creative": 993.14,
+    "openEnded": 645.92,
+    "slop": 1439.19
    },
    "indexScores": {
-    "expressiveness": 31.461538461538463,
-    "organization": 96.95384615384616,
-    "informativeness": 60.4,
-    "transparency": 48.215384615384615,
-    "warmth": 34.50769230769231,
-    "conviction": 57.35384615384615,
-    "imagination": 36.03076923076923,
-    "slop": 52.784615384615385
+    "expressiveness": 35.859154929577464,
+    "organization": 95.8169014084507,
+    "informativeness": 58.16901408450704,
+    "transparency": 42.83098591549296,
+    "warmth": 38.647887323943664,
+    "conviction": 58.16901408450704,
+    "imagination": 34.46478873239437,
+    "slop": 55.38028169014085
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 27,
-     "upper": 35
+     "lower": 31,
+     "upper": 39
     },
     "organization": {
-     "lower": 91,
+     "lower": 90,
      "upper": 98
     },
     "informativeness": {
-     "lower": 55,
-     "upper": 64
+     "lower": 54,
+     "upper": 63
     },
     "transparency": {
-     "lower": 35,
-     "upper": 55
+     "lower": 32,
+     "upper": 51
     },
     "warmth": {
-     "lower": 30,
-     "upper": 38
+     "lower": 34,
+     "upper": 42
     },
     "conviction": {
-     "lower": 53,
+     "lower": 54,
      "upper": 66
     },
     "imagination": {
-     "lower": 32,
-     "upper": 46
+     "lower": 29,
+     "upper": 42
     },
     "slop": {
-     "lower": 52,
-     "upper": 54
+     "lower": 53,
+     "upper": 56
     }
    }
   },
@@ -5945,7 +5945,7 @@
   "intelligenceIndex": 12.5286749220451,
   "omniscience": -1.5,
   "scores": {
-   "aa-briefcase": 833.56,
+   "aa-briefcase": 835.21,
    "omniscience-accuracy": 0.393,
    "omniscience-non-hallucination": 0.3278418451400329,
    "automationbench-aa": 0.04984889684475201,
@@ -5958,7 +5958,7 @@
    "aa-analyst-agent": 0.2375,
    "harvey-lab-aa": 0,
    "enterprise-ops-gym-aa": 0.37958818263205013,
-   "gdpval-aa-normalized": 1080.53,
+   "gdpval-aa-normalized": 1080.74,
    "aa-3d": 591.353,
    "code2video-aa": 466.99,
    "mlcr-aa": 0.0611111111111111,
@@ -6063,10 +6063,10 @@
   "mlcrOverall": 0.0611111111111111,
   "harveyLab": 0,
   "gdpPdfAllPass": 0.128,
-  "gdpval": 1080.53,
+  "gdpval": 1080.74,
   "gdpvalInterval": {
-   "lower": 1059.4,
-   "upper": 1101.66
+   "lower": 1059.65,
+   "upper": 1101.83
   },
   "itBenchSre": null,
   "tau2": null,
@@ -6135,9 +6135,9 @@
   },
   "briefcaseBreakdown": {
    "overall": {
-    "elo": 833.56,
-    "lower95ci": 825.31,
-    "upper95ci": 841.11
+    "elo": 835.21,
+    "lower95ci": 826.99,
+    "upper95ci": 842.79
    },
    "rubricPassRate": 0.19292929292929292,
    "analyticalQuality": {
@@ -6163,79 +6163,79 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 1232.65,
-    "eloquent": 1328.28,
-    "literate": 856,
-    "naturalSounding": 862.62,
-    "metaphorical": 1674.31,
-    "structured": 845.95,
-    "scannable": 1354.9,
-    "summarizesBottomLine": 1140.7,
-    "answerFirst": 872.06,
-    "informationDense": 1387.65,
-    "evidenceBased": 1063.14,
-    "resourceSpecific": 1554.83,
-    "providesActionableGuidance": 1249.37,
-    "pragmatic": 1050.4,
-    "truthful": 454.4,
-    "admitsUncertainty": 583.22,
-    "disclaimsWithAssumptions": 871.82,
-    "flagsNuances": 1009.6,
-    "sycophantic": 846.37,
-    "friendly": 947.87,
-    "humorous": 1016.05,
-    "sincere": 697.2,
-    "emotionallyIntelligent": 893.64,
-    "direct": 705.7,
-    "confident": 1137.07,
-    "opinionated": 1080.83,
-    "constructivelyPushesBack": 1371.01,
-    "creative": 1229.91,
-    "openEnded": 867.98,
-    "slop": 1516.53
+    "lexicallyVaried": 1233.32,
+    "eloquent": 1331.53,
+    "literate": 857.28,
+    "naturalSounding": 863.07,
+    "metaphorical": 1668.98,
+    "structured": 845.74,
+    "scannable": 1354.68,
+    "summarizesBottomLine": 1144.11,
+    "answerFirst": 872.3,
+    "informationDense": 1387.18,
+    "evidenceBased": 1061.4,
+    "resourceSpecific": 1554.25,
+    "providesActionableGuidance": 1249.55,
+    "pragmatic": 1049.36,
+    "truthful": 454.57,
+    "admitsUncertainty": 586.25,
+    "disclaimsWithAssumptions": 871,
+    "flagsNuances": 1006.64,
+    "sycophantic": 846.36,
+    "friendly": 948.7,
+    "humorous": 1014.44,
+    "sincere": 695.01,
+    "emotionallyIntelligent": 894.5,
+    "direct": 715.25,
+    "confident": 1136.06,
+    "opinionated": 1080.89,
+    "constructivelyPushesBack": 1372.01,
+    "creative": 1226.52,
+    "openEnded": 869.49,
+    "slop": 1502.82
    },
    "indexScores": {
-    "expressiveness": 80.2,
-    "organization": 95.43076923076923,
-    "informativeness": 72.58461538461539,
-    "transparency": 66.49230769230769,
-    "warmth": 45.16923076923077,
-    "conviction": 71.06153846153846,
-    "imagination": 75.63076923076923,
-    "slop": 54.30769230769231
+    "expressiveness": 80.47887323943662,
+    "organization": 97.21126760563381,
+    "informativeness": 72.11267605633803,
+    "transparency": 62.352112676056336,
+    "warmth": 48.40845070422535,
+    "conviction": 70.71830985915493,
+    "imagination": 76.29577464788733,
+    "slop": 56.774647887323944
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 75,
+     "lower": 76,
      "upper": 86
     },
     "organization": {
      "lower": 89,
-     "upper": 98
+     "upper": 99
     },
     "informativeness": {
-     "lower": 70,
+     "lower": 69,
      "upper": 76
     },
     "transparency": {
-     "lower": 57,
-     "upper": 72
+     "lower": 54,
+     "upper": 68
     },
     "warmth": {
-     "lower": 38,
-     "upper": 51
+     "lower": 42,
+     "upper": 54
     },
     "conviction": {
-     "lower": 62,
-     "upper": 82
+     "lower": 61,
+     "upper": 81
     },
     "imagination": {
-     "lower": 66,
-     "upper": 80
+     "lower": 65,
+     "upper": 81
     },
     "slop": {
-     "lower": 54,
-     "upper": 58
+     "lower": 56,
+     "upper": 60
     }
    }
   },
@@ -7493,7 +7493,7 @@
   "intelligenceIndex": 26.8287082454669,
   "omniscience": -10.833333333333334,
   "scores": {
-   "aa-briefcase": 1489.33,
+   "aa-briefcase": 1488.26,
    "omniscience-accuracy": 0.272,
    "omniscience-non-hallucination": 0.47756410256410253,
    "automationbench-aa": 0.6405168250285657,
@@ -7503,7 +7503,7 @@
    "gdp-pdf": 0.09,
    "terminalbench-4-1": 0.237373737373737,
    "critpt-v2-hard": 0.295,
-   "gdpval-aa-normalized": 1615.72,
+   "gdpval-aa-normalized": 1615.65,
    "code2video-aa": 1051.56,
    "mlcr-aa": 0.116666666666667,
    "mmmu-pro": 0.730635838150289,
@@ -7598,10 +7598,10 @@
   "omniscienceHallucinationRate": 0.5224358974358975,
   "mlcrOverall": 0.116666666666667,
   "gdpPdfAllPass": 0.09,
-  "gdpval": 1615.72,
+  "gdpval": 1615.65,
   "gdpvalInterval": {
-   "lower": 1595.77,
-   "upper": 1635.67
+   "lower": 1595.81,
+   "upper": 1635.5
   },
   "itBenchSre": null,
   "tau2": null,
@@ -7669,9 +7669,9 @@
   },
   "briefcaseBreakdown": {
    "overall": {
-    "elo": 1489.33,
-    "lower95ci": 1481.29,
-    "upper95ci": 1498.69
+    "elo": 1488.26,
+    "lower95ci": 1479.83,
+    "upper95ci": 1496.85
    },
    "rubricPassRate": 0.5179119754350051,
    "analyticalQuality": {
@@ -7692,75 +7692,75 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 777.55,
-    "eloquent": 885.81,
-    "literate": 531.88,
-    "naturalSounding": 585.62,
-    "metaphorical": 1175.23,
-    "structured": 672.02,
-    "scannable": 1528.55,
-    "summarizesBottomLine": 890.05,
-    "answerFirst": 650.22,
-    "informationDense": 1022.07,
-    "evidenceBased": 819.92,
-    "resourceSpecific": 1435.04,
-    "providesActionableGuidance": 722.2,
-    "pragmatic": 631.16,
-    "truthful": 279.5,
-    "admitsUncertainty": 700.61,
-    "disclaimsWithAssumptions": 609.25,
-    "flagsNuances": 721,
-    "sycophantic": 1028.94,
-    "friendly": 1005.18,
-    "humorous": 858.87,
-    "sincere": 583.56,
-    "emotionallyIntelligent": 796.39,
-    "direct": 694.98,
-    "confident": 740.35,
-    "opinionated": 737.26,
-    "constructivelyPushesBack": 1055.6,
-    "creative": 874.19,
-    "openEnded": 1035.83,
-    "slop": 1671.11
+    "lexicallyVaried": 777.65,
+    "eloquent": 888.17,
+    "literate": 531.56,
+    "naturalSounding": 586.23,
+    "metaphorical": 1177.07,
+    "structured": 669.48,
+    "scannable": 1528.29,
+    "summarizesBottomLine": 892.49,
+    "answerFirst": 647.09,
+    "informationDense": 1021.19,
+    "evidenceBased": 818.98,
+    "resourceSpecific": 1431.06,
+    "providesActionableGuidance": 722.36,
+    "pragmatic": 638.79,
+    "truthful": 281.88,
+    "admitsUncertainty": 701.7,
+    "disclaimsWithAssumptions": 609.84,
+    "flagsNuances": 723.85,
+    "sycophantic": 1027.75,
+    "friendly": 1007.63,
+    "humorous": 860.05,
+    "sincere": 580.18,
+    "emotionallyIntelligent": 796.3,
+    "direct": 693.17,
+    "confident": 740.11,
+    "opinionated": 742.86,
+    "constructivelyPushesBack": 1056.95,
+    "creative": 873.89,
+    "openEnded": 1039.62,
+    "slop": 1662.16
    },
    "indexScores": {
-    "expressiveness": 16.230769230769234,
-    "organization": 31.461538461538463,
-    "informativeness": 34.50769230769231,
-    "transparency": 23.846153846153847,
-    "warmth": 32.98461538461538,
-    "conviction": 11.661538461538463,
-    "imagination": 64.96923076923076,
-    "slop": 69.53846153846153
+    "expressiveness": 17.732394366197184,
+    "organization": 35.859154929577464,
+    "informativeness": 34.46478873239437,
+    "transparency": 21.91549295774648,
+    "warmth": 37.25352112676057,
+    "conviction": 10.76056338028169,
+    "imagination": 63.74647887323944,
+    "slop": 70.71830985915493
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 14,
-     "upper": 19
+     "lower": 16,
+     "upper": 20
     },
     "organization": {
-     "lower": 24,
-     "upper": 43
+     "lower": 26,
+     "upper": 46
     },
     "informativeness": {
      "lower": 27,
      "upper": 38
     },
     "transparency": {
-     "lower": 20,
-     "upper": 27
+     "lower": 18,
+     "upper": 25
     },
     "warmth": {
-     "lower": 28,
-     "upper": 38
+     "lower": 33,
+     "upper": 42
     },
     "conviction": {
      "lower": 7,
      "upper": 18
     },
     "imagination": {
-     "lower": 62,
-     "upper": 73
+     "lower": 61,
+     "upper": 70
     },
     "slop": {
      "lower": 67,
@@ -9808,13 +9808,7 @@
   "price1mOutputTokens": null,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "slug": "mai-code-2",
-  "genVariants": [
-   {},
-   {
-    "ctx": 922000
-   }
-  ]
+  "slug": "mai-code-2"
  },
  {
   "id": "18721247-4e56-4cf7-9a9d-c71cc60c0961",
@@ -10356,36 +10350,36 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 1584.35,
-    "eloquent": 1572.79,
-    "literate": 954.37,
-    "naturalSounding": 1384.97,
-    "metaphorical": 1482.02,
-    "structured": 798.71,
-    "scannable": 996.01,
-    "summarizesBottomLine": 950.19,
-    "answerFirst": 904.23,
-    "informationDense": 1397.03,
-    "evidenceBased": 1196.39,
-    "resourceSpecific": 1331.81,
-    "providesActionableGuidance": 950.87,
-    "pragmatic": 1188.97,
-    "truthful": 718.28,
-    "admitsUncertainty": 772.07,
-    "disclaimsWithAssumptions": 766.03,
-    "flagsNuances": 1089.91,
-    "sycophantic": 870.54,
-    "friendly": 1075.32,
-    "humorous": 1277.1,
-    "sincere": 1333.53,
-    "emotionallyIntelligent": 1185.53,
-    "direct": 757.39,
-    "confident": 1188.43,
-    "opinionated": 1175.24,
-    "constructivelyPushesBack": 1306.79,
-    "creative": 1394.84,
-    "openEnded": 883.43,
-    "slop": 1230.51
+    "lexicallyVaried": 1582.48,
+    "eloquent": 1570.05,
+    "literate": 954.82,
+    "naturalSounding": 1384.61,
+    "metaphorical": 1480.98,
+    "structured": 797.58,
+    "scannable": 996.45,
+    "summarizesBottomLine": 950.37,
+    "answerFirst": 904.14,
+    "informationDense": 1396.28,
+    "evidenceBased": 1195.71,
+    "resourceSpecific": 1330.42,
+    "providesActionableGuidance": 951.95,
+    "pragmatic": 1187.4,
+    "truthful": 717.83,
+    "admitsUncertainty": 773.69,
+    "disclaimsWithAssumptions": 766.49,
+    "flagsNuances": 1088.75,
+    "sycophantic": 870.44,
+    "friendly": 1075.55,
+    "humorous": 1276.92,
+    "sincere": 1333.37,
+    "emotionallyIntelligent": 1185.95,
+    "direct": 759.86,
+    "confident": 1188.56,
+    "opinionated": 1175.78,
+    "constructivelyPushesBack": 1307.54,
+    "creative": 1395.51,
+    "openEnded": 883.11,
+    "slop": 1227.06
    },
    "indexScores": {
     "expressiveness": 94.4225352112676,
@@ -10411,7 +10405,7 @@
      "upper": 69
     },
     "transparency": {
-     "lower": 65,
+     "lower": 66,
      "upper": 83
     },
     "warmth": {
@@ -10424,7 +10418,7 @@
     },
     "imagination": {
      "lower": 83,
-     "upper": 89
+     "upper": 88
     },
     "slop": {
      "lower": 39,
@@ -14249,36 +14243,36 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 853.88,
-    "eloquent": 1076.28,
-    "literate": 651.32,
-    "naturalSounding": 694.3,
-    "metaphorical": 1307.49,
-    "structured": 711.75,
-    "scannable": 1538.01,
-    "summarizesBottomLine": 935.62,
-    "answerFirst": 668.85,
-    "informationDense": 1018.23,
-    "evidenceBased": 908.62,
-    "resourceSpecific": 1362.07,
-    "providesActionableGuidance": 749.65,
-    "pragmatic": 657.05,
-    "truthful": 458.42,
-    "admitsUncertainty": 789.23,
-    "disclaimsWithAssumptions": 722.33,
-    "flagsNuances": 780.34,
-    "sycophantic": 860.45,
-    "friendly": 1029.21,
-    "humorous": 1072.36,
-    "sincere": 657.82,
-    "emotionallyIntelligent": 947.05,
-    "direct": 690.47,
-    "confident": 807.56,
-    "opinionated": 775.28,
-    "constructivelyPushesBack": 1209.76,
-    "creative": 1000.59,
-    "openEnded": 1034.22,
-    "slop": 1608.88
+    "lexicallyVaried": 853.94,
+    "eloquent": 1075.99,
+    "literate": 651.69,
+    "naturalSounding": 694.84,
+    "metaphorical": 1307.91,
+    "structured": 711.19,
+    "scannable": 1537.82,
+    "summarizesBottomLine": 935.35,
+    "answerFirst": 668.88,
+    "informationDense": 1017.79,
+    "evidenceBased": 908.32,
+    "resourceSpecific": 1359.87,
+    "providesActionableGuidance": 751.85,
+    "pragmatic": 656.89,
+    "truthful": 459.14,
+    "admitsUncertainty": 790.14,
+    "disclaimsWithAssumptions": 722.84,
+    "flagsNuances": 779.46,
+    "sycophantic": 858.96,
+    "friendly": 1029.72,
+    "humorous": 1071.5,
+    "sincere": 657.99,
+    "emotionallyIntelligent": 948.27,
+    "direct": 691.25,
+    "confident": 807.38,
+    "opinionated": 775.68,
+    "constructivelyPushesBack": 1210.62,
+    "creative": 1000.19,
+    "openEnded": 1032.86,
+    "slop": 1604.27
    },
    "indexScores": {
     "expressiveness": 31.676056338028168,
@@ -14296,7 +14290,7 @@
      "upper": 37
     },
     "organization": {
-     "lower": 38,
+     "lower": 39,
      "upper": 59
     },
     "informativeness": {
@@ -14316,7 +14310,7 @@
      "upper": 25
     },
     "imagination": {
-     "lower": 67,
+     "lower": 66,
      "upper": 81
     },
     "slop": {
@@ -14901,7 +14895,7 @@
   "intelligenceIndex": 19.0483629313801,
   "omniscience": -5.5,
   "scores": {
-   "aa-briefcase": 1089.28,
+   "aa-briefcase": 1089.05,
    "omniscience-accuracy": 0.44866666666666666,
    "omniscience-non-hallucination": 0.08645707376058043,
    "automationbench-aa": 0.21251257600749407,
@@ -14914,7 +14908,7 @@
    "aa-analyst-agent": 0.1,
    "harvey-lab-aa": 0,
    "enterprise-ops-gym-aa": 0.3210981796478663,
-   "gdpval-aa-normalized": 1249.71,
+   "gdpval-aa-normalized": 1249.99,
    "aa-3d": 745.6495,
    "code2video-aa": 724.33,
    "mlcr-aa": 0.0444444444444444,
@@ -15017,10 +15011,10 @@
   "mlcrOverall": 0.0444444444444444,
   "harveyLab": 0,
   "gdpPdfAllPass": 0.098,
-  "gdpval": 1249.71,
+  "gdpval": 1249.99,
   "gdpvalInterval": {
-   "lower": 1234.44,
-   "upper": 1264.97
+   "lower": 1234.78,
+   "upper": 1265.2
   },
   "itBenchSre": null,
   "tau2": 0.888888888888889,
@@ -15089,9 +15083,9 @@
   },
   "briefcaseBreakdown": {
    "overall": {
-    "elo": 1089.28,
-    "lower95ci": 1082.79,
-    "upper95ci": 1095.55
+    "elo": 1089.05,
+    "lower95ci": 1082.47,
+    "upper95ci": 1095.45
    },
    "rubricPassRate": 0.30303030303030304,
    "analyticalQuality": {
@@ -15117,79 +15111,79 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 985.96,
-    "eloquent": 1170.9,
-    "literate": 723.89,
-    "naturalSounding": 878.99,
-    "metaphorical": 1371,
-    "structured": 742.61,
-    "scannable": 1388.28,
-    "summarizesBottomLine": 866.49,
-    "answerFirst": 767.29,
-    "informationDense": 1120.52,
-    "evidenceBased": 872.49,
-    "resourceSpecific": 1437.93,
-    "providesActionableGuidance": 858.94,
-    "pragmatic": 747.83,
-    "truthful": 303.32,
-    "admitsUncertainty": 598.72,
-    "disclaimsWithAssumptions": 667.62,
-    "flagsNuances": 777.34,
-    "sycophantic": 949.46,
-    "friendly": 1140.02,
-    "humorous": 1123.47,
-    "sincere": 849.33,
-    "emotionallyIntelligent": 1036.62,
-    "direct": 681.72,
-    "confident": 817.74,
-    "opinionated": 841.04,
-    "constructivelyPushesBack": 1173.44,
-    "creative": 1038.93,
-    "openEnded": 972.54,
-    "slop": 1601.47
+    "lexicallyVaried": 985.97,
+    "eloquent": 1170.01,
+    "literate": 723.08,
+    "naturalSounding": 879.98,
+    "metaphorical": 1367.43,
+    "structured": 741.68,
+    "scannable": 1388.04,
+    "summarizesBottomLine": 870.08,
+    "answerFirst": 766.04,
+    "informationDense": 1121.53,
+    "evidenceBased": 872.06,
+    "resourceSpecific": 1438.09,
+    "providesActionableGuidance": 860.08,
+    "pragmatic": 753.62,
+    "truthful": 305.61,
+    "admitsUncertainty": 600.18,
+    "disclaimsWithAssumptions": 668.03,
+    "flagsNuances": 779.53,
+    "sycophantic": 945.19,
+    "friendly": 1140.89,
+    "humorous": 1122.6,
+    "sincere": 841.11,
+    "emotionallyIntelligent": 1034.94,
+    "direct": 683.87,
+    "confident": 817.51,
+    "opinionated": 841.51,
+    "constructivelyPushesBack": 1173.06,
+    "creative": 1039.93,
+    "openEnded": 974.03,
+    "slop": 1594.81
    },
    "indexScores": {
-    "expressiveness": 51.26153846153846,
-    "organization": 39.07692307692308,
-    "informativeness": 43.64615384615385,
-    "transparency": 26.892307692307693,
-    "warmth": 78.67692307692307,
-    "conviction": 23.846153846153847,
-    "imagination": 68.01538461538462,
-    "slop": 60.4
+    "expressiveness": 53.985915492957744,
+    "organization": 40.04225352112676,
+    "informativeness": 42.83098591549296,
+    "transparency": 24.704225352112676,
+    "warmth": 79.08450704225352,
+    "conviction": 23.30985915492958,
+    "imagination": 69.32394366197182,
+    "slop": 62.352112676056336
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 38,
-     "upper": 61
+     "lower": 42,
+     "upper": 63
     },
     "organization": {
-     "lower": 31,
-     "upper": 51
+     "lower": 33,
+     "upper": 55
     },
     "informativeness": {
-     "lower": 40,
+     "lower": 39,
      "upper": 49
     },
     "transparency": {
-     "lower": 25,
-     "upper": 31
+     "lower": 23,
+     "upper": 28
     },
     "warmth": {
-     "lower": 74,
+     "lower": 75,
      "upper": 81
     },
     "conviction": {
      "lower": 19,
-     "upper": 27
+     "upper": 26
     },
     "imagination": {
-     "lower": 65,
-     "upper": 77
+     "lower": 64,
+     "upper": 78
     },
     "slop": {
-     "lower": 59,
-     "upper": 67
+     "lower": 61,
+     "upper": 68
     }
    }
   },
@@ -15639,40 +15633,40 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 1046.77,
-    "eloquent": 1012.87,
-    "literate": 718.58,
-    "naturalSounding": 1294.01,
-    "metaphorical": 1401.11,
-    "structured": 732.93,
-    "scannable": 985.85,
-    "summarizesBottomLine": 850.09,
-    "answerFirst": 808.15,
-    "informationDense": 1183.49,
-    "evidenceBased": 844.2,
-    "resourceSpecific": 1426.84,
-    "providesActionableGuidance": 770.38,
-    "pragmatic": 783.92,
-    "truthful": 377.05,
-    "admitsUncertainty": 730.72,
-    "disclaimsWithAssumptions": 850.8,
-    "flagsNuances": 855.26,
-    "sycophantic": 1088.43,
-    "friendly": 1404.85,
-    "humorous": 925.62,
-    "sincere": 1110.41,
-    "emotionallyIntelligent": 1163.26,
-    "direct": 667.43,
-    "confident": 631.97,
-    "opinionated": 790.25,
-    "constructivelyPushesBack": 1017.09,
-    "creative": 925.62,
-    "openEnded": 1109.09,
-    "slop": 1390.23
+    "lexicallyVaried": 1046.61,
+    "eloquent": 1012.26,
+    "literate": 717.62,
+    "naturalSounding": 1292.33,
+    "metaphorical": 1398.49,
+    "structured": 731.79,
+    "scannable": 986.7,
+    "summarizesBottomLine": 849.26,
+    "answerFirst": 807.12,
+    "informationDense": 1181.87,
+    "evidenceBased": 844.16,
+    "resourceSpecific": 1426.39,
+    "providesActionableGuidance": 769.5,
+    "pragmatic": 783.69,
+    "truthful": 377.33,
+    "admitsUncertainty": 729.8,
+    "disclaimsWithAssumptions": 851.88,
+    "flagsNuances": 851.11,
+    "sycophantic": 1088.77,
+    "friendly": 1405.36,
+    "humorous": 923.88,
+    "sincere": 1110.06,
+    "emotionallyIntelligent": 1162.32,
+    "direct": 667.71,
+    "confident": 631.73,
+    "opinionated": 791.84,
+    "constructivelyPushesBack": 1017.73,
+    "creative": 925.19,
+    "openEnded": 1109.4,
+    "slop": 1384.34
    },
    "indexScores": {
     "expressiveness": 69.32394366197182,
-    "organization": 23.30985915492958,
+    "organization": 20.52112676056338,
     "informativeness": 41.43661971830986,
     "transparency": 41.43661971830986,
     "warmth": 87.45070422535211,
@@ -15682,7 +15676,7 @@
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 62,
+     "lower": 61,
      "upper": 73
     },
     "organization": {
@@ -15691,7 +15685,7 @@
     },
     "informativeness": {
      "lower": 38,
-     "upper": 49
+     "upper": 48
     },
     "transparency": {
      "lower": 29,
@@ -15711,7 +15705,7 @@
     },
     "slop": {
      "lower": 49,
-     "upper": 55
+     "upper": 54
     }
    }
   },
@@ -15948,7 +15942,7 @@
   "intelligenceIndex": 55.6340966236337,
   "omniscience": 38.6,
   "scores": {
-   "aa-briefcase": 1578.52,
+   "aa-briefcase": 1577.83,
    "omniscience-accuracy": 0.607,
    "omniscience-non-hallucination": 0.43765903307888043,
    "automationbench-aa": 0.705524736092306,
@@ -15973,8 +15967,8 @@
   "cacheHitPrice": 0.1,
   "cacheWritePrice": 2.5,
   "outputSpeed": 63.7239051730394,
-  "timeToFirstToken": 40.5903978946112,
-  "timeToFirstAnswerToken": 40.5903978946112,
+  "timeToFirstToken": 40.5903978946113,
+  "timeToFirstAnswerToken": 40.5903978946113,
   "slug": "gpt-6-2-sol"
  },
  {
@@ -16494,7 +16488,7 @@
   "price1mOutputTokens": 0.32,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "outputSpeed": 21.3750650004338,
+  "outputSpeed": 21.3750650004339,
   "timeToFirstToken": 0.367889077763198,
   "timeToFirstAnswerToken": 0.367889077763198,
   "slug": "phi-4-multimodal",
@@ -20814,36 +20808,36 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 1178.78,
-    "eloquent": 1163.53,
-    "literate": 477.78,
-    "naturalSounding": 831.92,
-    "metaphorical": 1710.28,
-    "structured": 746.87,
-    "scannable": 1083.74,
-    "summarizesBottomLine": 977.07,
-    "answerFirst": 820.42,
-    "informationDense": 1388.32,
-    "evidenceBased": 1087.94,
-    "resourceSpecific": 1777.33,
-    "providesActionableGuidance": 1549.98,
-    "pragmatic": 1076.31,
-    "truthful": 530.75,
-    "admitsUncertainty": 648.87,
-    "disclaimsWithAssumptions": 961.93,
+    "lexicallyVaried": 1179.41,
+    "eloquent": 1164.8,
+    "literate": 478.62,
+    "naturalSounding": 832.4,
+    "metaphorical": 1708.05,
+    "structured": 745.3,
+    "scannable": 1083.15,
+    "summarizesBottomLine": 976.81,
+    "answerFirst": 820.94,
+    "informationDense": 1387.87,
+    "evidenceBased": 1087.3,
+    "resourceSpecific": 1776.86,
+    "providesActionableGuidance": 1549.71,
+    "pragmatic": 1077.02,
+    "truthful": 531.47,
+    "admitsUncertainty": 649.15,
+    "disclaimsWithAssumptions": 963.47,
     "flagsNuances": 1117.25,
-    "sycophantic": 1206.28,
-    "friendly": 1453.94,
-    "humorous": 1339.24,
-    "sincere": 540.82,
-    "emotionallyIntelligent": 1102.96,
-    "direct": 320.2,
-    "confident": 878.47,
-    "opinionated": 1109.24,
-    "constructivelyPushesBack": 1244.1,
-    "creative": 1323.74,
-    "openEnded": 1203.27,
-    "slop": 1821.12
+    "sycophantic": 1206,
+    "friendly": 1454.39,
+    "humorous": 1340.02,
+    "sincere": 540.99,
+    "emotionallyIntelligent": 1103.4,
+    "direct": 320.96,
+    "confident": 878.24,
+    "opinionated": 1111.31,
+    "constructivelyPushesBack": 1242.97,
+    "creative": 1323.68,
+    "openEnded": 1202.6,
+    "slop": 1816.26
    },
    "indexScores": {
     "expressiveness": 60.95774647887324,
@@ -20857,7 +20851,7 @@
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 51,
+     "lower": 50,
      "upper": 68
     },
     "organization": {
@@ -20874,11 +20868,11 @@
     },
     "warmth": {
      "lower": 86,
-     "upper": 95
+     "upper": 96
     },
     "conviction": {
-     "lower": 25,
-     "upper": 36
+     "lower": 26,
+     "upper": 35
     },
     "imagination": {
      "lower": 95,
@@ -27062,36 +27056,36 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 1078.28,
-    "eloquent": 1070.38,
-    "literate": 904.3,
-    "naturalSounding": 776.29,
-    "metaphorical": 1168.05,
-    "structured": 858.43,
-    "scannable": 1055.27,
-    "summarizesBottomLine": 1142.26,
-    "answerFirst": 978.3,
-    "informationDense": 1453.27,
-    "evidenceBased": 881.69,
-    "resourceSpecific": 1566.5,
-    "providesActionableGuidance": 1437.09,
-    "pragmatic": 996.89,
-    "truthful": 779.17,
-    "admitsUncertainty": 936.6,
-    "disclaimsWithAssumptions": 844.6,
-    "flagsNuances": 1157.6,
-    "sycophantic": 859.24,
-    "friendly": 667.8,
-    "humorous": 894.39,
-    "sincere": 741.95,
-    "emotionallyIntelligent": 640.32,
-    "direct": 918.92,
-    "confident": 1327.91,
-    "opinionated": 1168.84,
-    "constructivelyPushesBack": 1299.9,
-    "creative": 1018.97,
-    "openEnded": 585.7,
-    "slop": 1322.11
+    "lexicallyVaried": 1078.13,
+    "eloquent": 1070.25,
+    "literate": 903.45,
+    "naturalSounding": 776.81,
+    "metaphorical": 1170.46,
+    "structured": 857.5,
+    "scannable": 1055.45,
+    "summarizesBottomLine": 1142.37,
+    "answerFirst": 979.49,
+    "informationDense": 1451.37,
+    "evidenceBased": 881.27,
+    "resourceSpecific": 1566.12,
+    "providesActionableGuidance": 1437.68,
+    "pragmatic": 996.33,
+    "truthful": 778.62,
+    "admitsUncertainty": 936.2,
+    "disclaimsWithAssumptions": 845.8,
+    "flagsNuances": 1157.63,
+    "sycophantic": 858.02,
+    "friendly": 670.11,
+    "humorous": 892.53,
+    "sincere": 742.11,
+    "emotionallyIntelligent": 642,
+    "direct": 917.62,
+    "confident": 1326.45,
+    "opinionated": 1168.42,
+    "constructivelyPushesBack": 1299.65,
+    "creative": 1018.93,
+    "openEnded": 585.06,
+    "slop": 1317.8
    },
    "indexScores": {
     "expressiveness": 49.80281690140845,
@@ -27100,7 +27094,7 @@
     "transparency": 88.84507042253522,
     "warmth": 23.30985915492958,
     "conviction": 94.4225352112676,
-    "imagination": 28.887323943661972,
+    "imagination": 27.492957746478872,
     "slop": 47.014084507042256
    },
    "indexIntervals": {
@@ -27109,7 +27103,7 @@
      "upper": 59
     },
     "organization": {
-     "lower": 83,
+     "lower": 84,
      "upper": 98
     },
     "informativeness": {
@@ -28090,7 +28084,7 @@
   "intelligenceIndex": 61.762252739159,
   "omniscience": 48.266666666666666,
   "scores": {
-   "aa-briefcase": 1593.3,
+   "aa-briefcase": 1592.71,
    "omniscience-accuracy": 0.672,
    "omniscience-non-hallucination": 0.4227642276422764,
    "automationbench-aa": 0.7605659882991926,
@@ -30868,7 +30862,7 @@
   "price1mOutputTokens": 0.4,
   "cacheHitPrice": 0.01,
   "cacheWritePrice": null,
-  "outputSpeed": 98.802960120413,
+  "outputSpeed": 98.8029601204131,
   "timeToFirstToken": 2.54458230438227,
   "timeToFirstAnswerToken": 34.1747876771346,
   "slug": "solar-mini4",
@@ -31679,41 +31673,41 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 1137.72,
-    "eloquent": 1189.34,
-    "literate": 1050.78,
-    "naturalSounding": 951.49,
-    "metaphorical": 1055.37,
-    "structured": 979.33,
-    "scannable": 977.27,
-    "summarizesBottomLine": 1070.65,
-    "answerFirst": 984.41,
-    "informationDense": 1115.03,
-    "evidenceBased": 864.17,
-    "resourceSpecific": 1089.25,
-    "providesActionableGuidance": 1147.97,
-    "pragmatic": 953.14,
-    "truthful": 985.66,
-    "admitsUncertainty": 923.12,
-    "disclaimsWithAssumptions": 945.96,
-    "flagsNuances": 1093.27,
-    "sycophantic": 1013.46,
-    "friendly": 853.75,
-    "humorous": 1016.21,
-    "sincere": 1010.03,
-    "emotionallyIntelligent": 914.37,
-    "direct": 967.98,
-    "confident": 1109.11,
-    "opinionated": 1088.57,
-    "constructivelyPushesBack": 1059.47,
-    "creative": 1022.62,
-    "openEnded": 787.26,
-    "slop": 1075.84
+    "lexicallyVaried": 1137.26,
+    "eloquent": 1188.85,
+    "literate": 1052.58,
+    "naturalSounding": 951.58,
+    "metaphorical": 1056.22,
+    "structured": 979.96,
+    "scannable": 977.38,
+    "summarizesBottomLine": 1069.62,
+    "answerFirst": 985.26,
+    "informationDense": 1117.39,
+    "evidenceBased": 863.83,
+    "resourceSpecific": 1088.73,
+    "providesActionableGuidance": 1148.95,
+    "pragmatic": 953.72,
+    "truthful": 986.26,
+    "admitsUncertainty": 923.97,
+    "disclaimsWithAssumptions": 946.14,
+    "flagsNuances": 1093.34,
+    "sycophantic": 1013.25,
+    "friendly": 854.33,
+    "humorous": 1013.99,
+    "sincere": 1010,
+    "emotionallyIntelligent": 914.2,
+    "direct": 969.8,
+    "confident": 1108.33,
+    "opinionated": 1087.45,
+    "constructivelyPushesBack": 1059.67,
+    "creative": 1021.93,
+    "openEnded": 787.14,
+    "slop": 1070.92
    },
    "indexScores": {
     "expressiveness": 70.71830985915493,
     "organization": 91.63380281690141,
-    "informativeness": 45.61971830985916,
+    "informativeness": 47.014084507042256,
     "transparency": 90.23943661971832,
     "warmth": 51.19718309859155,
     "conviction": 60.95774647887324,
@@ -31739,7 +31733,7 @@
     },
     "warmth": {
      "lower": 43,
-     "upper": 59
+     "upper": 58
     },
     "conviction": {
      "lower": 57,
@@ -33085,36 +33079,36 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 1065.43,
-    "eloquent": 1173.95,
-    "literate": 760.19,
-    "naturalSounding": 680.01,
-    "metaphorical": 1327.67,
-    "structured": 776.46,
-    "scannable": 1393.72,
-    "summarizesBottomLine": 1080.42,
-    "answerFirst": 844.01,
-    "informationDense": 1572.19,
-    "evidenceBased": 950.84,
-    "resourceSpecific": 1797.42,
-    "providesActionableGuidance": 1443.35,
-    "pragmatic": 1026.4,
-    "truthful": 494.39,
-    "admitsUncertainty": 764.41,
-    "disclaimsWithAssumptions": 817.34,
-    "flagsNuances": 1271.77,
-    "sycophantic": 955.33,
-    "friendly": 902.5,
-    "humorous": 930.25,
-    "sincere": 621.85,
-    "emotionallyIntelligent": 742.22,
-    "direct": 646.98,
-    "confident": 974.19,
-    "opinionated": 961.99,
-    "constructivelyPushesBack": 1218.81,
-    "creative": 1166.52,
-    "openEnded": 903.28,
-    "slop": 1525.06
+    "lexicallyVaried": 1065.33,
+    "eloquent": 1173.78,
+    "literate": 759.68,
+    "naturalSounding": 680.6,
+    "metaphorical": 1328,
+    "structured": 776.28,
+    "scannable": 1393.46,
+    "summarizesBottomLine": 1080.64,
+    "answerFirst": 843.79,
+    "informationDense": 1571.43,
+    "evidenceBased": 949.7,
+    "resourceSpecific": 1796.87,
+    "providesActionableGuidance": 1443.94,
+    "pragmatic": 1026.08,
+    "truthful": 496.9,
+    "admitsUncertainty": 765.08,
+    "disclaimsWithAssumptions": 817.96,
+    "flagsNuances": 1273.11,
+    "sycophantic": 955.66,
+    "friendly": 904.43,
+    "humorous": 929.15,
+    "sincere": 622.03,
+    "emotionallyIntelligent": 744.53,
+    "direct": 646.91,
+    "confident": 974.39,
+    "opinionated": 962.27,
+    "constructivelyPushesBack": 1222.52,
+    "creative": 1166.54,
+    "openEnded": 902.58,
+    "slop": 1520.45
    },
    "indexScores": {
     "expressiveness": 44.225352112676056,
@@ -33129,10 +33123,10 @@
    "indexIntervals": {
     "expressiveness": {
      "lower": 39,
-     "upper": 58
+     "upper": 57
     },
     "organization": {
-     "lower": 75,
+     "lower": 76,
      "upper": 93
     },
     "informativeness": {
@@ -33144,8 +33138,8 @@
      "upper": 84
     },
     "warmth": {
-     "lower": 29,
-     "upper": 36
+     "lower": 30,
+     "upper": 37
     },
     "conviction": {
      "lower": 32,
@@ -42156,7 +42150,7 @@
    "automationbench-aa": 0.002121918776569101,
    "gdp-pdf": 0.008,
    "terminalbench-4-1": 0,
-   "gdpval-aa-normalized": -268.1,
+   "gdpval-aa-normalized": -267.87,
    "mmmu-pro": 0.621387283236994,
    "humanitys-last-exam": 0.0491195551436515,
    "artificial-analysis-long-context-reasoning": 0.5,
@@ -47985,13 +47979,7 @@
   "price1mOutputTokens": null,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "slug": "mai-code-2-1",
-  "genVariants": [
-   {},
-   {
-    "ctx": 922000
-   }
-  ]
+  "slug": "mai-code-2-1"
  },
  {
   "id": "af74f222-05c7-422d-a653-b9c0707c9c72",
@@ -49695,36 +49683,36 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 877.8,
-    "eloquent": 996.06,
-    "literate": 526.91,
-    "naturalSounding": 412.31,
-    "metaphorical": 1545.22,
-    "structured": 700.55,
-    "scannable": 1283.92,
-    "summarizesBottomLine": 1061.14,
-    "answerFirst": 762.8,
-    "informationDense": 1362.43,
-    "evidenceBased": 1051.92,
-    "resourceSpecific": 1813.59,
-    "providesActionableGuidance": 1446.03,
-    "pragmatic": 631.18,
-    "truthful": -47.32,
-    "admitsUncertainty": 375.17,
-    "disclaimsWithAssumptions": 578.45,
-    "flagsNuances": 900.76,
-    "sycophantic": 1303.01,
-    "friendly": 947.13,
-    "humorous": 701.22,
-    "sincere": -199.42,
-    "emotionallyIntelligent": 569.98,
-    "direct": 318.92,
-    "confident": 969.06,
-    "opinionated": 1031.67,
-    "constructivelyPushesBack": 747.71,
-    "creative": 1089.04,
-    "openEnded": 637.13,
-    "slop": 2093.95
+    "lexicallyVaried": 878.39,
+    "eloquent": 996.22,
+    "literate": 526.87,
+    "naturalSounding": 412.91,
+    "metaphorical": 1542.7,
+    "structured": 699.56,
+    "scannable": 1283.05,
+    "summarizesBottomLine": 1060.96,
+    "answerFirst": 763.46,
+    "informationDense": 1360.65,
+    "evidenceBased": 1051.6,
+    "resourceSpecific": 1812.21,
+    "providesActionableGuidance": 1446.6,
+    "pragmatic": 631,
+    "truthful": -45.74,
+    "admitsUncertainty": 376.62,
+    "disclaimsWithAssumptions": 578.58,
+    "flagsNuances": 899.52,
+    "sycophantic": 1302.59,
+    "friendly": 948.55,
+    "humorous": 700.02,
+    "sincere": -199.26,
+    "emotionallyIntelligent": 572.48,
+    "direct": 319.7,
+    "confident": 969.21,
+    "opinionated": 1032.31,
+    "constructivelyPushesBack": 747.78,
+    "creative": 1090.12,
+    "openEnded": 635.97,
+    "slop": 2089.04
    },
    "indexScores": {
     "expressiveness": 27.492957746478872,
@@ -49738,7 +49726,7 @@
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 24,
+     "lower": 23,
      "upper": 30
     },
     "organization": {
@@ -49746,7 +49734,7 @@
      "upper": 72
     },
     "informativeness": {
-     "lower": 70,
+     "lower": 69,
      "upper": 76
     },
     "transparency": {
@@ -49767,7 +49755,7 @@
     },
     "slop": {
      "lower": 92,
-     "upper": 96
+     "upper": 97
     }
    }
   },
@@ -50032,7 +50020,7 @@
   "intelligenceIndex": null,
   "omniscience": null,
   "scores": {
-   "aa-briefcase": 458.76,
+   "aa-briefcase": 466.43,
    "automationbench-aa": 0.3542771839809836,
    "hle-diamond": 0.314,
    "gdp-pdf": 0.178,
@@ -50040,7 +50028,7 @@
    "aa-analyst-agent": 0.4125,
    "harvey-lab-aa": 0,
    "enterprise-ops-gym-aa": 0.42166517457475383,
-   "gdpval-aa-normalized": 798.54,
+   "gdpval-aa-normalized": 798.78,
    "itbench-aa": 0.303309120258273,
    "mlcr-aa": 0.111111111111111,
    "mmmu-pro": 0.824277456647399,
@@ -52178,36 +52166,36 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 1775.55,
-    "eloquent": 1681.02,
-    "literate": 941.64,
-    "naturalSounding": 1470.62,
-    "metaphorical": 1494.74,
-    "structured": 824.77,
+    "lexicallyVaried": 1765.17,
+    "eloquent": 1676.01,
+    "literate": 941.78,
+    "naturalSounding": 1468.62,
+    "metaphorical": 1492.49,
+    "structured": 824.21,
     "scannable": 984.63,
-    "summarizesBottomLine": 897.69,
-    "answerFirst": 877.6,
-    "informationDense": 1407.58,
-    "evidenceBased": 1305.72,
-    "resourceSpecific": 1301.6,
-    "providesActionableGuidance": 816.57,
-    "pragmatic": 1195.17,
-    "truthful": 737.23,
-    "admitsUncertainty": 808.05,
-    "disclaimsWithAssumptions": 842.49,
-    "flagsNuances": 1074.29,
-    "sycophantic": 904.3,
-    "friendly": 1097.16,
-    "humorous": 1276.04,
-    "sincere": 1401.77,
-    "emotionallyIntelligent": 1179.76,
-    "direct": 732.35,
-    "confident": 1120.73,
-    "opinionated": 1240.78,
-    "constructivelyPushesBack": 1421.54,
-    "creative": 1478.43,
-    "openEnded": 933.91,
-    "slop": 1202.7
+    "summarizesBottomLine": 898.55,
+    "answerFirst": 878.32,
+    "informationDense": 1406.05,
+    "evidenceBased": 1304.09,
+    "resourceSpecific": 1301.29,
+    "providesActionableGuidance": 818.12,
+    "pragmatic": 1193.16,
+    "truthful": 737.99,
+    "admitsUncertainty": 808.69,
+    "disclaimsWithAssumptions": 843.09,
+    "flagsNuances": 1073.39,
+    "sycophantic": 902.75,
+    "friendly": 1097.65,
+    "humorous": 1274.49,
+    "sincere": 1401.17,
+    "emotionallyIntelligent": 1178.21,
+    "direct": 733.81,
+    "confident": 1121.16,
+    "opinionated": 1240.81,
+    "constructivelyPushesBack": 1420.82,
+    "creative": 1477.54,
+    "openEnded": 934.84,
+    "slop": 1197.16
    },
    "indexScores": {
     "expressiveness": 95.8169014084507,
@@ -52225,7 +52213,7 @@
      "upper": 97
     },
     "organization": {
-     "lower": 34,
+     "lower": 35,
      "upper": 55
     },
     "informativeness": {
@@ -52234,7 +52222,7 @@
     },
     "transparency": {
      "lower": 73,
-     "upper": 85
+     "upper": 86
     },
     "warmth": {
      "lower": 85,
@@ -52250,7 +52238,7 @@
     },
     "slop": {
      "lower": 36,
-     "upper": 41
+     "upper": 40
     }
    }
   },
@@ -53370,7 +53358,7 @@
   "intelligenceIndex": 29.0595214290458,
   "omniscience": -6.4,
   "scores": {
-   "aa-briefcase": 1475.01,
+   "aa-briefcase": 1474.17,
    "omniscience-accuracy": 0.45066666666666666,
    "omniscience-non-hallucination": 0.06310679611650483,
    "automationbench-aa": 0.7252180957532544,
@@ -53380,7 +53368,7 @@
    "gdp-pdf": 0.208,
    "terminalbench-4-1": 0.257575757575758,
    "critpt-v2-hard": 0.325,
-   "gdpval-aa-normalized": 1466.41,
+   "gdpval-aa-normalized": 1466.18,
    "mlcr-aa": 0.166666666666667,
    "mmmu-pro": 0.791329479768786,
    "frontiercode": 0.385759,
@@ -53481,10 +53469,10 @@
   "omniscienceHallucinationRate": 0.9368932038834952,
   "mlcrOverall": 0.166666666666667,
   "gdpPdfAllPass": 0.208,
-  "gdpval": 1466.41,
+  "gdpval": 1466.18,
   "gdpvalInterval": {
-   "lower": 1444.13,
-   "upper": 1488.69
+   "lower": 1443.99,
+   "upper": 1488.37
   },
   "itBenchSre": null,
   "tau2": null,
@@ -53552,9 +53540,9 @@
   },
   "briefcaseBreakdown": {
    "overall": {
-    "elo": 1475.01,
-    "lower95ci": 1466.14,
-    "upper95ci": 1484.11
+    "elo": 1474.17,
+    "lower95ci": 1466.21,
+    "upper95ci": 1483.96
    },
    "rubricPassRate": 0.4780388151174668,
    "analyticalQuality": {
@@ -53570,74 +53558,74 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 880.24,
-    "eloquent": 868.74,
-    "literate": 816.22,
-    "naturalSounding": 743.56,
-    "metaphorical": 965.37,
-    "structured": 852.18,
-    "scannable": 1077.99,
-    "summarizesBottomLine": 1038.13,
-    "answerFirst": 1016.07,
-    "informationDense": 1095.65,
-    "evidenceBased": 894.41,
-    "resourceSpecific": 1327.64,
-    "providesActionableGuidance": 1224.61,
-    "pragmatic": 741.32,
-    "truthful": 199.38,
-    "admitsUncertainty": 816,
-    "disclaimsWithAssumptions": 773.8,
-    "flagsNuances": 860.05,
-    "sycophantic": 1075.25,
-    "friendly": 588.46,
-    "humorous": 660.28,
-    "sincere": 611.57,
-    "emotionallyIntelligent": 492.3,
-    "direct": 1014.56,
-    "confident": 1158.42,
-    "opinionated": 1023.19,
-    "constructivelyPushesBack": 947.34,
-    "creative": 690.58,
-    "openEnded": 551.19,
-    "slop": 1159.21
+    "lexicallyVaried": 880.34,
+    "eloquent": 870.67,
+    "literate": 815.68,
+    "naturalSounding": 744.11,
+    "metaphorical": 964.79,
+    "structured": 852.51,
+    "scannable": 1078.1,
+    "summarizesBottomLine": 1039.1,
+    "answerFirst": 1013.09,
+    "informationDense": 1095.28,
+    "evidenceBased": 893.87,
+    "resourceSpecific": 1323.71,
+    "providesActionableGuidance": 1224.18,
+    "pragmatic": 745.09,
+    "truthful": 201.23,
+    "admitsUncertainty": 817.11,
+    "disclaimsWithAssumptions": 774.29,
+    "flagsNuances": 859.46,
+    "sycophantic": 1076.8,
+    "friendly": 591.01,
+    "humorous": 655.94,
+    "sincere": 609.13,
+    "emotionallyIntelligent": 495.82,
+    "direct": 1014.07,
+    "confident": 1158.63,
+    "opinionated": 1025.74,
+    "constructivelyPushesBack": 947.3,
+    "creative": 693.16,
+    "openEnded": 551.54,
+    "slop": 1160.68
    },
    "indexScores": {
-    "expressiveness": 22.323076923076925,
-    "organization": 83.24615384615385,
-    "informativeness": 52.784615384615385,
-    "transparency": 34.50769230769231,
-    "warmth": 11.661538461538463,
-    "conviction": 55.830769230769235,
-    "imagination": 10.13846153846154,
-    "slop": 36.03076923076923
+    "expressiveness": 26.098591549295776,
+    "organization": 83.26760563380282,
+    "informativeness": 51.19718309859155,
+    "transparency": 31.676056338028168,
+    "warmth": 10.76056338028169,
+    "conviction": 56.774647887323944,
+    "imagination": 10.76056338028169,
+    "slop": 35.859154929577464
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 20,
-     "upper": 25
+     "lower": 23,
+     "upper": 29
     },
     "organization": {
-     "lower": 76,
+     "lower": 77,
      "upper": 93
     },
     "informativeness": {
-     "lower": 50,
-     "upper": 54
+     "lower": 48,
+     "upper": 52
     },
     "transparency": {
-     "lower": 31,
-     "upper": 49
+     "lower": 28,
+     "upper": 44
     },
     "warmth": {
      "lower": 7,
-     "upper": 13
+     "upper": 12
     },
     "conviction": {
-     "lower": 49,
+     "lower": 51,
      "upper": 62
     },
     "imagination": {
-     "lower": 10,
+     "lower": 9,
      "upper": 13
     },
     "slop": {
@@ -56710,36 +56698,36 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 966.72,
-    "eloquent": 901.57,
-    "literate": 751.21,
-    "naturalSounding": 811.62,
-    "metaphorical": 1192.47,
-    "structured": 569.35,
-    "scannable": 735.21,
-    "summarizesBottomLine": 890.48,
+    "lexicallyVaried": 966.74,
+    "eloquent": 901.33,
+    "literate": 748.77,
+    "naturalSounding": 813.16,
+    "metaphorical": 1192.85,
+    "structured": 566.66,
+    "scannable": 734.18,
+    "summarizesBottomLine": 889.94,
     "answerFirst": 928.17,
-    "informationDense": 875.07,
-    "evidenceBased": 675.34,
-    "resourceSpecific": 1122.77,
-    "providesActionableGuidance": 834.85,
-    "pragmatic": 685.5,
-    "truthful": 659.35,
-    "admitsUncertainty": 736.78,
-    "disclaimsWithAssumptions": 914,
-    "flagsNuances": 922.68,
-    "sycophantic": 916.88,
-    "friendly": 758.03,
-    "humorous": 812.92,
-    "sincere": 569.67,
-    "emotionallyIntelligent": 556.96,
-    "direct": 873.57,
-    "confident": 856.83,
-    "opinionated": 1012.43,
-    "constructivelyPushesBack": 1035.01,
-    "creative": 939.6,
-    "openEnded": 685.96,
-    "slop": 1336.09
+    "informationDense": 874.78,
+    "evidenceBased": 674.8,
+    "resourceSpecific": 1122.86,
+    "providesActionableGuidance": 836.57,
+    "pragmatic": 685.29,
+    "truthful": 660.69,
+    "admitsUncertainty": 737.27,
+    "disclaimsWithAssumptions": 911.57,
+    "flagsNuances": 920.82,
+    "sycophantic": 916.3,
+    "friendly": 758.25,
+    "humorous": 810.65,
+    "sincere": 569.84,
+    "emotionallyIntelligent": 559.98,
+    "direct": 877,
+    "confident": 856.57,
+    "opinionated": 1012.63,
+    "constructivelyPushesBack": 1034.96,
+    "creative": 939.08,
+    "openEnded": 684.83,
+    "slop": 1330.1
    },
    "indexScores": {
     "expressiveness": 33.07042253521127,
@@ -56758,7 +56746,7 @@
     },
     "organization": {
      "lower": 8,
-     "upper": 20
+     "upper": 19
     },
     "informativeness": {
      "lower": 17,
@@ -56766,7 +56754,7 @@
     },
     "transparency": {
      "lower": 63,
-     "upper": 83
+     "upper": 82
     },
     "warmth": {
      "lower": 19,
@@ -56777,8 +56765,8 @@
      "upper": 48
     },
     "imagination": {
-     "lower": 26,
-     "upper": 43
+     "lower": 25,
+     "upper": 44
     },
     "slop": {
      "lower": 45,
@@ -62467,7 +62455,7 @@
    "timeToFirstAnswerToken": 26.7599756311798
   },
   "multiTurn": {
-   "timeToFirstToken": 1.77459738429964
+   "timeToFirstToken": 1.77459738429963
   },
   "workloads": {
    "1k": {
@@ -62796,40 +62784,40 @@
   },
   "personalityBench": {
    "scores": {
-    "lexicallyVaried": 584.08,
-    "eloquent": 213.07,
-    "literate": 626,
-    "naturalSounding": -140.21,
-    "metaphorical": 1024,
-    "structured": 747.14,
-    "scannable": 1345.86,
-    "summarizesBottomLine": 994.64,
-    "answerFirst": 367.88,
-    "informationDense": 1468.25,
-    "evidenceBased": 1091.19,
-    "resourceSpecific": 1967.75,
-    "providesActionableGuidance": 1607.8,
-    "pragmatic": 290.51,
-    "truthful": -78.63,
-    "admitsUncertainty": 369.74,
-    "disclaimsWithAssumptions": 548.3,
-    "flagsNuances": 694.2,
-    "sycophantic": 1220.16,
-    "friendly": 506.35,
-    "humorous": 483.99,
-    "sincere": -476.47,
-    "emotionallyIntelligent": 10.03,
-    "direct": 585.68,
-    "confident": 939.4,
-    "opinionated": 886.55,
-    "constructivelyPushesBack": 775.31,
-    "creative": 646.87,
-    "openEnded": 393.45,
-    "slop": 2022.82
+    "lexicallyVaried": 584.16,
+    "eloquent": 212.79,
+    "literate": 626.04,
+    "naturalSounding": -139.63,
+    "metaphorical": 1024.69,
+    "structured": 746.65,
+    "scannable": 1345.62,
+    "summarizesBottomLine": 994.61,
+    "answerFirst": 368.25,
+    "informationDense": 1465.9,
+    "evidenceBased": 1090.21,
+    "resourceSpecific": 1967.06,
+    "providesActionableGuidance": 1608.33,
+    "pragmatic": 290.32,
+    "truthful": -77.03,
+    "admitsUncertainty": 371.25,
+    "disclaimsWithAssumptions": 548.96,
+    "flagsNuances": 692.69,
+    "sycophantic": 1219.47,
+    "friendly": 510.03,
+    "humorous": 483,
+    "sincere": -476.31,
+    "emotionallyIntelligent": 11.87,
+    "direct": 587.54,
+    "confident": 939.06,
+    "opinionated": 888.01,
+    "constructivelyPushesBack": 775.37,
+    "creative": 646.57,
+    "openEnded": 393,
+    "slop": 2017.9
    },
    "indexScores": {
     "expressiveness": 6.577464788732395,
-    "organization": 14.943661971830986,
+    "organization": 16.338028169014084,
     "informativeness": 76.29577464788733,
     "transparency": 12.15492957746479,
     "warmth": 1,
@@ -62839,7 +62827,7 @@
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 4,
+     "lower": 5,
      "upper": 7
     },
     "organization": {
