@@ -109,7 +109,7 @@ FETCH_TIMEOUT_SECONDS = 25
 # window that still starts PAGE_ATTEMPTS attempts when every one stalls its full
 # FETCH_TIMEOUT_SECONDS, (3 - 1) * 25 + 5 + 10 = 65 s; quicker failures fit
 # more. A non-retryable 4xx is an ANSWER, not an outage, and fails on attempt
-# 1; the classifier's precedent is audit.yml's pip-audit retry (issue #128).
+# 1; the classifier's precedent is dependency-audit's retry (issue #128).
 #
 # Against refresh.yml's timeout-minutes: 30 (1800 s), sized for a FULL run:
 # checkout, installs, browser suite, build, commit, publish. A page fetch ends

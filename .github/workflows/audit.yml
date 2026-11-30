@@ -1,139 +1,39 @@
 name: audit
-
-# Dependency vulnerability gate: pip-audit resolves each requirements file to
-# its full transitive tree and checks every resolved version against the PyPI
-# advisory database and OSV.
-#
-# There is no requirements.txt here: the runtime is pure stdlib, with zero
-# third-party imports. So this gate covers the toolchain — the lint, type,
-# coverage and playwright pins, plus the two gate tools themselves (zizmor
-# and pip-audit, requirements-zizmor.txt / requirements-pip-audit.txt) —
-# which is a smaller surface than the sibling repos have but not an empty
-# one: those tools run in CI with the repository token, and a compromised one
-# is a supply-chain problem even though it never ships. Resolution is still
-# the point rather than reading the pinned lines: a linter drags in a
-# dependency tree of its own, and that is where an advisory lands.
-#
-# NOT HERMETIC, ON PURPOSE. The requirements files pin the direct tools only
-# — no lockfile — so every install resolves its transitive tree fresh at run
-# time. The one exception is requirements-zizmor.txt, whose single package
-# carries --hash lines for actionlint.yml's --require-hashes install;
-# zizmor declares no dependencies, so nothing else was frozen to get there.
-# That is what gives this gate its subject: the transitives are exactly where
-# an advisory lands, and a frozen tree would go stale exactly when an advisory
-# did. The cost: with zero repository change, a transitive release can turn CI
-# red — here, or in any gate that installs from these files — or alter the
-# coverage numbers that feed the ratchet in tests.yml.
-#
-# WHY THE CRON IS THE IMPORTANT TRIGGER. Every other gate here answers "did
-# this commit break something", so push is the natural trigger. This one
-# answers "is a version we froze months ago still safe", and that answer
-# changes when a stranger publishes an advisory, with no commit here to hang
-# it on. This repo goes weeks between pushes — a push-only audit would report
-# clean the whole time.
-#
-# WHY NOT THE SIBLINGS' PATH-FILTERED SHAPE. ci-gate.yml calls this gate, so
-# its verdict folds into the one required aggregate, and it retries through
-# scripts/ci/download.py, the retry helper this repository's workflows share.
-#
-# This gate FAILS the build rather than filing an advisory, the same stance as
-# lint and types: a red gate a human must look at beats a notification that
-# accumulates unread. When a fix genuinely is not available yet, add the
-# advisory to --ignore-vuln WITH a comment saying why and what would clear it
-# — never silence the whole gate.
-
 on:
-  workflow_call:
+  push:
+  pull_request:
   schedule:
     - cron: '12 4 * * *'
   workflow_dispatch:
-    # Standalone dispatch runs (no ci-gate classification) run every job
-    # unconditionally.
-
-# The push and pull_request triggers, and their paths-ignore deny-list
-# (`**/*.md` / LICENSE / .gitignore), live in ci-gate.yml: a trigger filter
-# cannot report, so a required-check ruleset could never go green on a
-# documentation-only change. The daily cron stays here, for the reason above.
-
+  workflow_call:
 permissions:
   contents: read
-
 concurrency:
-  group: audit-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
+  group: ${{ github.workflow == 'audit' && format('audit-{0}', github.event_name == 'push' && github.sha || github.ref) || format('audit-called-{0}', github.run_id) }}
   cancel-in-progress: true
-
 jobs:
   pip-audit:
     runs-on: ubuntu-latest
-    # A hung job fails in 15 minutes instead of holding GitHub's 6-hour
-    # default.
     timeout-minutes: 15
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.15"
-          cache: pip
-          cache-dependency-path: requirements-*.txt
-
-      - name: Install pip-audit
-        # From requirements-pip-audit.txt rather than an inline pin:
-        # Dependabot's pip ecosystem reads manifest files, never a `run:`
-        # block, so an inline pin would never be bumped. The manifest itself
-        # stays unhashed: this workflow audits it per-manifest below, so a
-        # tampered pip-audit artifact is exactly what the audit step would
-        # surface.
-        #
-        # There is deliberately no `pip install --upgrade pip` here: the
-        # unreviewed pip upgrade is an unaudited component — the very thing
-        # this gate judges — and the runner's stock pip installs the pinned
-        # manifest.
-        run: python3 scripts/ci/download.py --run python3 -m pip install -r requirements-pip-audit.txt
-
       - name: Audit dependencies
-        # Each requirements file gets its OWN pip-audit invocation, so every
-        # manifest is audited the way its own install consumes it. The
-        # former single invocation over all four is unshippable since
-        # requirements-zizmor.txt grew --hash lines for actionlint.yml's
-        # --require-hashes install (issue #127): pip-audit resolves ALL
-        # --requirement files in one internal pip dry-run, and a hash-pinned
-        # manifest beside un-hashed ones flips that resolution into
-        # --require-hashes mode, which fails on the hashes the other
-        # manifests do not carry (observed on pr-gate's first run of this
-        # step). A manifest added at the repository root joins this audit
-        # without editing this workflow.
-        #
-        # No --ignore-vuln entries at present.
-        #
-        # THE RETRY IS NARROW ON PURPOSE. A reset connection exits like a real
-        # finding, and a gate that goes red for reasons unrelated to its subject
-        # is one people learn to ignore. So download.py reruns pip-audit ONLY
-        # when its output (stdout joined to stderr, as the classifier reads it)
-        # shows a transport/service failure — connection errors,
-        # could-not-connect, SSLError, HTTP 5xx, 429 (the sole retried 4xx, so a
-        # 403/404 exits immediately), and a ServiceError (issue #128). Findings
-        # and every other failure are reported verbatim. A 75 s window and a
-        # 45 s kill (5x a 9.1 s cold local run) fit four manifests beside the
-        # install in 15 minutes (issue #426).
-        env:
-          AI_RESEARCHER_PIP_AUDIT_TRANSIENT: '(?i)\A(?:(?=[\s\S]*?429 (?:client error|too many requests))|(?![\s\S]*?4[0-9][0-9] client error)(?=[\s\S]*?(?:connection (?:aborted|reset|error)|read timed out|temporary failure in name resolution|could not connect to (?:pypi|osv).*vulnerability feed|(?:^|\s)[\w.]*sslerror:|5[0-9][0-9] server error|502 bad gateway|503 service unavailable|504 gateway timeout|(?:^|\s)(?:pip_audit\._service\.interface\.)?serviceerror:)))'
-        run: |
-          shopt -s nullglob
-          manifests=(requirements*.txt)
-          if [ "${#manifests[@]}" -eq 0 ]; then
-            echo "no requirements*.txt manifest at the repository root; nothing to audit" >&2
-            exit 1
-          fi
-
-          for manifest in "${manifests[@]}"; do
-            echo "auditing $manifest"
-            if ! python3 scripts/ci/download.py --run --window 75 --timeout 45 --retry-stderr "$AI_RESEARCHER_PIP_AUDIT_TRANSIENT" \
-                sh -c "exec pip-audit --progress-spinner off --requirement \"\$1\" 1>&2" sh "$manifest"; then
-              echo "pip-audit failed on $manifest: a finding, a non-retryable error, or no attempt left" >&2
-              exit 1
-            fi
-          done
+        uses: Nitjsefnie-Actions/dependency-audit@bc852022ab477a6c4b31d5434de10c4840822047 # v1.0.0
+        with:
+          manifests: 'requirements*.txt'
+          pip-audit-requirements: 'requirements-pip-audit.txt'
+          python-version: '3.15'
+          only-binary: 'false'
+          require-hashes: 'false'
+          install-retry: 'whole-command'
+          audit-options: ''
+          retry-on: 'transport-and-service'
+          audit-retry: 'window'
+          project: 'false'
+          pyproject-extras: 'false'
+          local-version-manifest: ''
+          sdist-wheels: ''
+          sdist-wheels-for: ''
+          ignore-vulns: ''

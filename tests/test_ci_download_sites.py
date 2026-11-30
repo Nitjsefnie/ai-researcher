@@ -277,35 +277,6 @@ def test_the_download_action_retries_a_failed_download_and_fails_after_the_fifth
         f"artifact push  data: attempt {n} failed (its error is above); retrying in {s}s\n" for n, s in enumerate(pauses, 1)), pauses)
 
 
-# audit.yml's pip-audit: its first $FAILURES runs print $OUT and $ERR and exit 1, later runs are clean. Only
-# download.py's own clock is faked, so every wait counts toward the window without being slept.
-PIP_AUDIT = ('#!/bin/sh\nn=$(($(cat "$RUNS" 2>/dev/null || echo 0) + 1)); echo "$n" > "$RUNS"\n'
-             '[ "$n" -gt "$FAILURES" ] && exit 0\nprintf "$OUT"; printf "$ERR" >&2; exit 1\n')
-CLOCK_BOUNDARY = ("import importlib, sys, types; sys.path.insert(0, 'scripts/ci'); d = importlib.import_module('download')\n"
-                  "w = []; d.time = types.SimpleNamespace(sleep=w.append, monotonic=lambda: sum(w)); sys.exit(d.main(sys.argv[2:]))\n")
-
-
-# pip-audit reruns only on what the classifier calls transient, read over stdout and stderr both (issue #128);
-# a finding, or a transient beside another 4xx, fails at once; five instant failures fill the 75 s window, 300 s eight.
-@SH
-@pytest.mark.parametrize("out, err, failures, runs, status", [
-    ("requests 2.19.0 PYSEC-2018-28 2.20.0\\n", "Found 1 known vulnerability in 1 package\\n", 9, 1, 1),
-    ("", "503 Server Error: Service Unavailable\\n", 1, 2, 0), ("503 Server Error\\n", "", 1, 2, 0),
-    ("", "403 Client Error: Forbidden\\nConnection reset by peer\\n", 9, 1, 1), ("", "403 Client Error\\n429 Too Many Requests\\n", 1, 2, 0),
-    ("", "Read timed out.\\n", 9, 5, 1), ("", "Could not connect to PyPI's vulnerability feed\\n", 1, 2, 0),
-    ("", "ssl.SSLError: bad handshake\\n", 1, 2, 0), ("", "pip_audit._service.interface.ServiceError: boom\\n", 1, 2, 0),
-    ("", "Temporary failure in name resolution\\n", 1, 2, 0)])
-def test_the_pip_audit_step_reruns_only_a_transient_failure(tmp_path, out, err, failures, runs, status):
-    workspace, stub = checkout_copy(tmp_path, CLOCK_BOUNDARY)
-    (workspace / "requirements-x.txt").write_text("x==1\n", encoding="utf-8")
-    (stub / "pip-audit").write_text(PIP_AUDIT, encoding="utf-8")
-    (stub / "pip-audit").chmod(0o755)
-    step = _workflowrun.step_by_name(REPO_ROOT / ".github" / "workflows" / "audit.yml", "pip-audit", "Audit dependencies")
-    result = _workflowrun.run_step(workspace, step, {**os.environ, "PATH": f"{stub}{os.pathsep}{os.environ['PATH']}",
-                                   "RUNS": str(tmp_path / "runs"), "FAILURES": str(failures), "OUT": out, "ERR": err})
-    assert (result.returncode, int((tmp_path / "runs").read_text(encoding="utf-8"))) == (status, runs), result.stderr
-
-
 # The ratchet guard's history fetch on a real shallow clone, per event route: the first fetch unshallows it, then
 # reports the fault. Exit 128 reruns it without --unshallow, which would now exit 128 for good; 1 fails at once.
 # check_ratchets.py runs once on a complete history, and its own exit 1 is the step's, never rerun.

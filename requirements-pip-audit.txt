@@ -11,5 +11,5 @@
 #
 # Transitives still resolve fresh per run — deliberate, so this very gate
 # audits the tree as it exists today; the trade-off is recorded in
-# audit.yml's header.
+# requirements-dev.txt.
 pip-audit==2.10.1

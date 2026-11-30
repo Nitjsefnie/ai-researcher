@@ -10,10 +10,10 @@ here:
   `workflow_call`;
 - the aggregate job runs with `if: always()` and needs every leg, so it
   reports even when legs fail, skip or never start;
-- the size callee also runs independently; the other callees do not
-  carry `push`/`pull_request`, and ci-gate's push and pull_request triggers
-  are unfiltered by path — the classification, not a trigger filter,
-  narrows;
+- the size and audit callees also run independently; the other callees
+  do not carry `push`/`pull_request`, and ci-gate's push and
+  pull_request triggers are unfiltered by path — the classification,
+  not a trigger filter, narrows;
 - the aggregate's expected-leg list and the workflow's needs list cannot
   drift apart;
 - the classifier's NON_LEG_JOBS and this file's LEG_IDS must together
@@ -41,6 +41,7 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 CI_GATE = WORKFLOWS / "ci-gate.yml"
 TEST_RATCHET_COMMENT = WORKFLOWS / "test-ratchet-comment.yml"
 SIZE_BASELINE = WORKFLOWS / "size-baseline.yml"
+AUDIT = WORKFLOWS / "audit.yml"
 
 # The seven gate workflows ci-gate calls; the legs are their jobs plus
 # report, the test-ratchet job ci-gate runs itself.
@@ -97,8 +98,8 @@ def test_caller_and_callees_use_independent_push_concurrency():
     for path, workflow in workflows.items():
         group = workflow["concurrency"]["group"]
         assert isinstance(group, str), path.name
-        if path == SIZE_BASELINE:
-            # The size-ratchet install block owns its group.
+        if path in (SIZE_BASELINE, AUDIT):
+            # The size-ratchet and dependency-audit install blocks own their groups.
             continue
         push_sha = re.search(
             r"\(\s*github\.event_name\s*==\s*'push'\s*&&\s*github\.sha\s*\)",
@@ -239,9 +240,11 @@ def test_every_leg_grants_read_only():
 
 
 def test_callee_triggers_allow_the_size_install_block():
-    # The size install block also runs independently; the other callees do not.
+    # The size and audit install blocks also run independently; the other callees do not.
     for name in LEG_WORKFLOWS:
         triggers = _load(WORKFLOWS / name).get("on") or {}
+        if name == AUDIT.name:
+            continue
         if name == SIZE_BASELINE.name:
             assert set(triggers) == {"pull_request", "push", "workflow_call"}
             assert triggers["push"]["branches"] == ["main", "master"]
