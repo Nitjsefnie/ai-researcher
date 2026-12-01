@@ -53861,7 +53861,7 @@
   "isReasoning": true,
   "isOpenWeights": true,
   "paramClass": "large",
-  "priceClass": null,
+  "priceClass": "medium",
   "modelCreatorName": "Amazon",
   "modelCreatorColor": "#FF9900",
   "modelCreatorLogo": "/img/logos/aws.svg",
@@ -53880,10 +53880,60 @@
    "terminalbench-4-1": 0.48989898989899,
    "critpt-v2-hard": 0.38
   },
-  "price1mInputTokens": null,
-  "price1mOutputTokens": null,
-  "cacheHitPrice": null,
-  "cacheWritePrice": null,
+  "intelligenceIndexCostPerTask": {
+   "cost": {
+    "total": 1.6400091594834003,
+    "input": 1.2230037702871257,
+    "nonCacheInput": 0.00187857715,
+    "cacheRead": 0.6784455408338559,
+    "cacheWrite": 0.5426796523032699,
+    "output": 0.4170053891962743,
+    "reasoning": 0.2490313601457344,
+    "answer": 0.1679740290505399
+   },
+   "evaluations": [
+    {
+     "slug": "aa-briefcase",
+     "weightedCostPerTask": 0.29758681581264934
+    },
+    {
+     "slug": "automationbench-aa",
+     "weightedCostPerTask": 0.01992214187525651
+    },
+    {
+     "slug": "terminalbench-4-1",
+     "weightedCostPerTask": 0.27801378433050616
+    },
+    {
+     "slug": "frontiercode-2-0",
+     "weightedCostPerTask": 0.3352268213688337
+    },
+    {
+     "slug": "omniscience",
+     "weightedCostPerTask": 0.0024001319999999993
+    },
+    {
+     "slug": "gdp-pdf",
+     "weightedCostPerTask": 0.004753463
+    },
+    {
+     "slug": "hle-diamond",
+     "weightedCostPerTask": 0.0097214456
+    },
+    {
+     "slug": "critpt-v2-hard",
+     "weightedCostPerTask": 0.03462968637279079
+    },
+    {
+     "slug": "terminal-bench-science",
+     "weightedCostPerTask": 0.6577548691233636
+    }
+   ]
+  },
+  "price1mInputTokens": 1,
+  "price1mOutputTokens": 3,
+  "cacheHitPrice": 0.03,
+  "cacheWritePrice": 1.25,
   "slug": "amazon-ergo",
   "chartDefaultSelected": true,
   "chartHighlighted": true,
@@ -53938,13 +53988,23 @@
   "aime25": null,
   "analystAgent": null,
   "automationBenchPartialScore": 0.6904749317975004,
-  "cacheHitDiscountPercent": null,
+  "cacheHitDiscountPercent": 0.97,
   "pricePer1k1mpImages": null,
-  "price1mBlended0To3To1": null,
-  "price1mBlended7To2To1": null,
-  "price1mBlended0To1To1": null,
-  "price1mBlended100To1To1": null,
-  "price1mBlended0To100To1": null,
+  "price1mBlended0To3To1": 1.5,
+  "price1mBlended7To2To1": 0.521,
+  "price1mBlended0To1To1": 2,
+  "price1mBlended100To1To1": 0.06862745098039216,
+  "price1mBlended0To100To1": 1.0198019801980198,
+  "intelligenceIndexCost": {
+   "total": 1396.3298151032714,
+   "input": 885.8184231032715,
+   "nonCacheInput": 4.326897,
+   "cacheRead": 436.0240062331162,
+   "cacheWrite": 445.46751987015523,
+   "output": 510.511392,
+   "reasoning": 359.08122000000003,
+   "answer": 151.430172
+  },
   "canonicalIntelligenceIndexTokenCount": {
    "input": 14894834454,
    "output": 170170464,
@@ -53970,7 +54030,8 @@
    "type": "median"
   },
   "priceDataSource": {
-   "type": "median"
+   "type": "firstParty",
+   "providerName": "Amazon"
   },
   "creator": {
    "id": "bb5a4e55-7969-4ab4-8702-3b9fd6547dc2",
@@ -53980,7 +54041,13 @@
    "color": "#FF9900",
    "country": "us"
   },
-  "hosts": [],
+  "hosts": [
+   {
+    "slug": "amazon_bedrock",
+    "name": "Amazon Bedrock",
+    "logo": "/img/logos/aws.svg"
+   }
+  ],
   "inputModalityText": true,
   "inputModalityImage": false,
   "inputModalitySpeech": false,
@@ -53988,14 +54055,7 @@
   "outputModalityText": true,
   "outputModalityImage": false,
   "outputModalitySpeech": false,
-  "outputModalityVideo": false,
-  "genVariants": [
-   {},
-   {
-    "ii": 37.9123980716859,
-    "ctx": 1000000
-   }
-  ]
+  "outputModalityVideo": false
  },
  {
   "id": "d274918e-ea82-4951-8b37-8ed9ab898dbc",
