@@ -227,7 +227,7 @@
   "price1mOutputTokens": 4.8,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "outputSpeed": 65.7076631050388,
+  "outputSpeed": 65.7076631050389,
   "timeToFirstToken": 2.81211866086123,
   "timeToFirstAnswerToken": 2.81211866086123,
   "slug": "qwen3-5-omni-plus",
@@ -15868,7 +15868,7 @@
    "endsWithQuestion": 0.314444444444444
   },
   "headline": {
-   "outputSpeed": 90.3970843116429,
+   "outputSpeed": 90.397084311643,
    "timeToFirstToken": 3.26928331600106,
    "timeToFirstAnswerToken": 67.1197043670499
   },
@@ -28003,12 +28003,12 @@
    "tau3-banking": 0.235051546391753
   },
   "intelligenceIndexCostPerTask": 0.14940704125305954,
-  "intelligenceIndexTimePerTask": 276.7944487004173,
+  "intelligenceIndexTimePerTask": 276.79444870041766,
   "price1mInputTokens": 0.3,
   "price1mOutputTokens": 1.2,
   "cacheHitPrice": 0.04,
   "cacheWritePrice": null,
-  "outputSpeed": 94.1754751420298,
+  "outputSpeed": 94.1754751420297,
   "timeToFirstToken": 1.23241545642014,
   "timeToFirstAnswerToken": 12.1391627330761,
   "slug": "muse-glimmer",
@@ -28776,7 +28776,7 @@
   },
   "workloads": {
    "1k": {
-    "timeToFirstToken": 262.563931194289
+    "timeToFirstToken": 262.56393119429
    },
    "10k": {
     "timeToFirstToken": 476.253100946921
@@ -36525,7 +36525,7 @@
   "price1mOutputTokens": 0.75,
   "cacheHitPrice": 0.02,
   "cacheWritePrice": null,
-  "outputSpeed": 545.812394454568,
+  "outputSpeed": 545.812394454569,
   "timeToFirstToken": 2.07442738800954,
   "timeToFirstAnswerToken": 2.07442738800954,
   "slug": "mercury-2-5",
@@ -50516,12 +50516,12 @@
     }
    ]
   },
-  "intelligenceIndexTimePerTask": 227.3481138573105,
+  "intelligenceIndexTimePerTask": 227.34811385731123,
   "price1mInputTokens": 0,
   "price1mOutputTokens": 0,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "outputSpeed": 282.058473578256,
+  "outputSpeed": 282.058473578255,
   "timeToFirstToken": 2.90122302254141,
   "timeToFirstAnswerToken": 13.8604133697862,
   "slug": "k2-horizon-375b-a23b",
@@ -50736,7 +50736,7 @@
    "endsWithQuestion": 0.0222222222222222
   },
   "headline": {
-   "outputSpeed": 282.058473578256,
+   "outputSpeed": 282.058473578255,
    "timeToFirstToken": 2.90122302254141,
    "timeToFirstAnswerToken": 13.8604133697862
   },
@@ -54069,7 +54069,7 @@
   "intelligenceIndex": 38.0205690673569,
   "omniscience": 19.066666666666666,
   "scores": {
-   "aa-briefcase": 1633.23,
+   "aa-briefcase": 1633.48,
    "omniscience-accuracy": 0.34,
    "omniscience-non-hallucination": 0.7737373737373737,
    "automationbench-aa": 0.6904749317975004,
@@ -54079,6 +54079,7 @@
    "gdp-pdf": 0.162,
    "terminalbench-4-1": 0.48989898989899,
    "critpt-v2-hard": 0.38,
+   "aa-3d": 1005.9034,
    "mlcr-aa": 0.305555555555556
   },
   "intelligenceIndexCostPerTask": {
@@ -54231,10 +54232,15 @@
   },
   "briefcaseBreakdown": {
    "overall": {
-    "elo": 1633.23,
-    "lower95ci": 1621.24,
-    "upper95ci": 1644.95
+    "elo": 1633.48,
+    "lower95ci": 1622.32,
+    "upper95ci": 1645.43
    }
+  },
+  "aa3dElo": 1005.9034,
+  "aa3dEloInterval": {
+   "lower": 980.3724,
+   "upper": 1031.4344
   },
   "headline": {
    "outputSpeed": 298.506357318665,
@@ -61530,7 +61536,7 @@
   "cacheHitPrice": 0.075,
   "cacheWritePrice": null,
   "outputSpeed": 87.7973973722036,
-  "timeToFirstToken": 4.93816128120473,
+  "timeToFirstToken": 4.93816128120474,
   "timeToFirstAnswerToken": 56.2212332603293,
   "slug": "qwen4-max",
   "chartDefaultSelected": true,
@@ -61736,7 +61742,7 @@
   },
   "headline": {
    "outputSpeed": 87.7973973722036,
-   "timeToFirstToken": 4.93816128120473,
+   "timeToFirstToken": 4.93816128120474,
    "timeToFirstAnswerToken": 56.2212332603293
   },
   "multiTurn": {
