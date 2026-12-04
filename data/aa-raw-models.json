@@ -60358,6 +60358,56 @@
   ]
  },
  {
+  "id": "fb2872e1-cd16-4f4d-8ef1-fcd7682ec0b5",
+  "release": {
+   "slug": "glm-5-4",
+   "name": "GLM-5.4"
+  },
+  "name": "GLM-5.4 (Max)",
+  "shortName": "GLM-5.4 (max)",
+  "suffix": "Max",
+  "deprecated": false,
+  "isReasoning": true,
+  "isOpenWeights": false,
+  "parameters": null,
+  "priceClass": "medium",
+  "modelCreatorName": "Z AI",
+  "modelCreatorColor": "#1c7ff8",
+  "modelCreatorLogo": "/img/logos/zai.svg",
+  "contextWindowTokens": 1000000,
+  "intelligenceIndex": 41.6819477980116,
+  "omniscience": 17.2,
+  "scores": {
+   "aa-briefcase": 1651.77,
+   "omniscience-accuracy": 0.26033333333333336,
+   "omniscience-non-hallucination": 0.8805768364127986,
+   "automationbench-aa": 0.6937384086152067,
+   "terminal-bench-science": 0.247619047619048,
+   "frontiercode-2-0": 0.282369191919192,
+   "hle-diamond": 0.369,
+   "gdp-pdf": 0.216,
+   "terminalbench-4-1": 0.464646464646465,
+   "critpt-v2-hard": 0.52,
+   "mmmu-pro": 0.794219653179191
+  },
+  "intelligenceIndexCostPerTask": 5.082486405093092,
+  "price1mInputTokens": 1.4,
+  "price1mOutputTokens": 4.4,
+  "cacheHitPrice": 0.26,
+  "cacheWritePrice": null,
+  "slug": "glm-5-4",
+  "genVariants": [
+   {},
+   {
+    "ii": 41.6819477980116,
+    "cost": 5.082486405093092,
+    "ctx": 1000000,
+    "pin": 1.4,
+    "pout": 4.4
+   }
+  ]
+ },
+ {
   "id": "fbc58677-e324-4b45-a979-7fd8eec555cd",
   "release": {
    "slug": "lfm2-24b-a2b",
