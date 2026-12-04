@@ -275,21 +275,6 @@ class BrowserInteractionTests(unittest.TestCase):
             page.goto(build.OUT.as_uri())
         return page
 
-    def first_point(self, page, selector):
-        """A point locator that fails SAYING SO rather than timing out.
-
-        `hover()` on a selector that matches nothing waits the full 30s and
-        reports a locator timeout, which hides that the chart is empty.
-        Counting first turns that into "the chart is empty", named, in under
-        a second.
-        """
-        points = page.locator(selector)
-        self.assertGreater(
-            points.count(), 0,
-            f"no points matched {selector!r} -- the chart rendered empty, so "
-            "every interaction below would time out instead of failing here")
-        return points.first
-
     def _hoverable_point(self, page, selector, attempts=8):
         """The first point at `selector` playwright can actually hover.
 
@@ -343,7 +328,7 @@ class BrowserInteractionTests(unittest.TestCase):
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
         page.goto(build.OUT.as_uri())
 
-        point = self.first_point(page, "#svg-coding circle.pt[r='5']")
+        point = self._hoverable_point(page, "#svg-coding circle.pt[r='5']")
         point.hover()
         model_name = page.locator("#tip-coding .tname").inner_text()
         accessible_name = f"Pin {model_name} on the Coding Agent Index chart"
@@ -482,7 +467,8 @@ class BrowserInteractionTests(unittest.TestCase):
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
         page.goto(build.OUT.as_uri())
 
-        frontier_point = self.first_point(page, "#svg-parameters circle.pt[r='6']")
+        frontier_point = self._hoverable_point(
+            page, "#svg-parameters circle.pt[r='6']")
         frontier_point.hover()
         model_name = page.locator("#tip-parameters .tname").inner_text()
         row = page.locator("#tbl tbody tr").filter(has_text=model_name)
@@ -1051,9 +1037,12 @@ class BrowserInteractionTests(unittest.TestCase):
                 # A disputed row's circles share the canonical pin label;
                 # hovering the first -- the canonical anchor -- is hovering
                 # the row either way.
-                page.locator(
+                point = page.locator(
                     f'#svg-{chart} circle.pt[aria-label="{aria}"]'
-                ).first.hover()
+                ).first.element_handle()
+                # Drawn last, so no other model's point covers it.
+                point.evaluate("c => c.parentNode.appendChild(c)")
+                point.hover()
                 return tip_rows(chart)
 
             # a model present on the intelligence and parameter charts
