@@ -3804,7 +3804,7 @@
    "endsWithQuestion": 0.0811111111111111
   },
   "headline": {
-   "outputSpeed": 88.8603548323279,
+   "outputSpeed": 88.8603548323278,
    "timeToFirstToken": 64.2839141886129,
    "timeToFirstAnswerToken": 64.2839141886129
   },
@@ -5562,7 +5562,7 @@
   },
   "workloads": {
    "1k": {
-    "timeToFirstToken": 303.677538204971
+    "timeToFirstToken": 303.67753820497
    },
    "10k": {
     "timeToFirstToken": 573.058760833382
@@ -9443,7 +9443,7 @@
   "price1mOutputTokens": 8,
   "cacheHitPrice": 0.5,
   "cacheWritePrice": null,
-  "outputSpeed": 117.270892395005,
+  "outputSpeed": 117.270892395004,
   "timeToFirstToken": 4.72511619024218,
   "timeToFirstAnswerToken": 4.72511619024218,
   "slug": "o3",
@@ -27207,12 +27207,12 @@
    "tau3-banking": 0.235051546391753
   },
   "intelligenceIndexCostPerTask": 0.14940704125305954,
-  "intelligenceIndexTimePerTask": 270.35216001975755,
+  "intelligenceIndexTimePerTask": 270.3521600197572,
   "price1mInputTokens": 0.3,
   "price1mOutputTokens": 1.2,
   "cacheHitPrice": 0.04,
   "cacheWritePrice": null,
-  "outputSpeed": 96.4196058989615,
+  "outputSpeed": 96.4196058989616,
   "timeToFirstToken": 1.2773201755697,
   "timeToFirstAnswerToken": 13.9581011980784,
   "slug": "muse-glimmer",
@@ -34634,7 +34634,7 @@
   "price1mOutputTokens": 1.5,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "outputSpeed": 81.2160195998756,
+  "outputSpeed": 81.2160195998757,
   "timeToFirstToken": 2.34234183198642,
   "timeToFirstAnswerToken": 2.39177501089938,
   "slug": "magistral-small-2509",
@@ -35734,14 +35734,7 @@
   "price1mOutputTokens": null,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "slug": "ling-3-2-flash",
-  "genVariants": [
-   {
-    "ii": 32.6594496648168,
-    "ctx": 1048576
-   },
-   {}
-  ]
+  "slug": "ling-3-2-flash"
  },
  {
   "id": "765c9f31-95ec-4f14-900a-80614c3b0777",
@@ -41762,7 +41755,7 @@
   "price1mOutputTokens": 6,
   "cacheHitPrice": 0.25,
   "cacheWritePrice": null,
-  "outputSpeed": 42.6072766145494,
+  "outputSpeed": 42.6072766145493,
   "timeToFirstToken": 5.60243389778554,
   "timeToFirstAnswerToken": 101.945650781738,
   "slug": "qwen3-8-2-4t-a95b",
@@ -50365,7 +50358,7 @@
   "price1mOutputTokens": 12,
   "cacheHitPrice": 0.2,
   "cacheWritePrice": null,
-  "outputSpeed": 121.448722361093,
+  "outputSpeed": 121.448722361094,
   "timeToFirstToken": 14.3266424155807,
   "timeToFirstAnswerToken": 14.3266424155807,
   "slug": "gemini-3-1-pro-preview",
@@ -57326,7 +57319,7 @@
    "timeToFirstAnswerToken": 36.4245327669171
   },
   "multiTurn": {
-   "timeToFirstToken": 0.851681778040016
+   "timeToFirstToken": 0.851681778040015
   },
   "workloads": {
    "1k": {
