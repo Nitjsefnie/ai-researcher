@@ -149,7 +149,9 @@ jobs:
         # deliberately no `pip install --upgrade pip` here: the unreviewed pip
         # upgrade is an unaudited component — the very thing the audit gate
         # judges — and the runner's stock pip installs the pinned manifest.
-        run: python3 scripts/ci/download.py --run python3 -m pip install --require-hashes -r requirements-zizmor.txt
+        run: >-
+          python3 scripts/ci/download.py --run python3 -m pip install
+          --require-hashes --only-binary=:all: -r requirements-zizmor.txt
 
       - name: actionlint
         id: actionlint

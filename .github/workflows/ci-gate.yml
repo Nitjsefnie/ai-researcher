@@ -76,7 +76,7 @@ concurrency:
 jobs:
   classify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
       # contents: read pays for the checkout; pull-requests: read is
       # what the pulls/<n>/files read needs on a pull-request event;
