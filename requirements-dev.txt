@@ -14,5 +14,5 @@
 # would go stale exactly when an advisory lands. The cost: with no repository
 # change, a transitive release can turn CI red or move the coverage numbers.
 pycodestyle==2.15.0
-pylint==4.1.4
+pylint==4.1.5
 pyright==1.1.414
