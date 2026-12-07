@@ -16602,10 +16602,14 @@
    "mmmu-pro": 0.707514450867052
   },
   "intelligenceIndexCostPerTask": 2.7139273198303657,
+  "intelligenceIndexTimePerTask": 603.4231818715865,
   "price1mInputTokens": 1.4,
   "price1mOutputTokens": 4.4,
   "cacheHitPrice": 0.26,
   "cacheWritePrice": null,
+  "outputSpeed": 73.4374683745867,
+  "timeToFirstToken": 3.31981495908333,
+  "timeToFirstAnswerToken": 5.70674789365001,
   "slug": "glm-5-4",
   "chartDefaultSelected": true,
   "chartHighlighted": false,
@@ -16671,7 +16675,6 @@
   "price1mBlended0To1To1": 2.9000000000000004,
   "price1mBlended100To1To1": 0.3117647058823529,
   "price1mBlended0To100To1": 1.4297029702970299,
-  "intelligenceIndexTimePerTask": 815.19289810757,
   "intelligenceIndexCost": {
    "total": 3497.153258464567,
    "input": 2956.907983664567,
@@ -27496,12 +27499,12 @@
    "tau3-banking": 0.235051546391753
   },
   "intelligenceIndexCostPerTask": 0.14940704125305954,
-  "intelligenceIndexTimePerTask": 269.9829805504258,
+  "intelligenceIndexTimePerTask": 269.9829805504261,
   "price1mInputTokens": 0.3,
   "price1mOutputTokens": 1.2,
   "cacheHitPrice": 0.04,
   "cacheWritePrice": null,
-  "outputSpeed": 96.551451761491,
+  "outputSpeed": 96.5514517614909,
   "timeToFirstToken": 1.33610629535186,
   "timeToFirstAnswerToken": 20.4179189204408,
   "slug": "muse-glimmer",
@@ -31079,7 +31082,7 @@
   "price1mOutputTokens": 0.4,
   "cacheHitPrice": 0.01,
   "cacheWritePrice": null,
-  "outputSpeed": 232.792600335937,
+  "outputSpeed": 232.792600335938,
   "timeToFirstToken": 2.13344656837396,
   "timeToFirstAnswerToken": 26.3841226095243,
   "slug": "solar-mini4",
@@ -40914,8 +40917,8 @@
   },
   "headline": {
    "outputSpeed": 170.563719777457,
-   "timeToFirstToken": 44.2562224025781,
-   "timeToFirstAnswerToken": 44.2562224025781
+   "timeToFirstToken": 44.2562224025782,
+   "timeToFirstAnswerToken": 44.2562224025782
   },
   "multiTurn": {
    "timeToFirstToken": 13.0031438601633
@@ -41624,7 +41627,7 @@
   "price1mOutputTokens": 4,
   "cacheHitPrice": 0.19,
   "cacheWritePrice": null,
-  "outputSpeed": 80.1486955706046,
+  "outputSpeed": 80.1486955706047,
   "timeToFirstToken": 6.20627712977324,
   "timeToFirstAnswerToken": 22.8670486186037,
   "slug": "kimi-k2-7-code",
