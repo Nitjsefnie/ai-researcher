@@ -3804,7 +3804,7 @@
    "endsWithQuestion": 0.0811111111111111
   },
   "headline": {
-   "outputSpeed": 90.150434959443,
+   "outputSpeed": 90.1504349594429,
    "timeToFirstToken": 60.1491372421651,
    "timeToFirstAnswerToken": 60.1491372421651
   },
@@ -3816,7 +3816,7 @@
     "timeToFirstToken": 70.4492901291316
    },
    "10k": {
-    "timeToFirstToken": 92.800902520079
+    "timeToFirstToken": 92.8009025200789
    },
    "100k": {
     "timeToFirstToken": 147.51628898575
@@ -18404,7 +18404,7 @@
     "timeToFirstToken": 406.570889320083
    },
    "10k": {
-    "timeToFirstToken": 617.652191090312
+    "timeToFirstToken": 617.652191090313
    },
    "100k": {
     "timeToFirstToken": 817.66474530675
@@ -27720,7 +27720,7 @@
     "timeToFirstToken": 197.2405189415
    },
    "10k": {
-    "timeToFirstToken": 456.49058859079
+    "timeToFirstToken": 456.490588590789
    },
    "100k": {
     "timeToFirstToken": 635.85588792425
@@ -36106,10 +36106,14 @@
     }
    ]
   },
+  "intelligenceIndexTimePerTask": 251.36659631006526,
   "price1mInputTokens": 0.07,
   "price1mOutputTokens": 0.35,
   "cacheHitPrice": 0.002,
   "cacheWritePrice": null,
+  "outputSpeed": 381.595387568799,
+  "timeToFirstToken": 7.72970341335,
+  "timeToFirstAnswerToken": 7.72970341335,
   "slug": "muse-ember-1-1",
   "chartDefaultSelected": true,
   "chartHighlighted": false,
@@ -36208,11 +36212,28 @@
    "lower": 1125.6859,
    "upper": 1174.6809
   },
-  "headline": null,
-  "multiTurn": null,
-  "workloads": {},
+  "headline": {
+   "outputSpeed": 381.595387568799,
+   "timeToFirstToken": 7.72970341335,
+   "timeToFirstAnswerToken": 7.72970341335
+  },
+  "multiTurn": {
+   "timeToFirstToken": 3.2268145457
+  },
+  "workloads": {
+   "1k": {
+    "timeToFirstToken": 8.22517519100001
+   },
+   "10k": {
+    "timeToFirstToken": 17.588943504
+   },
+   "100k": {
+    "timeToFirstToken": 10.883658148
+   }
+  },
   "performanceDataSource": {
-   "type": "median"
+   "type": "firstParty",
+   "providerName": "Meta"
   },
   "priceDataSource": {
    "type": "firstParty",
@@ -40032,7 +40053,7 @@
     "timeToFirstToken": 45.4732695275526
    },
    "10k": {
-    "timeToFirstToken": 69.2638485988421
+    "timeToFirstToken": 69.2638485988422
    },
    "100k": {
     "timeToFirstToken": 120.9733544468
@@ -52410,7 +52431,7 @@
     "timeToFirstToken": 14.8921904125
    },
    "10k": {
-    "timeToFirstToken": 22.1451945693947
+    "timeToFirstToken": 22.1451945693948
    },
    "100k": {
     "timeToFirstToken": 33.0100619379999
