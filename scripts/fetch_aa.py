@@ -997,9 +997,9 @@ def capture(cached_base: str | None, cached_detail: str | None,
 
     def same_generation(look, look_keys, source, source_keys, fields, key="slug") -> bool:
         """Whether the `source` corpus (detail or evaluation) IS this look's
-        generation, compared on the `key`s both reads carry and on `fields`."""
+        generation, on the `key`s both reads carry (no shared id: no match) and `fields`."""
         shared = look_keys & source_keys
-        return keyed(look, shared, fields, key) == keyed(source, shared, fields, key)
+        return (key == "slug" or bool(shared)) and keyed(look, shared, fields, key) == keyed(source, shared, fields, key)
 
     # The evaluation route matches on record ids (a slug holds several effort
     # variants, #512) and the dispute-capable fields both routes carry
@@ -1047,8 +1047,8 @@ def capture(cached_base: str | None, cached_detail: str | None,
             merge_captures(look2, detail) if matches2 else look2,
         ]
         rank_universe = leaderboard_universe(corpora)
-        eval_matches = ([same_generation(look, {m.get("id") for m in look}, evaluation.records,
-                                         eval_ids, eval_fields, "id")
+        eval_matches = ([same_generation(look, {m["id"] for m in look if isinstance(m.get("id"), str)},
+                                         evaluation.records, eval_ids, eval_fields, "id")
                          for look in (look1, look2)]
                         if evaluation is not None else [False, False])
         if evaluation is not None:
