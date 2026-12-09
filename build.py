@@ -1399,8 +1399,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   <section id="agentic">
     <h2>3 &middot; GDPval-AA v2.1 (Elo)</h2>
     <p class="sub">Agentic work tasks judged against human experts, scored as an Elo rating with no floor:
-      the weakest models score below zero. The cost is the per-task figure AA's GDPval-AA page computes from
-      each model's own tokens and prices; a model priced there by a fallback rate is absent.</p>
+      the weakest models score below zero. The cost is the per-task figure AA's GDPval-AA page gives each
+      model from its tokens and the prices AA applies to it; a model the page gives no cost is absent.</p>
     <div class="card">
       <div class="cap">GDPval-AA v2.1 (Elo) vs its cost per task &middot; log cost axis &middot; up-and-left is better
         &middot; click any point to pin its name</div>
