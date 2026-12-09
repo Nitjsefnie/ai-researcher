@@ -126,9 +126,10 @@ model's cost from its records. A page with no manifest carries the records
 itself: every object in the payload carrying `slug`, `score` and `evalCost` is
 one, wherever it sits and whatever key holds it, found the way the coding rows
 are (Rows). Identical copies collapse to one; two different records with one
-`id`, or a record without a non-empty string `id`, refuse, while records
-sharing a slug are kept (AA's effort variants of one model); and no data file
-is read, a cached `--gdpval-data` copy included.
+`id`, or a record without an `id` (absent, null, not a string, or AA's `""`
+or `"$undefined"` marker), refuse, while records sharing a slug are kept (AA's
+effort variants of one model); and no data file is read, a cached
+`--gdpval-data` copy included.
 A page with neither, or with several manifests or an invalid one, refuses
 (Pipeline). Of all that, only `gdpvalCostPerTask` enters the capture. A read
 that fails in any way is re-read, the page together with any data file it
@@ -148,7 +149,11 @@ read once, not re-read.
   with the variant whose Elo it is plotted against. A model whose own variant
   the page gives no cost has none, even when another variant under its slug
   has one, and stays off the agentic axis, which can therefore carry fewer
-  models than the page prices; a data-file row without an `id` prices nothing.
+  models than the page prices; a data-file row without an `id` prices nothing,
+  and one whose `id` is neither a string nor null refuses. The join, the
+  uniqueness check and the generation match read `id` alike: AA's `""` and
+  `"$undefined"` markers are no `id`, so two records AA served without one
+  never pair.
   A leaderboard record takes a cost only by the `id` it carries itself: each
   look is priced before the detail route fills its gaps, so a record the
   leaderboard serves without an `id` gets no cost, never one keyed by the id
