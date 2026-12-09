@@ -544,7 +544,7 @@ def leaderboard_record(**overrides: object) -> dict:
     total plus the filler fields AA still ships there. The filler is
     identical on both routes -- only a deliberate delta may make a shared
     field differ, and the leaderboard's copy is then the one that lands."""
-    return {**model(21, "shared"), "slug": "fixture-model",
+    return {**model(21, "shared"), "slug": "fixture-model", "id": "fixture-id",
             "intelligenceIndex": 51, "intelligenceIndexCostPerTask": 0.75,
             **overrides}
 
@@ -552,7 +552,7 @@ def leaderboard_record(**overrides: object) -> dict:
 def detail_record(**overrides: object) -> dict:
     """fixture-model as the model-detail route carries it: the full cost
     object with its per-evaluation breakdown, plus the same filler fields."""
-    return {**model(21, "shared"), "slug": "fixture-model",
+    return {**model(21, "shared"), "slug": "fixture-model", "id": "fixture-id",
             "intelligenceIndex": 51,
             "intelligenceIndexCostPerTask": {
                 "cost": {"total": 0.75}, "evaluations": v5_evaluations(0.75)},
@@ -1553,7 +1553,7 @@ class MultiLookCaptureTests(unittest.TestCase):
 
     def test_a_dispute_off_the_detail_slugs_widens_both_generations(self):
         # The both-matches cell, which IS reachable: the looks disagree
-        # only on a slug the detail route never carries (its own host), so
+        # only on a record the detail route never carries (its own host), so
         # same_generation passes for both and each generation's corpus
         # takes the fill. The fill is gap-only either way -- merge_captures
         # precedence keeps each look's own values -- so this pins honest

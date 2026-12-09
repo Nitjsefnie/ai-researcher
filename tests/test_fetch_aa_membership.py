@@ -72,7 +72,7 @@ def detail_record(slug="current", ii=51):
         "medianEndToEndResponseTimeSeconds": 1,
         "quartile25OutputTokensPerSecond": 90,
         "quartile75OutputTokensPerSecond": 110,
-        # Shared identity must agree too for the matching-generation cases.
+        # The leaderboard's own lab name, so the record agrees on identity too.
         **({"modelCreatorName": "Leaderboard Lab"} if slug == "current" else {}),
     }
 
@@ -160,6 +160,51 @@ def test_detail_only_presence_does_not_dispute_but_leaderboard_flip_does(
     assert "genVariants" not in by_slug["retired"]
     assert sum(bool(v) for v in by_slug["new"]["genVariants"]) == 1
     assert captured.disputed
+
+
+def with_b(look, ii=60):
+    """`look` plus a second scored model, "b", shaped like its "current"."""
+    return look + [dict(look[1], id="b-id", slug="b", name="B", shortName="B", releaseSlug="b", intelligenceIndex=ii)]
+
+
+@pytest.mark.parametrize("detail,generations", [
+    ([dict(detail_record(ii=64), id="current-max-id"), detail_record("b", ii=60)], 1),
+    ([dict(detail_record("renamed", ii=53), id="current-id"), dict(detail_record("b", ii=60), modelCreatorName="Leaderboard Lab")], 2),
+], ids=["another-variant-under-the-slug-beside-the-own-id", "the-shared-id-disagrees-under-a-renamed-slug"])
+def test_quiet_detail_match_keys_on_record_ids_and_dispute_capable_fields(tmp_path, monkeypatch, detail, generations):
+    """Row one (#517): the "b" detail record omits the leaderboard-only modelCreatorName.
+    Row two: the shared slug "b" alone agrees, on every field."""
+    captured = capture_pages(tmp_path, monkeypatch, with_b(leaderboard()), with_b(leaderboard()), detail)
+    assert (captured.generations, captured.detail_withheld) == (generations, False)
+
+
+def test_disputed_detail_read_joins_the_look_whose_record_ids_it_matches(tmp_path, monkeypatch):
+    corpora = []
+
+    def remember(models, _previous, inputs, _state):
+        corpora.extend(inputs)
+        return models, inputs, False, None
+
+    monkeypatch.setattr(fetch_aa, "revisit_merge", remember)
+    detail = [dict(detail_record(ii=52), id="current-max-id"), detail_record("b", ii=60)]
+    captured = capture_pages(tmp_path, monkeypatch, with_b(leaderboard(51)), with_b(leaderboard(52), 61), detail, state={})
+    assert (captured.generations, captured.detail_withheld) == (2, False)
+    assert [next(r for r in corpus if r["slug"] == "b").get("parameters") for corpus in corpora] == [27, None]
+
+
+@pytest.mark.parametrize("second_ii,expected", [(51, (2, False)), (52, (3, True))], ids=["quiet", "disputed"])
+@pytest.mark.parametrize("look_id,detail_id", [("", ""), ("$undefined", "$undefined"), ("", "$undefined")])
+def test_detail_read_sharing_no_record_id_matches_no_look(tmp_path, monkeypatch, second_ii, expected, look_id, detail_id):
+    """AA's "" and "$undefined" markers are no id, on either side."""
+    looks = [[dict(r, id=look_id) if "id" in r else r for r in leaderboard(ii)] for ii in (51, second_ii)]
+    captured = capture_pages(tmp_path, monkeypatch, looks[0], looks[1], [dict(detail_record(), id=detail_id)])
+    assert (captured.generations, captured.detail_withheld) == expected
+
+
+def test_detail_route_sharing_no_dispute_capable_field_refuses(tmp_path, monkeypatch):
+    renamed = {f"renamed{k}" if k in fetch_aa.DISPUTE_CAPABLE else k: v for k, v in detail_record().items()}
+    with pytest.raises(SystemExit, match="/models/host: no dispute-capable comparison fields"):
+        capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(), [renamed])
 
 
 def test_cross_run_presence_sees_union_as_served_evidence(tmp_path, monkeypatch):

@@ -879,9 +879,9 @@ class Capture(typing.NamedTuple):
     `version` is None when the methodology page named no index version at
     all (issue #220), and the log says so rather than interpolating a
     version where none was found.
-    `generations` counts distinct generation fingerprints observed in-run
-    across the leaderboard and detail reads, plus a disputed run's
-    evaluation read that matches neither look. `disputed` says the written
+    `generations` is 1 for a quiet run's looks and 2 for a disputed run's,
+    plus one for a detail read matching no look and one for a disputed
+    run's evaluation read matching neither. `disputed` says the written
     corpus carries genVariants, including cross-run presence and revisit
     holds; it can be true even when this run's two looks agree.
     `detail_withheld` and `evaluation_withheld` say a disputed run's detail
@@ -930,11 +930,11 @@ def capture(cached_base: str | None, cached_detail: str | None,
     a run whose looks agree is one generation and merges exactly as before,
     byte for byte. A run whose looks disagree holds both -- each generation's
     corpus is that generation's own look, widened by the detail page only
-    when the detail corpus IS that generation, and stitched by
-    cross_generation_merge. The detail route is ONE generation's snapshot:
-    it never raises a dispute by itself (a stale detail corpus is the known,
-    precedence-handled state of issue #200) and it fills the generation it
-    belongs to.
+    when the detail corpus IS that generation (same_generation, by record
+    id: issue #517), and stitched by cross_generation_merge. The detail
+    route is ONE generation's snapshot: it never raises a dispute by itself
+    (a stale detail corpus is the known, precedence-handled state of issue
+    #200) and it fills the generation it belongs to.
 
     Issue #266 adds detail-only records after the in-run comparison, before
     either cross-run layer. Their single-source values can lag a generation;
@@ -970,7 +970,8 @@ def capture(cached_base: str | None, cached_detail: str | None,
     cited: list = []
     look1 = read_models(cited, cached_base)
     host = detail_host_slug(look1)
-    detail = read_models(cited, cached_detail, MODEL_DETAIL_URL.format(slug=host))
+    detail_url = MODEL_DETAIL_URL.format(slug=host)
+    detail = read_models(cited, cached_detail, detail_url)
 
     _sleep(DISPUTE_LOOK_SPACING_SECONDS)
     look2 = read_models(cited, cached_base)
@@ -982,9 +983,9 @@ def capture(cached_base: str | None, cached_detail: str | None,
 
     def keyed(records, keep, fields=universe, key="slug"):
         """generation_key over the records whose `key` is in `keep` -- the
-        restriction that makes two reads comparable: the detail
-        page omits exactly one model (its own host). A model AA added or
-        retired between the looks is an inconsistency between the
+        restriction that makes two reads comparable: the looks' shared slugs,
+        or the ids a look shares with the detail or evaluation read. A model
+        AA added or retired between the looks is an inconsistency between the
         generations (issue #211), kept in the union and disputed by presence."""
         return generation_key(
             [r for r in records
@@ -994,28 +995,33 @@ def capture(cached_base: str | None, cached_detail: str | None,
     looks_agree = (keyed(look1, slugs[0] & slugs[1])
                    == keyed(look2, slugs[0] & slugs[1]))
 
-    detail_slugs = {m.get("slug") for m in detail
-                    if isinstance(m.get("slug"), str)}
+    def ids(records):
+        return {fetch_gdpval.record_id(r) for r in records} - {None}
 
-    def same_generation(look, look_keys, source, source_keys, fields, key="slug") -> bool:
-        """Whether the `source` corpus (detail or evaluation) IS this look's
-        generation, on the `key`s both reads carry (no shared id: no match) and `fields`."""
-        shared = look_keys & source_keys
-        return ((key == "slug" or bool(shared))
-                and keyed(look, shared, fields, key) == keyed(source, shared, fields, key))
+    def same_generation(source, path) -> list[bool]:
+        """Whether the `source` corpus (detail or evaluation) IS each look's
+        generation: on the record ids both reads carry, a slug holding several
+        effort variants (#512), and on revisit_key's narrowing to the
+        dispute-capable fields both routes carry, their other fields differing
+        in shape from the leaderboard's. No shared id is no match; no shared
+        field refuses. No leaderboard carries gdpvalCostPerTask (fetch_gdpval's
+        own name) today, so subtracting it is a fail-safe."""
+        fields = ((universe & set(DISPUTE_CAPABLE) & leaderboard_universe([source]))
+                  - {fetch_gdpval.COST_FIELD})
+        if not fields:
+            sys.exit(f"{path}: no dispute-capable comparison fields -- schema changed")
+        source_ids = ids(source)
 
-    # The evaluation route matches on record ids (a slug holds several effort
-    # variants, #512) and the dispute-capable fields both routes carry
-    # (revisit_key's narrowing: its other fields differ in shape from the
-    # leaderboard's); each look it matches takes its costs. No leaderboard
-    # carries gdpvalCostPerTask (fetch_gdpval's own name) today, so
-    # subtracting it is a fail-safe.
-    if evaluation is not None:
-        eval_fields = (universe & set(DISPUTE_CAPABLE)
-                       & leaderboard_universe([evaluation.records])) - {fetch_gdpval.COST_FIELD}
-        if not eval_fields:
-            sys.exit(f"{evaluation.path}: no dispute-capable comparison fields -- schema changed")
-        eval_ids = {fetch_gdpval.record_id(r) for r in evaluation.records} - {None}
+        def agrees(look):
+            shared = ids(look) & source_ids
+            return (bool(shared)
+                    and keyed(look, shared, fields, "id") == keyed(source, shared, fields, "id"))
+
+        return [agrees(look1), agrees(look2)]
+
+    matches = same_generation(detail, detail_url)
+    eval_matches = (same_generation(evaluation.records, evaluation.path)
+                    if evaluation is not None else [False, False])
 
     run_corpora: list[list[dict]]
     if looks_agree and slugs[0] == slugs[1]:
@@ -1025,8 +1031,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
         models = merge_captures(fetch_gdpval.join(look1, evaluation.costs)
                                 if evaluation is not None else look1, detail)
         disputed = False
-        generations = 1 + (0 if same_generation(look1, slugs[0], detail, detail_slugs, universe)
-                           else 1)
+        generations = 1 + (0 if matches[0] else 1)
         run_corpora = [models]
         eval_matches = [True]
         # A quiet run joins both reads unconditionally, so neither is
@@ -1039,30 +1044,25 @@ def capture(cached_base: str | None, cached_detail: str | None,
         # generations, not a corpus union to take quietly.
         #
         # Both matches can hold at once when the looks' disagreement sits
-        # entirely on slugs the detail route omits (its own host), so "D
+        # entirely on records whose ids the detail corpus lacks, so "D
         # matches both" is reachable, and both corpora then take the fill
         # -- gap-only either way, merge_captures precedence keeping each
         # look's own values.
-        matches1 = same_generation(look1, slugs[0], detail, detail_slugs, universe)
-        matches2 = same_generation(look2, slugs[1], detail, detail_slugs, universe)
-        eval_matches = ([same_generation(look, {fetch_gdpval.record_id(m) for m in look} - {None},
-                                         evaluation.records, eval_ids, eval_fields, "id")
-                         for look in (look1, look2)]
-                        if evaluation is not None else [False, False])
+        #
         # Priced before the detail fill, as in a quiet run, so a detail-filled
         # id never takes a cost.
         corpora = [fetch_gdpval.join(look, evaluation.costs)
                    if evaluation is not None and matched else look
                    for look, matched in zip((look1, look2), eval_matches)]
         corpora = [merge_captures(corpus, detail) if matched else corpus
-                   for corpus, matched in zip(corpora, (matches1, matches2))]
+                   for corpus, matched in zip(corpora, matches)]
         models = cross_generation_merge(
             corpora, leaderboard_universe(corpora) - {fetch_gdpval.COST_FIELD})
         disputed = any("genVariants" in m for m in models)
         # A read matching neither look joined no generation: it is
         # withheld, and counts one more generation observed in-run.
         withheld = (
-            not (matches1 or matches2),
+            not any(matches),
             evaluation is not None and not any(eval_matches),
         )
         generations = 2 + sum(withheld)

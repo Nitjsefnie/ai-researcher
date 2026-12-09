@@ -33,7 +33,7 @@ def test_no_variant_three_generation_corner_restores_page_fields(tmp_path, monke
     previous = previous_capture()
     first, second = leaderboard(), leaderboard()
     first[1]["shortName"], second[1]["shortName"] = "First", "Second"
-    detail = dict(rich_detail(), shortName="Third")
+    detail = dict(rich_detail(), shortName="Third", intelligenceIndex=53)
     without = capture_pages(tmp_path, monkeypatch, first, second, [detail])
     captured = capture_pages(tmp_path, monkeypatch, first, second, [detail], previous)
     current = next(r for r in captured.models if r["slug"] == "current")
