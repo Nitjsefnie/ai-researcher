@@ -162,7 +162,10 @@ read once, not re-read.
   and one whose `id` is neither a string nor null refuses. The join, the
   uniqueness check, the generation match, the detail fill and the look-back
   carry read `id` alike (`build.record_id`): AA's `""` and `"$undefined"`
-  markers are no `id`, so two records AA served without one never pair.
+  markers are no `id`, so two records AA served without one never pair. The
+  carry also skips a record whose slug this run's detail read lists under
+  another `id` or none: the old slug pairing wrote that variant's values into
+  the committed capture under the record's own `id`.
   A leaderboard record takes a cost only by the `id` it carries itself, so a
   record the leaderboard serves without an `id` gets no cost; the detail fill
   pairs by that same `id` and never supplies one. A detail-only record joins

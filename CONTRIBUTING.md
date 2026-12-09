@@ -444,7 +444,10 @@ run's detail route > the previous committed capture's carried detail fill.
 - A final pass, after every in-run, presence and revisit decision, fills absent
   detail keys from the previous record with the same record `id`, never the
   slug, which can name another variant there; a record with no `id` takes
-  none. It changes neither decision inputs nor `run_corpora`.
+  none, and neither does one whose slug this run's detail read lists under
+  another `id` or none (the slug pairing wrote that variant's values into the
+  previous capture under this record's `id`, issue #520). It changes neither
+  decision inputs nor `run_corpora`.
 - A key in this run's leaderboard universe stays absent when the current record
   lacks it (serving movement, owned by the dispute layers). Present values,
   including null and `$undefined`, keep precedence.
