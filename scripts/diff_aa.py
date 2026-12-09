@@ -174,9 +174,9 @@ def normalize_cost_shape(flat):
 def key(m):
     """The identity a record is compared under, across captures.
 
-    `slug` first: it is what fetch_aa.py merges the two model routes on, so it
-    identifies a record across both. id and name are fallbacks for a record that
-    carries no slug.
+    `slug` first, not the id fetch_aa.py pairs the model routes by: a
+    capture read from git history can hold records with no `id`. id and name
+    are fallbacks for a record that carries no slug.
     """
     for field in ("slug", "id", "name"):
         value = m.get(field)
@@ -662,12 +662,12 @@ def print_report(args):
                       "aa-raw-coding-agents.json", missing_ok=True)
     new_agents = load(getattr(args, "new_agents", None) or args.new,
                       "aa-raw-coding-agents.json", missing_ok=True)
-    # Keyed by SLUG, not id: slug is the key merge_captures
-    # joins the two model routes on, and an id-keyed report
-    # could not compare a record that has no `id`, as a capture
-    # read from git history (`git:REV`) can hold. key() falls
-    # back to id or name only for a record that carries no
-    # slug.
+    # Keyed by SLUG, not the id merge_captures pairs
+    # the model routes by: an id-keyed report could
+    # not compare a record that has no `id`, as a
+    # capture read from git history (`git:REV`) can
+    # hold. key() falls back to id or name only for
+    # a record that carries no slug.
     old_by_id = {key(m): m for m in old}
     new_by_id = {key(m): m for m in new}
 

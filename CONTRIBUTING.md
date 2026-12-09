@@ -418,15 +418,18 @@ three-field `models` index and omits `licenseName`, `releaseDate` and the cost
 breakdown; a model detail page (`/models/<slug>`) carries them as rich `models`
 arrays for a subset of the corpus only (31 records against the leaderboard's
 207 when measured), some of them another effort variant than the leaderboard
-lists under the slug. Gap-fills go one level deep: the split runs *through* the
-cost object (the leaderboard drops its `evaluations`), so a key-level merge
-would let a surviving stub shadow the complete breakdown. Detail-only models
-(membership is leaderboard ∪ detail corpus by slug, issue #266):
-leaderboard-only speed stays absent; `creator.name`, when a string on a
+lists under the slug. Gap-fills pair a leaderboard record with the detail
+record carrying its own `id` (`build.record_id`), never by slug, and a record
+with no `id` takes none (issue #520). They go one level deep: the split runs
+*through* the cost object (the leaderboard drops its `evaluations`), so a
+key-level merge would let a surviving stub shadow the complete breakdown.
+Detail-only models (membership is leaderboard ∪ detail corpus by slug, issue
+#266): leaderboard-only speed stays absent; `creator.name`, when a string on a
 mapping, fills an absent `modelCreatorName`; retired values rarely change.
 Union membership adds at most the detail page records whose slug no leaderboard
 look lists (none when measured), which the presence layer then counts as
-served.
+served; a detail record whose slug the leaderboard lists under another `id` is
+neither a fill nor a member.
 
 A detail page carries a set of records the pages share plus the model the page
 is about (30 and one when measured), so the host adds only its own record.
@@ -439,8 +442,9 @@ route; nothing rendered it.
 **Look-back fills** (`--cross-run-lookback`): the chain is leaderboard > this
 run's detail route > the previous committed capture's carried detail fill.
 - A final pass, after every in-run, presence and revisit decision, fills absent
-  detail keys from the previous record with the same string `slug`; it changes
-  neither decision inputs nor `run_corpora`.
+  detail keys from the previous record with the same record `id`, never the
+  slug, which can name another variant there; a record with no `id` takes
+  none. It changes neither decision inputs nor `run_corpora`.
 - A key in this run's leaderboard universe stays absent when the current record
   lacks it (serving movement, owned by the dispute layers). Present values,
   including null and `$undefined`, keep precedence.
@@ -476,8 +480,8 @@ The detail and GDPval-AA evaluation reads are matched with each look by record
 id, never by slug: AA lists several effort variants of one model under one
 slug, and those routes can carry another variant than the leaderboard under it
 (issue #517). `same_generation` compares a read with a look on the record ids
-both carry (`fetch_gdpval.record_id`, so AA's `""` and `$undefined` markers are
-no id, and none shared is no match), their records sorted by id, and on the
+both carry (`build.record_id`, so AA's `""` and `$undefined` markers are no
+id, and none shared is no match), their records sorted by id, and on the
 dispute-capable fields both routes carry minus the evaluation's own cost field
 (the narrowing `revisit_key` uses: the routes' other fields differ in shape
 from the leaderboard's); an empty comparison field set refuses as a schema

@@ -155,7 +155,7 @@ def route_pair() -> tuple[dict, dict]:
     nothing."""
     return (
         {
-            "slug": "fixture-model",
+            "slug": "fixture-model", "id": "fixture-id",
             "shortName": "Fixture Model (high)",
             "isOpenWeights": False,
             "intelligenceIndex": 51,
@@ -164,7 +164,7 @@ def route_pair() -> tuple[dict, dict]:
             "intelligenceIndexEvaluations": ["aa-briefcase", "hle-diamond"],
         },
         {
-            "slug": "fixture-model",
+            "slug": "fixture-model", "id": "fixture-id",
             "name": "Fixture Model (high)",
             "isOpenWeights": False,
             "intelligenceIndex": 51,

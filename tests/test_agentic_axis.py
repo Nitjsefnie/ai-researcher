@@ -42,9 +42,9 @@ def agentic(record):
 
 class AgenticPairTests(unittest.TestCase):
     def test_the_leaderboard_elo_wins_over_a_differing_detail_gdpval(self):
-        leaderboard = {"slug": "m", "name": "M", "intelligenceIndex": 51,
+        leaderboard = {"slug": "m", "id": "m-id", "name": "M", "intelligenceIndex": 51,
                        "intelligenceIndexCostPerTask": 0.75, "scores": {SCORE: 1200.5}}
-        detail = {"slug": "m", "name": "M", "gdpval": 980.0, "gdpvalCostPerTask": 4.0}
+        detail = {"slug": "m", "id": "m-id", "name": "M", "gdpval": 980.0, "gdpvalCostPerTask": 4.0}
         merged = build.merge_captures([leaderboard], [detail])[0]
 
         self.assertEqual(merged["gdpval"], 980.0)

@@ -222,9 +222,9 @@ def cost_per_task(m):
 
     Two shapes: the object intelligenceIndexCostPerTask.cost.total from the
     detail route, and a bare number from the leaderboard that IS the total.
-    merge_captures hangs the object under that number for a record whose slug
-    the detail route (or the look-back carry) pairs with a breakdown summing to
-    it; every other record keeps the bare number, which still plots.
+    merge_captures hangs the object under that number for a record whose own
+    id the detail route (or the look-back carry) pairs with a breakdown summing
+    to it; every other record keeps the bare number, which still plots.
     """
     outer = m.get("intelligenceIndexCostPerTask")
     if isinstance(outer, (int, float)):
@@ -635,6 +635,12 @@ def breakdown_matches_total(value) -> bool:
     return abs(sum(parts) - total) <= SUM_TOLERANCE * max(1.0, abs(total))
 
 
+def record_id(record: dict) -> str | None:
+    """AA's per-variant key: a string id other than AA's "" and "$undefined" markers."""
+    ident = record.get("id")
+    return ident if isinstance(ident, str) and ident not in ("", "$undefined") else None
+
+
 def merge_captures(base: list, detail: list) -> list:
     """Leaderboard records widened with the detail route's extra fields.
 
@@ -643,11 +649,12 @@ def merge_captures(base: list, detail: list) -> list:
     (parameters, licence, release date, the per-evaluation cost breakdown).
     A value the leaderboard HAS is never replaced by the detail route's,
     silently and always: two generations mixed into one capture make the
-    page oscillate, so a conflicting detail value is not a
-    disagreement to resolve -- it simply loses.
+    page oscillate, so a conflicting detail value simply loses.
 
-    This helper widens only base records. capture() adds detail-only models
-    after the in-run comparison and before the cross-run layers.
+    A base record takes fills only from the detail record carrying its own
+    record_id, never by slug: AA lists several effort variants under one slug
+    (issue #520), so a record with no id takes none. capture() adds the
+    detail-only models after the in-run comparison, before the cross-run layers.
     """
     def fill(into, extra):
         """`into` wins; `extra` supplies only what is absent.
@@ -697,8 +704,8 @@ def merge_captures(base: list, detail: list) -> list:
                 out[k] = out[k]["cost"]["total"]
         return out
 
-    by_slug = {m["slug"]: m for m in detail if isinstance(m.get("slug"), str)}
-    return [fill(m, by_slug[m["slug"]]) if by_slug.get(m.get("slug")) else m
+    by_id = {ident: m for m in detail if (ident := record_id(m)) is not None}
+    return [fill(m, by_id[ident]) if (ident := record_id(m)) is not None and ident in by_id else m
             for m in base]
 
 

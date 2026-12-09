@@ -94,7 +94,9 @@ model detail page (`/models/<slug>`) carries them for a subset of the corpus
 only: a set of records the pages share plus the model the page is about (31
 records against the leaderboard's 207 when measured), some of them another
 effort variant than the leaderboard lists under the slug. `fetch_aa.py` fetches
-both and gap-fills one level deep. AA caches each route separately, so a
+both and gap-fills one level deep, pairing by record `id`, never by slug: a
+leaderboard record takes fills only from the detail record carrying its own
+`id`, and one with no `id` takes none. AA caches each route separately, so a
 capture can straddle an update; the detail corpus is the measured-stale side,
 and per-route timestamps do NOT identify it (a detail page regenerated later
 still embeds the older corpus, so comparing dates picks the wrong side). Hence
@@ -115,12 +117,13 @@ of red).
 **Membership** is leaderboard ∪ detail corpus, by slug: a detail record joins
 by itself only when no leaderboard look lists its slug, so the detail-only
 models are at most the detail page records the leaderboard lacks (none when
-measured). Shared models keep the precedence and cost guards; detail-only
-models use their detail record alone, and their values can lag a generation.
-A vendor-retired model the detail page still lists stays visible and tagged,
-preserving the independent `MISMATCH` verdict that leaderboard-only membership
-would silently end. Detail-only records join after the in-run comparison, so
-they cannot alter its dispute or canonical order.
+measured), and a detail record whose slug the leaderboard lists under another
+`id` is neither a fill nor a member. Shared models keep the precedence and cost
+guards; detail-only models use their detail record alone, and their values can
+lag a generation. A vendor-retired model the detail page still lists stays
+visible and tagged, preserving the independent `MISMATCH` verdict that
+leaderboard-only membership would silently end. Detail-only records join after
+the in-run comparison, so they cannot alter its dispute or canonical order.
 
 ### Third route: the GDPval-AA evaluation page
 
@@ -157,14 +160,13 @@ read once, not re-read.
   has one, and stays off the agentic axis, which can therefore carry fewer
   models than the page prices; a data-file row without an `id` prices nothing,
   and one whose `id` is neither a string nor null refuses. The join, the
-  uniqueness check and the generation match read `id` alike: AA's `""` and
-  `"$undefined"` markers are no `id`, so two records AA served without one
-  never pair.
-  A leaderboard record takes a cost only by the `id` it carries itself: each
-  look is priced before the detail route fills its gaps, so a record the
-  leaderboard serves without an `id` gets no cost, never one keyed by the id
-  the detail route fills in for its slug (the detail page can list another
-  variant under it). A detail-only record joins by its own detail `id`.
+  uniqueness check, the generation match, the detail fill and the look-back
+  carry read `id` alike (`build.record_id`): AA's `""` and `"$undefined"`
+  markers are no `id`, so two records AA served without one never pair.
+  A leaderboard record takes a cost only by the `id` it carries itself, so a
+  record the leaderboard serves without an `id` gets no cost; the detail fill
+  pairs by that same `id` and never supplies one. A detail-only record joins
+  by its own detail `id`.
 - A quiet run joins the costs whatever generation the evaluation read is. A
   disputed run joins them only to each look whose generation the evaluation
   records match, on the ids and the dispute-capable fields both routes carry
