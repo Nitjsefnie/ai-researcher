@@ -474,15 +474,15 @@ own published values.
 GDPval-AA costs join by record `id`, never by slug: AA lists several effort
 variants of one model under one slug, so a model whose own variant the
 evaluation page gives no cost has none (AGENTS.md "Third route"). During a
-disputed run, the evaluation route matches each look on the ids both carry,
-their records sorted by id, and on the dispute-capable fields both routes
-carry, minus its own cost field (the narrowing `revisit_key` uses); only
-matching looks receive its costs, and matching neither counts one more in-run
-generation. Detail-only records receive costs only when at least one look
-matched. A quiet run uses the plain join, and an empty comparison field set
-refuses. The evaluation page's inline records share only `intelligenceIndex`
-with the leaderboard, so a look whose generation differs from theirs only in
-other fields matches them too.
+disputed run, the evaluation route matches each look on the ids both carry
+(none shared is no match), their records sorted by id, and on the
+dispute-capable fields both routes carry, minus its own cost field (the
+narrowing `revisit_key` uses); only matching looks receive its costs, and
+matching neither counts one more in-run generation. Detail-only records receive
+costs only when at least one look matched. A quiet run uses the plain join, and
+an empty comparison field set refuses. The evaluation page's inline records
+share only `intelligenceIndex` with the leaderboard, so a look whose generation
+differs from theirs only in other fields matches them too.
 
 **`genVariants` encoding: canonical order, canonical-first silence.**
 - Variants are ordered by ascending `generation_key`, so the corpus bytes do not
