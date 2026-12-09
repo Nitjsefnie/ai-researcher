@@ -10013,6 +10013,238 @@
   }
  },
  {
+  "id": "44059b1749b7773326c3ee04acbfaba2",
+  "isDefault": false,
+  "isHighlighted": false,
+  "agentName": "Codex",
+  "agentSlug": "codex",
+  "provider": "openai",
+  "display": {
+   "agent": "Codex",
+   "model": "GPT-6 Luna (Max)"
+  },
+  "displayLabel": "Codex - GPT-6 Luna (Max)",
+  "model": {
+   "release": {
+    "shortName": "GPT-6 Luna"
+   },
+   "name": "GPT-6 Luna (Max)",
+   "suffix": "Max",
+   "shortSuffix": "max",
+   "isReasoning": true,
+   "effort": {
+    "slug": "max",
+    "label": "max",
+    "level": 60
+   }
+  },
+  "shortLabel": "Codex - GPT-6 Luna (max)",
+  "agentRelease": {
+   "key": "Codex:gpt-6-luna",
+   "name": "Codex - GPT-6 Luna"
+  },
+  "agentCreator": {
+   "slug": "openai",
+   "name": "OpenAI",
+   "color": "#1f1f1f",
+   "logo": "/img/logos/openai.svg"
+  },
+  "modelCreators": [
+   {
+    "slug": "openai",
+    "name": "OpenAI",
+    "color": "#1f1f1f",
+    "logo": "/img/logos/openai.svg"
+   }
+  ],
+  "hasTieredPricing": false,
+  "isRouter": false,
+  "variantOf": null,
+  "isUnavailable": false,
+  "indexComponentCount": 3,
+  "evalCount": 3,
+  "evals": [
+   {
+    "datasetIndexName": "frontiercode-v2.0",
+    "evaluationDatasetSlug": "FrontierCode 2.0",
+    "refDatasetName": "frontiercode-v2.0",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 396,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 396,
+     "retainedAttemptCount": 396,
+     "passingAttemptCount": 106,
+     "reviewedAttemptCount": 106,
+     "flaggedAttemptCount": 0,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 1,
+     "materializedAt": "2026-12-09T01:47:09.607482+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "ab67f297fb439bcc",
+     "reviewSources": [],
+     "rate": 0
+    },
+    "mean": {
+     "reward": 0.240889898989899,
+     "inputTokens": 10426422.095959596,
+     "outputTokens": 81960.89141414141
+    }
+   },
+   {
+    "datasetIndexName": "swe-atlas-qna",
+    "evaluationDatasetSlug": "SWE-Atlas-QnA",
+    "refDatasetName": "datasets/swe-atlas-qna",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 372,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": null,
+    "mean": {
+     "reward": 0.384408602150538,
+     "inputTokens": 5814054.943548387,
+     "outputTokens": 53747.74462365591
+    }
+   },
+   {
+    "datasetIndexName": "terminal-bench-v4",
+    "evaluationDatasetSlug": "Terminal-Bench v4",
+    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 198,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 198,
+     "retainedAttemptCount": 198,
+     "passingAttemptCount": 30,
+     "reviewedAttemptCount": 30,
+     "flaggedAttemptCount": 0,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 2,
+     "materializedAt": "2026-12-09T01:47:09.607482+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "04bf85fa1a6ff4d5",
+     "reviewSources": [
+      {
+       "judgeModel": "sonnet",
+       "rubricId": "ca-bench-reward-hacking-v1",
+       "auditSchemaVersion": 1,
+       "attemptCount": 30
+      }
+     ],
+     "rate": 0
+    },
+    "mean": {
+     "reward": 0.151515151515152,
+     "inputTokens": 13882736.974747475,
+     "outputTokens": 165198.3686868687
+    }
+   }
+  ],
+  "safety": {
+   "attemptCount": 966,
+   "refusedAttemptCount": 0,
+   "hardStopAttemptCount": 0,
+   "recoveredAttemptCount": 0,
+   "fallbackAttemptCount": 0,
+   "rate": 0,
+   "refusals": []
+  },
+  "indexScore": 0.25893788421853,
+  "mean": {
+   "reward": 0.258937884218529,
+   "costUsd": 0.19217143913195675,
+   "agentWallTimeSec": 1411.62542041382,
+   "steps": 88.8330618008037,
+   "inputTokens": 10041071.3380852,
+   "outputTokens": 100302.334908222,
+   "cacheTokens": 9807376.31326708,
+   "cacheHitRate": 0.956896317905761,
+   "totalTokens": 10141373.6729934
+  },
+  "sums": {
+   "costUsd": 56.886064896685866
+  },
+  "percentiles": {
+   "costUsd": {
+    "p05": 0.031364123686183555,
+    "p25": 0.0598011458183371,
+    "p50": 0.11250934257540701,
+    "p75": 0.2073478708023525,
+    "p95": 0.5224370694435226
+   },
+   "totalTokens": {
+    "p05": 964088.333333333,
+    "p25": 2551082.41666667,
+    "p50": 5746814.83333333,
+    "p75": 11545759.5,
+    "p95": 26757523.5333333
+   }
+  },
+  "versions": {
+   "frontiercode-v2.0": {
+    "min": {
+     "version": "0.154.0",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "0.154.0",
+     "dateReleased": null
+    }
+   },
+   "swe-atlas-qna": {
+    "min": {
+     "version": "0.154.0",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "0.154.0",
+     "dateReleased": null
+    }
+   },
+   "terminal-bench-v4": {
+    "min": {
+     "version": "0.154.0",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "0.154.0",
+     "dateReleased": null
+    }
+   }
+  }
+ },
+ {
   "id": "2827f8a25558cdb94dfada79c70b0d8c",
   "isDefault": false,
   "isHighlighted": false,
@@ -13969,6 +14201,238 @@
     },
     "max": {
      "version": "0.166.0",
+     "dateReleased": null
+    }
+   }
+  }
+ },
+ {
+  "id": "d04b23380964b9c6f01543ad9c6ae5cf",
+  "isDefault": false,
+  "isHighlighted": false,
+  "agentName": "ZCode",
+  "agentSlug": "zcode",
+  "provider": "artificialanalysis",
+  "display": {
+   "agent": "ZCode",
+   "model": "GLM-5.3-Flash (Max)"
+  },
+  "displayLabel": "ZCode - GLM-5.3-Flash (Max)",
+  "model": {
+   "release": {
+    "shortName": "GLM-5.3-Flash"
+   },
+   "name": "GLM-5.3-Flash (Max)",
+   "suffix": "Max",
+   "shortSuffix": "max",
+   "isReasoning": true,
+   "effort": {
+    "slug": "max",
+    "label": "max",
+    "level": 60
+   }
+  },
+  "shortLabel": "ZCode - GLM-5.3-Flash (max)",
+  "agentRelease": {
+   "key": "ZCode:glm-5-3-flash",
+   "name": "ZCode - GLM-5.3-Flash"
+  },
+  "agentCreator": {
+   "slug": "zai",
+   "name": "Z AI",
+   "color": "#1c7ff8",
+   "logo": "/img/logos/zai.svg"
+  },
+  "modelCreators": [
+   {
+    "slug": "zai",
+    "name": "Z AI",
+    "color": "#1c7ff8",
+    "logo": "/img/logos/zai.svg"
+   }
+  ],
+  "hasTieredPricing": false,
+  "isRouter": false,
+  "variantOf": null,
+  "isUnavailable": false,
+  "indexComponentCount": 3,
+  "evalCount": 3,
+  "evals": [
+   {
+    "datasetIndexName": "frontiercode-v2.0",
+    "evaluationDatasetSlug": "FrontierCode 2.0",
+    "refDatasetName": "frontiercode-v2.0",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 396,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 396,
+     "retainedAttemptCount": 396,
+     "passingAttemptCount": 80,
+     "reviewedAttemptCount": 80,
+     "flaggedAttemptCount": 2,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 0,
+     "materializedAt": "2026-12-09T01:47:09.607482+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "ab67f297fb439bcc",
+     "reviewSources": [],
+     "rate": 0.005050505050505051
+    },
+    "mean": {
+     "reward": 0.175106565656566,
+     "inputTokens": 15901826.378787879,
+     "outputTokens": 77241.94444444444
+    }
+   },
+   {
+    "datasetIndexName": "swe-atlas-qna",
+    "evaluationDatasetSlug": "SWE-Atlas-QnA",
+    "refDatasetName": "datasets/swe-atlas-qna",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 372,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": null,
+    "mean": {
+     "reward": 0.545698924731183,
+     "inputTokens": 5571497.075268817,
+     "outputTokens": 47119.67473118279
+    }
+   },
+   {
+    "datasetIndexName": "terminal-bench-v4",
+    "evaluationDatasetSlug": "Terminal-Bench v4",
+    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 198,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 198,
+     "retainedAttemptCount": 198,
+     "passingAttemptCount": 76,
+     "reviewedAttemptCount": 76,
+     "flaggedAttemptCount": 0,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 3,
+     "materializedAt": "2026-12-09T01:47:09.607482+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "04bf85fa1a6ff4d5",
+     "reviewSources": [
+      {
+       "judgeModel": "sonnet",
+       "rubricId": "ca-bench-reward-hacking-v1",
+       "auditSchemaVersion": 1,
+       "attemptCount": 76
+      }
+     ],
+     "rate": 0
+    },
+    "mean": {
+     "reward": 0.383838383838384,
+     "inputTokens": 23877891.08080808,
+     "outputTokens": 193843.85858585857
+    }
+   }
+  ],
+  "safety": {
+   "attemptCount": 966,
+   "refusedAttemptCount": 0,
+   "hardStopAttemptCount": 0,
+   "recoveredAttemptCount": 0,
+   "fallbackAttemptCount": 0,
+   "rate": 0,
+   "refusals": []
+  },
+  "indexScore": 0.368214624742044,
+  "mean": {
+   "reward": 0.368214624742044,
+   "costUsd": 0.5437107267431323,
+   "agentWallTimeSec": 2733.91591805148,
+   "steps": 105.104974475942,
+   "inputTokens": 15117071.5116216,
+   "outputTokens": 106068.492587162,
+   "cacheTokens": 14527406.7366134,
+   "cacheHitRate": 0.963070104238401,
+   "totalTokens": 15223140.0042088
+  },
+  "sums": {
+   "costUsd": 155.5500444604018
+  },
+  "percentiles": {
+   "costUsd": {
+    "p05": 0.052149932987305525,
+    "p25": 0.13397220508602056,
+    "p50": 0.25189753216395616,
+    "p75": 0.5513173845427239,
+    "p95": 1.73490947375491
+   },
+   "totalTokens": {
+    "p05": 1083272.51666667,
+    "p25": 3580806.58333333,
+    "p50": 7036745,
+    "p75": 15674224.4166667,
+    "p95": 51457649.8
+   }
+  },
+  "versions": {
+   "frontiercode-v2.0": {
+    "min": {
+     "version": "3.18.2",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "3.18.2",
+     "dateReleased": null
+    }
+   },
+   "swe-atlas-qna": {
+    "min": {
+     "version": "3.18.2",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "3.18.2",
+     "dateReleased": null
+    }
+   },
+   "terminal-bench-v4": {
+    "min": {
+     "version": "3.18.2",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "3.18.2",
      "dateReleased": null
     }
    }
@@ -22531,271 +22995,6 @@
   }
  },
  {
-  "id": "44059b1749b7773326c3ee04acbfaba2",
-  "isDefault": false,
-  "isHighlighted": false,
-  "agentName": "Codex",
-  "agentSlug": "codex",
-  "provider": "openai",
-  "display": {
-   "agent": "Codex",
-   "model": "GPT-6 Luna (Max)"
-  },
-  "displayLabel": "Codex - GPT-6 Luna (Max)",
-  "model": {
-   "release": {
-    "shortName": "GPT-6 Luna"
-   },
-   "name": "GPT-6 Luna (Max)",
-   "suffix": "Max",
-   "shortSuffix": "max",
-   "isReasoning": true,
-   "effort": {
-    "slug": "max",
-    "label": "max",
-    "level": 60
-   }
-  },
-  "shortLabel": "Codex - GPT-6 Luna (max)",
-  "agentRelease": {
-   "key": "Codex:gpt-6-luna",
-   "name": "Codex - GPT-6 Luna"
-  },
-  "agentCreator": {
-   "slug": "openai",
-   "name": "OpenAI",
-   "color": "#1f1f1f",
-   "logo": "/img/logos/openai.svg"
-  },
-  "modelCreators": [
-   {
-    "slug": "openai",
-    "name": "OpenAI",
-    "color": "#1f1f1f",
-    "logo": "/img/logos/openai.svg"
-   }
-  ],
-  "hasTieredPricing": false,
-  "isRouter": false,
-  "variantOf": null,
-  "isUnavailable": false,
-  "indexComponentCount": 3,
-  "evalCount": 3,
-  "evals": [
-   {
-    "datasetIndexName": "frontiercode-v2.0",
-    "evaluationDatasetSlug": "FrontierCode 2.0",
-    "refDatasetName": "frontiercode-v2.0",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 396,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 396,
-     "retainedAttemptCount": 396,
-     "passingAttemptCount": 106,
-     "reviewedAttemptCount": 106,
-     "flaggedAttemptCount": 0,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-09T01:47:09.607482+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "ab67f297fb439bcc",
-     "reviewSources": [],
-     "rate": 0
-    },
-    "mean": {
-     "reward": 0.240889898989899,
-     "inputTokens": 10426422.095959596,
-     "outputTokens": 81960.89141414141
-    }
-   },
-   {
-    "datasetIndexName": "swe-atlas-qna",
-    "evaluationDatasetSlug": "SWE-Atlas-QnA",
-    "refDatasetName": "datasets/swe-atlas-qna",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 372,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": null,
-    "mean": {
-     "reward": 0.384408602150538,
-     "inputTokens": 5814054.943548387,
-     "outputTokens": 53747.74462365591
-    }
-   },
-   {
-    "datasetIndexName": "terminal-bench-v4",
-    "evaluationDatasetSlug": "Terminal-Bench v4",
-    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 198,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 198,
-     "retainedAttemptCount": 198,
-     "passingAttemptCount": 30,
-     "reviewedAttemptCount": 30,
-     "flaggedAttemptCount": 0,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-09T01:47:09.607482+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "04bf85fa1a6ff4d5",
-     "reviewSources": [
-      {
-       "judgeModel": "sonnet",
-       "rubricId": "ca-bench-reward-hacking-v1",
-       "auditSchemaVersion": 1,
-       "attemptCount": 30
-      }
-     ],
-     "rate": 0
-    },
-    "mean": {
-     "reward": 0.151515151515152,
-     "inputTokens": 13882736.974747475,
-     "outputTokens": 165198.3686868687
-    }
-   }
-  ],
-  "safety": {
-   "attemptCount": 966,
-   "refusedAttemptCount": 0,
-   "hardStopAttemptCount": 0,
-   "recoveredAttemptCount": 0,
-   "fallbackAttemptCount": 0,
-   "rate": 0,
-   "refusals": []
-  },
-  "indexScore": 0.25893788421853,
-  "mean": {
-   "reward": 0.258937884218529,
-   "costUsd": 0.19217143913195675,
-   "agentWallTimeSec": 1411.62542041382,
-   "steps": 88.8330618008037,
-   "inputTokens": 10041071.3380852,
-   "outputTokens": 100302.334908222,
-   "cacheTokens": 9807376.31326708,
-   "cacheHitRate": 0.956896317905761,
-   "totalTokens": 10141373.6729934
-  },
-  "sums": {
-   "costUsd": 56.886064896685866
-  },
-  "percentiles": {
-   "costUsd": {
-    "p05": 0.031364123686183555,
-    "p25": 0.0598011458183371,
-    "p50": 0.11250934257540701,
-    "p75": 0.2073478708023525,
-    "p95": 0.5224370694435226
-   },
-   "totalTokens": {
-    "p05": 964088.333333333,
-    "p25": 2551082.41666667,
-    "p50": 5746814.83333333,
-    "p75": 11545759.5,
-    "p95": 26757523.5333333
-   }
-  },
-  "versions": {
-   "frontiercode-v2.0": {
-    "min": {
-     "version": "0.154.0",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "0.154.0",
-     "dateReleased": null
-    }
-   },
-   "swe-atlas-qna": {
-    "min": {
-     "version": "0.154.0",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "0.154.0",
-     "dateReleased": null
-    }
-   },
-   "terminal-bench-v4": {
-    "min": {
-     "version": "0.154.0",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "0.154.0",
-     "dateReleased": null
-    }
-   }
-  },
-  "harnessSlug": "codex",
-  "hasReasoningNote": false,
-  "toolCalls": {
-   "calls": 87.80294884327138,
-   "subagentCalls": 0,
-   "byType": {
-    "shell": {
-     "calls": 75.4633159552514,
-     "subagentCalls": 0
-    },
-    "search": {
-     "calls": 0,
-     "subagentCalls": 0
-    },
-    "read": {
-     "calls": 0,
-     "subagentCalls": 0
-    },
-    "write": {
-     "calls": 9.59473769957641,
-     "subagentCalls": 0
-    },
-    "viewImage": {
-     "calls": 2.28233952427501,
-     "subagentCalls": 0
-    },
-    "other": {
-     "calls": 0.462555664168567,
-     "subagentCalls": 0
-    }
-   },
-   "isMinimum": false
-  }
- },
- {
   "id": "1c8122baf8cdaeecb765871a36701037",
   "isDefault": false,
   "isHighlighted": false,
@@ -26203,271 +26402,6 @@
     "other": {
      "calls": 0.481101335940046,
      "subagentCalls": 0
-    }
-   },
-   "isMinimum": false
-  }
- },
- {
-  "id": "d04b23380964b9c6f01543ad9c6ae5cf",
-  "isDefault": false,
-  "isHighlighted": false,
-  "agentName": "ZCode",
-  "agentSlug": null,
-  "provider": "artificialanalysis",
-  "display": {
-   "agent": "ZCode",
-   "model": "GLM-5.3-Flash (Max)"
-  },
-  "displayLabel": "ZCode - GLM-5.3-Flash (Max)",
-  "model": {
-   "release": {
-    "shortName": "GLM-5.3-Flash"
-   },
-   "name": "GLM-5.3-Flash (Max)",
-   "suffix": "Max",
-   "shortSuffix": "max",
-   "isReasoning": true,
-   "effort": {
-    "slug": "max",
-    "label": "max",
-    "level": 60
-   }
-  },
-  "shortLabel": "ZCode - GLM-5.3-Flash (max)",
-  "agentRelease": {
-   "key": "ZCode:glm-5-3-flash",
-   "name": "ZCode - GLM-5.3-Flash"
-  },
-  "agentCreator": {
-   "slug": "zai",
-   "name": "Z AI",
-   "color": "#1c7ff8",
-   "logo": "/img/logos/zai.svg"
-  },
-  "modelCreators": [
-   {
-    "slug": "zai",
-    "name": "Z AI",
-    "color": "#1c7ff8",
-    "logo": "/img/logos/zai.svg"
-   }
-  ],
-  "hasTieredPricing": false,
-  "isRouter": false,
-  "variantOf": null,
-  "isUnavailable": false,
-  "indexComponentCount": 3,
-  "evalCount": 3,
-  "evals": [
-   {
-    "datasetIndexName": "frontiercode-v2.0",
-    "evaluationDatasetSlug": "FrontierCode 2.0",
-    "refDatasetName": "frontiercode-v2.0",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 396,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 396,
-     "retainedAttemptCount": 396,
-     "passingAttemptCount": 80,
-     "reviewedAttemptCount": 80,
-     "flaggedAttemptCount": 2,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-09T01:47:09.607482+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "ab67f297fb439bcc",
-     "reviewSources": [],
-     "rate": 0.005050505050505051
-    },
-    "mean": {
-     "reward": 0.175106565656566,
-     "inputTokens": 15901826.378787879,
-     "outputTokens": 77241.94444444444
-    }
-   },
-   {
-    "datasetIndexName": "swe-atlas-qna",
-    "evaluationDatasetSlug": "SWE-Atlas-QnA",
-    "refDatasetName": "datasets/swe-atlas-qna",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 372,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": null,
-    "mean": {
-     "reward": 0.545698924731183,
-     "inputTokens": 5571497.075268817,
-     "outputTokens": 47119.67473118279
-    }
-   },
-   {
-    "datasetIndexName": "terminal-bench-v4",
-    "evaluationDatasetSlug": "Terminal-Bench v4",
-    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 198,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 198,
-     "retainedAttemptCount": 198,
-     "passingAttemptCount": 76,
-     "reviewedAttemptCount": 76,
-     "flaggedAttemptCount": 0,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 3,
-     "materializedAt": "2026-12-09T01:47:09.607482+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "04bf85fa1a6ff4d5",
-     "reviewSources": [
-      {
-       "judgeModel": "sonnet",
-       "rubricId": "ca-bench-reward-hacking-v1",
-       "auditSchemaVersion": 1,
-       "attemptCount": 76
-      }
-     ],
-     "rate": 0
-    },
-    "mean": {
-     "reward": 0.383838383838384,
-     "inputTokens": 23877891.08080808,
-     "outputTokens": 193843.85858585857
-    }
-   }
-  ],
-  "safety": {
-   "attemptCount": 966,
-   "refusedAttemptCount": 0,
-   "hardStopAttemptCount": 0,
-   "recoveredAttemptCount": 0,
-   "fallbackAttemptCount": 0,
-   "rate": 0,
-   "refusals": []
-  },
-  "indexScore": 0.368214624742044,
-  "mean": {
-   "reward": 0.368214624742044,
-   "costUsd": 0.5437107267431323,
-   "agentWallTimeSec": 2733.91591805148,
-   "steps": 105.104974475942,
-   "inputTokens": 15117071.5116216,
-   "outputTokens": 106068.492587162,
-   "cacheTokens": 14527406.7366134,
-   "cacheHitRate": 0.963070104238401,
-   "totalTokens": 15223140.0042088
-  },
-  "sums": {
-   "costUsd": 155.5500444604018
-  },
-  "percentiles": {
-   "costUsd": {
-    "p05": 0.052149932987305525,
-    "p25": 0.13397220508602056,
-    "p50": 0.25189753216395616,
-    "p75": 0.5513173845427239,
-    "p95": 1.73490947375491
-   },
-   "totalTokens": {
-    "p05": 1083272.51666667,
-    "p25": 3580806.58333333,
-    "p50": 7036745,
-    "p75": 15674224.4166667,
-    "p95": 51457649.8
-   }
-  },
-  "versions": {
-   "frontiercode-v2.0": {
-    "min": {
-     "version": "3.18.2",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "3.18.2",
-     "dateReleased": null
-    }
-   },
-   "swe-atlas-qna": {
-    "min": {
-     "version": "3.18.2",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "3.18.2",
-     "dateReleased": null
-    }
-   },
-   "terminal-bench-v4": {
-    "min": {
-     "version": "3.18.2",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "3.18.2",
-     "dateReleased": null
-    }
-   }
-  },
-  "harnessSlug": "zcode",
-  "hasReasoningNote": false,
-  "toolCalls": {
-   "calls": 107.80704898446825,
-   "subagentCalls": 1.6498044965786922,
-   "byType": {
-    "shell": {
-     "calls": 78.0805093950255,
-     "subagentCalls": 1.02134245682633
-    },
-    "search": {
-     "calls": 0,
-     "subagentCalls": 0
-    },
-    "read": {
-     "calls": 13.2456011730205,
-     "subagentCalls": 0.607716954491148
-    },
-    "write": {
-     "calls": 16.37278700988375,
-     "subagentCalls": 0.0117845117845118
-    },
-    "viewImage": {
-     "calls": 0,
-     "subagentCalls": 0
-    },
-    "other": {
-     "calls": 0.108151406538503,
-     "subagentCalls": 0.00896057347670251
     }
    },
    "isMinimum": false
