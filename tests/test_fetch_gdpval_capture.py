@@ -79,8 +79,7 @@ def test_evaluation_does_not_assign_a_cost_to_an_absent_model_variant(tmp_path, 
     first = leaderboard(51)
     second = [first[0], dict(first[1], slug="other")]
     evaluated = [{"slug": "current", "intelligenceIndex": 51}, {"slug": "other", "intelligenceIndex": 51}]
-    captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)],
-                        {"current": 1.25, "other": 2.5}, evaluated=evaluated)
+    captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current": 1.25, "other": 2.5}, evaluated=evaluated)
     current = next(row for row in captured.models if row["slug"] == "current")
     assert len(current["genVariants"]) == 2
     assert sum(not variant for variant in current["genVariants"]) == 1
@@ -89,8 +88,7 @@ def test_evaluation_does_not_assign_a_cost_to_an_absent_model_variant(tmp_path, 
 
 def test_comparison_fields_include_fields_found_only_in_later_evaluation_records(tmp_path, monkeypatch):
     first, second = leaderboard(51), leaderboard(52)
-    evaluated = [{"slug": "unshared", "price1mInputTokens": 1},
-                 {"slug": "current", "price1mInputTokens": 1, "intelligenceIndex": 51}]
+    evaluated = [{"slug": "unshared", "price1mInputTokens": 1}, {"slug": "current", "price1mInputTokens": 1, "intelligenceIndex": 51}]
     captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current": 1.25}, evaluated=evaluated)
     current = next(row for row in captured.models if row["slug"] == "current")
     assert {v["ii"]: v["gdpvalCost"] for v in current["genVariants"] if "gdpvalCost" in v} == {51: 1.25}
@@ -223,8 +221,7 @@ def _main_files(tmp_path, monkeypatch, content=None):
         record = model(slug="fixture-model", intelligenceIndex=51)
         content = gzip.compress(json.dumps(payload(record)).encode("utf-8"))
     evaluation, data = fixture_files(tmp_path, content=content)
-    paths = {"ROOT": tmp_path, "OUT": tmp_path / "models.json",
-             "AGENTS_OUT": tmp_path / "agents.json", "STAMP": tmp_path / "stamp.txt"}
+    paths = {"ROOT": tmp_path, "OUT": tmp_path / "models.json", "AGENTS_OUT": tmp_path / "agents.json", "STAMP": tmp_path / "stamp.txt"}
     for name, path in paths.items():
         monkeypatch.setattr(fetch_aa, name, path)
     monkeypatch.setattr(fetch_aa, "_sleep", lambda _: None)
