@@ -91,8 +91,8 @@ class AgenticPairTests(unittest.TestCase):
         self.assertEqual(build.undominated(rows, "agentic"), [])
 
     def test_the_producers_cost_field_reaches_the_axis(self):
-        record = {"slug": "m", "name": "M", "scores": {SCORE: 900.0}}
-        joined = fetch_gdpval.join([record], {"m": 3.5})
+        record = {"id": "m-id", "slug": "m", "name": "M", "scores": {SCORE: 900.0}}
+        joined = fetch_gdpval.join([record], {"m-id": 3.5})
 
         self.assertEqual(agentic(joined[0]), {"score": 900.0, "cost": 3.5})
 

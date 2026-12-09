@@ -433,22 +433,22 @@ def normalize_for_comparison(value):
     return value
 
 
-def generation_key(records: list[dict], universe: set[str]) -> str:
+def generation_key(records: list[dict], universe: set[str], order: str = "slug") -> str:
     """One corpus generation's fingerprint: a 16-hex sha256 prefix over the
-    slug-sorted records normalized on `universe - NEVER_RED_FIELDS`.
+    `order`-sorted records normalized on `universe - NEVER_RED_FIELDS`.
 
     Equal keys mean every shared field carries the same published value,
     so grouping the reads by key is the dispute test; the speed and latency
     family is excluded first, because it moves every hour by design and
     never means a generation. The key is order-stable: records are sorted
-    by slug and the field dict is built in sorted order, so two runs that
+    by `order` and the field dict is built in sorted order, so two runs that
     read the same bytes compute the same key.
     """
     fields = sorted(universe - NEVER_RED_FIELDS - {CARRIED_DETAIL_KEY})
     normalized = [
         {f: normalize_for_comparison(rec.get(f)) for f in fields}
         for rec in sorted((r for r in records if isinstance(r, dict)),
-                          key=lambda r: str(r.get("slug", "")))
+                          key=lambda r: str(r.get(order, "")))
     ]
     blob = json.dumps(normalized, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
@@ -980,41 +980,40 @@ def capture(cached_base: str | None, cached_detail: str | None,
         {m.get("slug") for m in look if isinstance(m.get("slug"), str)}
         for look in (look1, look2)]
 
-    def keyed(records, keep, fields=universe):
-        """generation_key over the records whose slug is in `keep` -- the
-        structural restriction that makes two reads comparable: the detail
+    def keyed(records, keep, fields=universe, key="slug"):
+        """generation_key over the records whose `key` is in `keep` -- the
+        restriction that makes two reads comparable: the detail
         page omits exactly one model (its own host). A model AA added or
         retired between the looks is an inconsistency between the
-        generations (issue #211): the union keeps the model and marks it
-        disputed -- a presence dispute."""
+        generations (issue #211), kept in the union and disputed by presence."""
         return generation_key(
-            [r for r in records
-             if isinstance(r.get("slug"), str) and r.get("slug") in keep],
-            fields)
+            [r for r in records if isinstance(r.get(key), str) and r.get(key) in keep],
+            fields, key)
 
     looks_agree = keyed(look1, slugs[0] & slugs[1]) == keyed(look2, slugs[0] & slugs[1])
 
     detail_slugs = {m.get("slug") for m in detail
                     if isinstance(m.get("slug"), str)}
 
-    def same_generation(look, look_slugs, source, source_slugs, fields) -> bool:
+    def same_generation(look, look_keys, source, source_keys, fields, key="slug") -> bool:
         """Whether the `source` corpus (detail or evaluation) IS this look's
-        generation, compared on the slugs both reads carry and on `fields`."""
-        shared_slugs = look_slugs & source_slugs
-        return keyed(look, shared_slugs, fields) == keyed(source, shared_slugs, fields)
+        generation, compared on the `key`s both reads carry and on `fields`."""
+        shared = look_keys & source_keys
+        return keyed(look, shared, fields, key) == keyed(source, shared, fields, key)
 
-    # The evaluation route matches on the dispute-capable fields both routes
-    # carry (revisit_key's narrowing: its other fields differ in shape from
-    # the leaderboard's); matching both looks gives both its cost, neither
-    # gives none and counts one more generation. The leaderboard carries no
-    # gdpvalCostPerTask key today (it is fetch_gdpval's own name), so
-    # subtracting it is a fail-safe against that changing.
+    # The evaluation route matches on record ids (a slug holds several effort
+    # variants, #512) and the dispute-capable fields both routes carry
+    # (revisit_key's narrowing: its other fields differ in shape from the
+    # leaderboard's); matching both looks gives both its cost, neither gives
+    # none and counts one more generation. No leaderboard carries
+    # gdpvalCostPerTask (fetch_gdpval's own name) today, so subtracting it
+    # is a fail-safe.
     if evaluation is not None:
         eval_fields = (universe & set(DISPUTE_CAPABLE)
                        & leaderboard_universe([evaluation.records])) - {fetch_gdpval.COST_FIELD}
         if not eval_fields:
             sys.exit(f"{evaluation.path}: no dispute-capable comparison fields -- schema changed")
-        eval_slugs = {r["slug"] for r in evaluation.records if isinstance(r.get("slug"), str)}
+        eval_ids = {r["id"] for r in evaluation.records if isinstance(r.get("id"), str)}
 
     run_corpora: list[list[dict]]
     if looks_agree and slugs[0] == slugs[1]:
@@ -1048,8 +1047,9 @@ def capture(cached_base: str | None, cached_detail: str | None,
             merge_captures(look2, detail) if matches2 else look2,
         ]
         rank_universe = leaderboard_universe(corpora)
-        eval_matches = ([same_generation(look, look_slugs, evaluation.records, eval_slugs, eval_fields)
-                         for look, look_slugs in zip((look1, look2), slugs)]
+        eval_matches = ([same_generation(look, {m.get("id") for m in look}, evaluation.records,
+                                         eval_ids, eval_fields, "id")
+                         for look in (look1, look2)]
                         if evaluation is not None else [False, False])
         if evaluation is not None:
             corpora = [fetch_gdpval.join(corpus, evaluation.costs) if matched else corpus

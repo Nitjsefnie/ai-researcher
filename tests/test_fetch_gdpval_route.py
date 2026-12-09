@@ -72,7 +72,7 @@ def fetch(page, data):
 def test_runtime_key_round_trip_uses_title_manifest_and_cached_binary(tmp_path):
     page, data = fixture_files(tmp_path)
     result = fetch(page, data)
-    assert result.costs == {"test-model": 4.5 / 220}
+    assert result.costs == {"model-id": 4.5 / 220}
     assert result.records == payload()["models"]
     assert result.path == "/data/example.txt"
 
@@ -98,24 +98,24 @@ def test_missing_flight_or_invalid_manifest_refuses_with_page_url(tmp_path, page
 
 @pytest.mark.parametrize("shape", ["served", "renamed", "nested", "duplicated", "decoys"])
 def test_an_inline_page_reads_its_records_and_never_the_data_file(tmp_path, shape):
-    page, records = tmp_path / "evaluation.html", [inline_record(), inline_record(slug="muse-wonder-full", evalCost="$undefined")]
+    page, records = tmp_path / "evaluation.html", [inline_record(), inline_record(id="muse-id", slug="muse-wonder-full", evalCost="$undefined")]
     flight = {"served": {"initialModels": records}, "renamed": {"evaluationRecords": records}, "nested": {"page": [{"rows": records}]},
               "duplicated": {"initialModels": records, "chart": records[::-1]},
               "decoys": {"initialModels": records, "models": [{"elo": 1829.88}], "partial": [{"slug": "x", "evalCost": {"total": 1}}]}}[shape]
     page.write_text(_page(None, flight=flight), encoding="utf-8")
-    assert fetch(page, tmp_path / "missing.bin") == (records, {"claude-fable-5-2": 5813.843389991311 / 220}, fetch_gdpval.GDPVAL_URL)
+    assert fetch(page, tmp_path / "missing.bin") == (records, {"model-id": 5813.843389991311 / 220}, fetch_gdpval.GDPVAL_URL)
 
 
 def test_a_manifest_page_takes_the_data_file_route_over_inline_records(tmp_path):
     page, data = fixture_files(tmp_path)
     flight = json.loads(fetch_aa.flight_payload(page.read_text(encoding="utf-8")))
     page.write_text(_page(None, flight={**flight, "initialModels": [inline_record()]}), encoding="utf-8")
-    assert fetch(page, data)[1:] == ({"test-model": 4.5 / 220}, "/data/example.txt")
+    assert fetch(page, data)[1:] == ({"model-id": 4.5 / 220}, "/data/example.txt")
 
 
 @pytest.mark.parametrize("flight, reason", [
     ({"models": [{"id": "model-id", "elo": 1829.88}]}, "neither a flight manifest nor records carrying slug, score and evalCost found"),
-    ({"initialModels": [inline_record()], "chart": [inline_record(score=1700.5)]}, "duplicate model slug"),
+    ({"initialModels": [inline_record()], "chart": [inline_record(score=1700.5)]}, "duplicate model id"),
     ({"manifest": {"manifest": {}}}, "invalid flight manifest (expected one manifest)"),
     ({"manifest": None, "initialModels": [inline_record()]}, "invalid flight manifest (invalid manifest)"),
 ])
@@ -177,7 +177,7 @@ def test_live_transport_retries_transient_failures_with_the_existing_ua(tmp_path
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
     monkeypatch.setattr(fetch_aa, "_sleep", waits.append)
     result = fetch_gdpval.fetch(None, None, fetch_aa.fetch_html, fetch_aa.flight_payload, fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
-    assert result.costs == {"test-model": 4.5 / 220}
+    assert result.costs == {"model-id": 4.5 / 220}
     assert calls.count(transient_url) == 2
     assert waits == [fetch_aa.PAGE_BACKOFF_SECONDS]
 
@@ -256,7 +256,7 @@ def test_failed_authentication_re_reads_page_and_data_together(monkeypatch, caps
     calls = _serve(monkeypatch, _responses(pairs))
     waits = []
     result = _live_fetch(waits)
-    assert result.costs == {"test-model": 4.5 / 220}
+    assert result.costs == {"model-id": 4.5 / 220}
     assert result.path == "/data/attempt2.txt"
     assert calls == [fetch_gdpval.GDPVAL_URL, DATA_HOST + "/data/attempt1.txt", fetch_gdpval.GDPVAL_URL, DATA_HOST + "/data/attempt2.txt"]
     assert waits == [fetch_gdpval.AUTH_REREAD_SECONDS]
@@ -270,7 +270,7 @@ def test_authentication_clearing_on_the_last_attempt_succeeds(monkeypatch):
     calls = _serve(monkeypatch, _responses(pairs))
     waits = []
     result = _live_fetch(waits)
-    assert result.costs == {"test-model": 4.5 / 220}
+    assert result.costs == {"model-id": 4.5 / 220}
     assert calls.count(fetch_gdpval.GDPVAL_URL) == fetch_gdpval.AUTH_ATTEMPTS
     assert waits == [fetch_gdpval.AUTH_REREAD_SECONDS] * (fetch_gdpval.AUTH_ATTEMPTS - 1)
 
@@ -327,6 +327,6 @@ def test_authenticated_content_that_does_not_decode_refuses_without_a_re_read(mo
 def test_an_inline_page_read_failing_once_is_re_read_without_a_data_file(monkeypatch, capsys):
     pages = [_page(None, flight={}).encode(), _page(None, flight={"initialModels": [inline_record()]}).encode()]
     calls, waits = _serve(monkeypatch, {fetch_gdpval.GDPVAL_URL: pages}), []
-    assert _live_fetch(waits).costs == {"claude-fable-5-2": 5813.843389991311 / 220}
+    assert _live_fetch(waits).costs == {"model-id": 5813.843389991311 / 220}
     assert (calls, waits) == ([fetch_gdpval.GDPVAL_URL] * 2, [fetch_gdpval.AUTH_REREAD_SECONDS])
     assert f"re-reading the page, with any data file it names, in {fetch_gdpval.AUTH_REREAD_SECONDS}s" in capsys.readouterr().err

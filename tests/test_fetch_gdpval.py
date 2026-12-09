@@ -46,20 +46,20 @@ def get_costs(data):
 
 
 def test_cacheable_input_prices_the_remainder_at_the_write_price():
-    assert get_costs(payload()) == {"test-model": 4.5 / 220}
+    assert get_costs(payload()) == {"model-id": 4.5 / 220}
 
 
 def test_null_cacheable_input_does_not_need_a_hit_rate():
     row = model(cacheHitRate=None)
     row["canonicalEvalTokenCounts"]["gdpval"]["cacheableInput"] = None
-    assert get_costs(payload(row)) == {"test-model": 5 / 220}
+    assert get_costs(payload(row)) == {"model-id": 5 / 220}
 
 
 @pytest.mark.parametrize("changes,expected", [
     ({"cacheHitPrice": None}, 5.4 / 220), ({"cacheWritePrice": None}, 4.1 / 220), ({"cacheHitPrice": None, "cacheWritePrice": None}, 5 / 220),
 ])
 def test_null_cache_prices_fall_back_to_input_price(changes, expected):
-    assert get_costs(payload(model(**changes)))["test-model"] == pytest.approx(expected)
+    assert get_costs(payload(model(**changes)))["model-id"] == pytest.approx(expected)
 
 
 @pytest.mark.parametrize("fraction", ["input", "output", "reasoning"])
@@ -72,12 +72,12 @@ def test_any_nonzero_gdpval_fallback_fraction_omits_the_cost(fraction):
 
 def test_all_zero_fallback_keeps_the_cost():
     fallback = {"model-id": {"rateByEval": {"gdpval-aa": {"input": 0, "output": 0, "reasoning": 0}}}}
-    assert get_costs(payload(fallback=fallback)) == {"test-model": 4.5 / 220}
+    assert get_costs(payload(fallback=fallback)) == {"model-id": 4.5 / 220}
 
 
 def test_absent_gdpval_fallback_ignores_intelligence_index_rate():
     fallback = {"model-id": {"rateByEval": {}, "intelligenceIndexRate": {"input": 1, "output": 1, "reasoning": 1}}}
-    assert get_costs(payload(fallback=fallback)) == {"test-model": 4.5 / 220}
+    assert get_costs(payload(fallback=fallback)) == {"model-id": 4.5 / 220}
 
 
 @pytest.mark.parametrize("missing", ["input", "output", "reasoning"])
@@ -91,7 +91,7 @@ def test_a_fallback_missing_any_fraction_is_a_schema_change(missing):
 
 @pytest.mark.parametrize("changes", [
     {"gdpval": None}, {"canonicalEvalTokenCounts": None}, {"cacheHitRate": None}, {"price1mInputTokens": None},
-    {"price1mOutputTokens": None}, {"price1mInputTokens": 0, "price1mOutputTokens": 0, "cacheHitPrice": 0, "cacheWritePrice": 0},
+    {"price1mOutputTokens": None}, {"price1mInputTokens": 0, "price1mOutputTokens": 0, "cacheHitPrice": 0, "cacheWritePrice": 0}, {"id": None},
 ])
 def test_missing_inputs_or_nonpositive_cost_are_not_emitted(changes):
     assert get_costs(payload(model(**changes))) == {}
@@ -100,7 +100,7 @@ def test_missing_inputs_or_nonpositive_cost_are_not_emitted(changes):
 @pytest.mark.parametrize("data", [
     {"models": [], "priceFallbackByModelId": {}, "extra": 1}, {"models": {}, "priceFallbackByModelId": {}},
     {"models": [None], "priceFallbackByModelId": {}}, {"models": [{}], "priceFallbackByModelId": {}},
-    payload(model(id=[])), {"models": [], "priceFallbackByModelId": []}, payload(model(canonicalEvalTokenCounts={"gdpval": {"input": 1}})),
+    payload(model(id=[])), payload(model(id="")), {"models": [model(), model(slug="other")], "priceFallbackByModelId": {}}, {"models": [], "priceFallbackByModelId": []}, payload(model(canonicalEvalTokenCounts={"gdpval": {"input": 1}})),
     payload(model(canonicalEvalTokenCounts={"gdpval": {"input": 1, "cacheableInput": None, "answer": 1, "reasoning": 1, "extra": 2}})),
     payload(model(canonicalEvalTokenCounts={"gdpval": {"input": 1, "cacheableInput": None, "answer": 1, "reasoning": True}})),
     payload(model(canonicalEvalTokenCounts={"gdpval": {"input": 1, "cacheableInput": 2, "answer": 1, "reasoning": 1}})),
@@ -115,7 +115,7 @@ def test_schema_change_refuses_with_the_data_path(data):
 
 
 @pytest.mark.parametrize("record,expected", [
-    (inline_record(), {"claude-fable-5-2": 5813.843389991311 / 220}), (inline_record(score=-401.79), {"claude-fable-5-2": 5813.843389991311 / 220}),
+    (inline_record(), {"model-id": 5813.843389991311 / 220}), (inline_record(score=-401.79), {"model-id": 5813.843389991311 / 220}),
     (inline_record(evalCost="$undefined"), {}), (inline_record(evalCost=None), {}),
     ({k: v for k, v in inline_record().items() if k != "evalCost"}, {}), (inline_record(evalCost={"total": None}), {}),
     (inline_record(evalCost={"total": 0}), {}), (inline_record(evalCost={"total": -1}), {}), (inline_record(score=None), {}),
@@ -125,7 +125,8 @@ def test_inline_cost_is_the_published_total_per_task_when_scored_and_positive(re
 
 
 @pytest.mark.parametrize("records", [
-    [None], [inline_record(slug="")], [{k: v for k, v in inline_record().items() if k != "slug"}], [inline_record(), inline_record()],
+    [None], [inline_record(slug="")], [{k: v for k, v in inline_record().items() if k != "slug"}], [inline_record(), inline_record(slug="other")],
+    [{k: v for k, v in inline_record().items() if k != "id"}], *([inline_record(id=ident)] for ident in (None, "", 7)),
     *([inline_record(evalCost={"total": total})] for total in (True, "5813.8", math.inf, math.nan)),
     *([inline_record(score=score)] for score in (True, "1829.88", math.inf, math.nan)),
     *([inline_record(evalCost=cost)] for cost in (5813.8, [], "unavailable", {"input": 3142.4375499913112})),
@@ -133,3 +134,13 @@ def test_inline_cost_is_the_published_total_per_task_when_scored_and_positive(re
 def test_inline_schema_change_refuses_with_the_path(records):
     with pytest.raises(SystemExit, match=DATA_PATH):
         importlib.import_module("fetch_gdpval").inline_costs(records, DATA_PATH)
+
+
+def test_a_cost_joins_the_record_of_its_own_id_whatever_the_slugs():
+    gdpval = importlib.import_module("fetch_gdpval")
+    # AA lists effort variants under one slug, so two evaluated variants share it and the leaderboard's third (Medium)
+    # gets neither cost; the slug never decides, matching (the id differs) or not (the id matches).
+    records = [inline_record(), inline_record(id="max-id", evalCost={"total": 2200}), inline_record(id="current-id", slug="other", evalCost={"total": 440})]
+    models = [{"slug": "claude-fable-5-2", "id": "medium-id"}, {"slug": "renamed", "id": "current-id"}, {"slug": "other", "id": "other-id"}]
+    joined = gdpval.join(models, gdpval.inline_costs(records, DATA_PATH))
+    assert [model.get(gdpval.COST_FIELD) for model in joined] == [None, 2.0, None]

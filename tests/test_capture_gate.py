@@ -410,8 +410,8 @@ class GenerationStateStagingTests(unittest.TestCase):
         # A published missing marker wins; an omitted detail key can carry.
         extra: dict = {
             "medianOutputTokensPerSecond": speed,
-            "intelligenceIndexTimePerTask": speed, "scores": {"gdpval-aa-normalized": 900.0}}
-        detail = {"parameters": 1000000000, "intelligenceIndexCostPerTask": {
+            "intelligenceIndexTimePerTask": speed, "scores": {"gdpval-aa-normalized": 900.0}, "id": "fixture-model-id"}
+        detail = {"id": "fixture-model-id", "parameters": 1000000000, "intelligenceIndexCostPerTask": {
             "cost": {"total": 0.75}, "evaluations": test_fetch_aa.v5_evaluations(0.75)}}
         self.harness.run_hour(ii, day=day, detail_fields=detail, gdpval=test_fetch_aa.fixture_gdpval(), **extra)
         for source, dest in (

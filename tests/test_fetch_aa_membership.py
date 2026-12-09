@@ -56,7 +56,7 @@ def test_refusal_reports_empty_or_unreadable_candidates(payload, names):
 def detail_record(slug="current", ii=51):
     """Small synthetic scored record with the detail route's published shape."""
     return {
-        "slug": slug, "name": slug.title(), "shortName": slug.title(),
+        "id": f"{slug}-id", "slug": slug, "name": slug.title(), "shortName": slug.title(),
         "intelligenceIndex": ii,
         "contextWindowTokens": 100000, "parameters": 27,
         "price1mInputTokens": 1, "price1mOutputTokens": 3,
@@ -87,9 +87,9 @@ def leaderboard(ii=51):
 
 def with_gdpval(records, elo=900.0, cost=2.0):
     """The records with the GDPval-AA pair a full capture carries for scored
-    models: the evaluation route's cost (fetch_gdpval.join) and an Elo."""
-    priced = fetch_aa.fetch_gdpval.join(records, {
-        r["slug"]: cost for r in records if r.get("intelligenceIndex") is not None})
+    models: the evaluation route's cost (fetch_gdpval.COST_FIELD) and an Elo."""
+    priced = [dict(r, **{fetch_aa.fetch_gdpval.COST_FIELD: cost}) if r.get("intelligenceIndex") is not None
+              else r for r in records]
     return [dict(r, scores={"gdpval-aa-normalized": elo})
             if fetch_aa.fetch_gdpval.COST_FIELD in r else r for r in priced]
 
@@ -347,7 +347,7 @@ def test_each_route_window_holds_or_refuses_by_its_recorded_evidence(tmp_path, m
     monkeypatch.setattr(fetch_aa, "_sleep", lambda _seconds:
                         base.write_text(page(looks[1], "initialModels"), encoding="utf-8"))
     monkeypatch.setattr(fetch_aa.fetch_gdpval, "fetch", lambda *_args: fetch_aa.fetch_gdpval.Evaluation(
-        [{"slug": "current", "intelligenceIndex": eval_ii}], {} if eval_cost is None else {"current": eval_cost},
+        [{"id": "current-id", "intelligenceIndex": eval_ii}], {} if eval_cost is None else {"current-id": eval_cost},
         "/data/gdpval.txt"))
     # The previous hour's evidence: a window hour's unchanged composition is confirmed by it.
     (data / build.ROUTE_EVIDENCE_NAME).write_text(route_evidence(7) + RECORDED, encoding="utf-8")
