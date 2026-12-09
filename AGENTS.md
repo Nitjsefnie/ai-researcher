@@ -149,6 +149,11 @@ read once, not re-read.
   the page gives no cost has none, even when another variant under its slug
   has one, and stays off the agentic axis, which can therefore carry fewer
   models than the page prices; a data-file row without an `id` prices nothing.
+  A leaderboard record takes a cost only by the `id` it carries itself: each
+  look is priced before the detail route fills its gaps, so a record the
+  leaderboard serves without an `id` gets no cost, never one keyed by the id
+  the detail route fills in for its slug (the detail page can list another
+  variant under it). A detail-only record joins by its own detail `id`.
 - A quiet run joins the costs whatever generation the evaluation read is. A
   disputed run joins them only to each look whose generation the evaluation
   records match, on the ids and the dispute-capable fields both routes carry
