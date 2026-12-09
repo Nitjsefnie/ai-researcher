@@ -12,9 +12,7 @@ from _methodology import methodology_html  # noqa: E402  # pylint: disable=wrong
 from test_fetch_aa import (  # noqa: E402  # pylint: disable=wrong-import-position
     agent_payload, agent_row, detail_payload, flight_html, look_payload,
 )
-from test_fetch_aa_membership import (  # noqa: E402  # pylint: disable=wrong-import-position
-    detail_record, leaderboard, page,
-)
+from test_fetch_aa_membership import detail_record, leaderboard, page  # noqa: E402  # pylint: disable=wrong-import-position
 from test_fetch_gdpval import model, payload  # noqa: E402  # pylint: disable=wrong-import-position
 from test_fetch_gdpval_route import fixture_files  # noqa: E402  # pylint: disable=wrong-import-position
 
@@ -171,11 +169,13 @@ def test_comparable_field_absent_from_both_looks_does_not_block_the_match(tmp_pa
     assert {v["ii"]: v["gdpvalCost"] for v in current["genVariants"] if "gdpvalCost" in v} == {51: 1.25}
 
 
-@pytest.mark.parametrize("observed,generations", [(51, 2), (52, 2), (53, 3)])
-def test_unmatched_evaluation_counts_as_an_in_run_generation(tmp_path, monkeypatch, observed, generations):
-    evaluated = [{"id": "current-id", "intelligenceIndex": observed}]
-    captured = _capture(tmp_path, monkeypatch, leaderboard(51), leaderboard(52), [detail_record(ii=51)], {"current-id": 1.25}, evaluated=evaluated)
-    assert captured.disputed and captured.generations == generations
+@pytest.mark.parametrize("observed,generations,ided,detail", [(51, 2, True, "current"), (52, 2, True, "current"), (53, 3, True, "current"), (51, 3, False, "current"),
+                         (51, 2, True, "retired")], ids=["match-first", "match-second", "match-neither", "no-look-id", "detail-sharing-no-slug-matches"])
+def test_unmatched_evaluation_counts_as_an_in_run_generation(tmp_path, monkeypatch, observed, generations, ided, detail):
+    looks = [[{k: v for k, v in r.items() if ided or k != "id"} for r in leaderboard(ii)] for ii in (51, 52)]  # no shared id: no match
+    captured = _capture(tmp_path, monkeypatch, looks[0], looks[1], [detail_record(detail, ii=51)], {"current-id": 1.25}, evaluated=[{"id": "current-id", "intelligenceIndex": observed}])
+    cost = next(row for row in captured.models if row["slug"] == "current").get("gdpvalCostPerTask")
+    assert captured.disputed and (captured.generations, captured.evaluation_withheld, cost) == (generations, generations == 3, 1.25 if generations == 2 else None)
 
 
 def test_missing_current_cost_is_not_carried_from_previous_capture(tmp_path, monkeypatch):
