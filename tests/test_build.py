@@ -193,8 +193,8 @@ class CapabilityCostTests(unittest.TestCase):
         self.assertAlmostEqual(measured_cost(model_fixture(), "intelligence"), 0.75)
 
     def test_a_bare_numeric_cost_is_the_total(self):
-        # The leaderboard's flattened shape, which the one model the detail
-        # route cannot describe is left with.
+        # The leaderboard's flattened shape, which a record the detail route
+        # does not fill keeps.
         model = model_fixture()
         model["intelligenceIndexCostPerTask"] = 0.75
 

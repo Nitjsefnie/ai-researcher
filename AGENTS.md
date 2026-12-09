@@ -89,17 +89,20 @@ product.
 
 ### Two routes: the leaderboard wins shared values
 
-The leaderboard omits `licenseName`, `releaseDate`, parameters and the cost
-breakdown; any model detail page (`/models/<slug>`) embeds the whole corpus
-with them. `fetch_aa.py` fetches both and gap-fills one level deep. AA caches
-each route separately, so a capture can straddle an update; the detail corpus
-is the measured-stale side, and per-route timestamps do NOT identify it (a
-detail page regenerated later still embeds the older corpus, so comparing
-dates picks the wrong side). Hence fixed precedence, never a comparison: the
-leaderboard publishes every value it carries, the detail route fills only what
-the leaderboard omits, and a conflicting detail value loses. No disagreement
-state, heal, skip, baseline or exit code exists for it, and it never turns a
-run red. A field the leaderboard drops is a *fill*, not a disagreement.
+The leaderboard omits `licenseName`, `releaseDate` and the cost breakdown; a
+model detail page (`/models/<slug>`) carries them for a subset of the corpus
+only: a set of records the pages share plus the model the page is about (31
+records against the leaderboard's 207 when measured), some of them another
+effort variant than the leaderboard lists under the slug. `fetch_aa.py` fetches
+both and gap-fills one level deep. AA caches each route separately, so a
+capture can straddle an update; the detail corpus is the measured-stale side,
+and per-route timestamps do NOT identify it (a detail page regenerated later
+still embeds the older corpus, so comparing dates picks the wrong side). Hence
+fixed precedence, never a comparison: the leaderboard publishes every value it
+carries, the detail route fills only what the leaderboard omits, and a
+conflicting detail value loses. No disagreement state, heal, skip, baseline or
+exit code exists for it, and it never turns a run red. A field the leaderboard
+drops is a *fill*, not a disagreement.
 
 **Cost shape.** `intelligenceIndexCostPerTask` is a **bare number** (the
 flattened `cost.total`) on the leaderboard and the full **object** on the
@@ -109,12 +112,15 @@ this total's breakdown and is dropped whole, whatever its route, leaving the
 scalar until the routes converge (the alternatives are a stale total or hours
 of red).
 
-**Membership** is leaderboard ∪ detail corpus. Shared models keep the
-precedence and cost guards; detail-only models use their detail record alone,
-and their values can lag a generation. Vendor-retired models stay visible and
-tagged, preserving the independent `MISMATCH` verdict that leaderboard-only
-membership would silently end. Detail-only records join after the in-run
-comparison, so they cannot alter its dispute or canonical order.
+**Membership** is leaderboard ∪ detail corpus, by slug: a detail record joins
+by itself only when no leaderboard look lists its slug, so the detail-only
+models are at most the detail page records the leaderboard lacks (none when
+measured). Shared models keep the precedence and cost guards; detail-only
+models use their detail record alone, and their values can lag a generation.
+A vendor-retired model the detail page still lists stays visible and tagged,
+preserving the independent `MISMATCH` verdict that leaderboard-only membership
+would silently end. Detail-only records join after the in-run comparison, so
+they cannot alter its dispute or canonical order.
 
 ### Third route: the GDPval-AA evaluation page
 

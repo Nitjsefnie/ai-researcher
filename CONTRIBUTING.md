@@ -414,20 +414,24 @@ binding detail for anyone touching the capture's merge, dispute or look-back
 code.
 
 **Routes.** The leaderboard ships scored records in `initialModels` beside a
-three-field `models` index and omits `licenseName`, `releaseDate`, parameters
-and the cost breakdown; any model detail page (`/models/<slug>`) embeds the
-whole corpus as rich `models` arrays, including those. Gap-fills go one level
-deep: the split runs *through* the cost object (the leaderboard drops its
-`evaluations`), so a key-level merge would let a surviving stub shadow the
-complete breakdown. Detail-only models (membership is leaderboard ∪ detail
-corpus, issue #266): leaderboard-only speed stays absent; `creator.name`, when
-a string on a mapping, fills an absent `modelCreatorName`; retired values rarely
-change. Union membership lets the presence layer see genuinely new models
-instead of about 430 retirements going red.
+three-field `models` index and omits `licenseName`, `releaseDate` and the cost
+breakdown; a model detail page (`/models/<slug>`) carries them as rich `models`
+arrays for a subset of the corpus only (31 records against the leaderboard's
+207 when measured), some of them another effort variant than the leaderboard
+lists under the slug. Gap-fills go one level deep: the split runs *through* the
+cost object (the leaderboard drops its `evaluations`), so a key-level merge
+would let a surviving stub shadow the complete breakdown. Detail-only models
+(membership is leaderboard ∪ detail corpus by slug, issue #266):
+leaderboard-only speed stays absent; `creator.name`, when a string on a
+mapping, fills an absent `modelCreatorName`; retired values rarely change.
+Union membership adds at most the detail page records whose slug no leaderboard
+look lists (none when measured), which the presence layer then counts as
+served.
 
-A detail page lists every model **except** its own, so the host slug loses its
-detail-only fields: `detail_host_slug` picks a model with no measured cost (it
-cannot be on any chart), deterministically, so the capture does not churn.
+A detail page carries a set of records the pages share plus the model the page
+is about (30 and one when measured), so the host adds only its own record.
+`detail_host_slug` picks the first unpriced model, sorted, so the capture does
+not churn.
 Field renames absorbed: `totalParameters` → `parameters` (identical values);
 `name` falls back to `shortName`. `modelCreatorCountry` is gone from every
 route; nothing rendered it.

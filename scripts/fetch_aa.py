@@ -61,16 +61,18 @@ from build import (  # noqa: E402  # pylint: disable=wrong-import-position
 )
 
 URL = "https://artificialanalysis.ai/leaderboards/models"
-# The leaderboard's payload was trimmed once, and it still omits licenceName,
-# releaseDate, the parameter count and the per-evaluation cost breakdown. Those
-# ship, on any model detail page, which embeds the whole corpus for its
-# comparison widgets. The two routes are NOT the same generation, though: the
-# detail corpus is MEASURED to lag the leaderboard, and the per-route generation
-# timestamps do not identify the stale one -- a detail page regenerated later
-# still embeds the older corpus (issue #200). So the leaderboard is the
-# authority for models it lists: it publishes every value it carries, and the
-# detail route fills omitted fields. capture also keeps detail-only models
-# (issue #266); their values can lag. See merge_captures in build.py.
+# The leaderboard omits licenseName, releaseDate and the per-evaluation cost
+# breakdown. A model detail page carries them for a subset of the corpus only:
+# a set of records the pages share plus the model the page is about (31 against
+# the leaderboard's 207 when measured), some of them another effort variant
+# than the leaderboard lists under the slug. The two routes are NOT the same
+# generation, though: the detail corpus is MEASURED to lag the leaderboard, and
+# the per-route generation timestamps do not identify the stale one -- a detail
+# page regenerated later still embeds the older corpus (issue #200). So the
+# leaderboard publishes every value it carries, and the detail route fills only
+# what it omits on shared models. capture also keeps detail-only models (issue
+# #266): at most the page's records whose slug no look lists (none when
+# measured); their values can lag.
 MODEL_DETAIL_URL = "https://artificialanalysis.ai/models/{slug}"
 # The Coding Agent Index. This is a DIFFERENT AA product from the
 # leaderboard's `codingIndex` field: it scores agent+model+harness
@@ -362,14 +364,12 @@ def check_cost_breakdown(models: list[dict]) -> tuple[int, list[str]]:
 
 
 def detail_host_slug(models: list[dict]) -> str:
-    """Which model's page to pull the corpus from.
+    """Which model's page to pull the detail records from.
 
-    A detail page lists every model EXCEPT the one it is about, so whichever
-    slug is picked loses its detail-only fields. Picking one with no measured
-    cost per task makes that free: without a cost it cannot appear on any
-    chart, so the loss is confined to table columns the merge back-fills from
-    the leaderboard anyway. Sorted, so the choice -- and therefore the capture
-    -- is stable between runs instead of churning the diff.
+    A detail page carries a set of records the pages share plus the model it
+    is about (30 and one when measured), so the host adds only its own record.
+    The first unpriced slug, sorted, keeps the choice -- and therefore the
+    capture -- stable between runs instead of churning the diff.
     """
     def measured(m):
         # Two shapes: the object {"cost": {"total": x}, ...} on the detail
@@ -918,12 +918,11 @@ def capture(cached_base: str | None, cached_detail: str | None,
     The methodology page is read FIRST, so an unreadable composition fails
     before the GDPval route or leaderboard reads (issue #220).
 
-    detail_host_slug is computed from THIS leaderboard's own rows: the detail
-    page is chosen for what its page excludes, so the corpus must never be
-    paired with a host picked from a different read. The merge is
-    merge_captures', and its rule is the whole contract: the leaderboard's
-    value wins wherever both routes carry a field, and the detail route fills
-    only what the leaderboard omits on shared models (issue #200).
+    detail_host_slug is computed from THIS leaderboard's own rows, never from
+    a different read. The merge is merge_captures', and its rule is the whole
+    contract: the leaderboard's value wins wherever both routes carry a field,
+    and the detail route fills only what the leaderboard omits on shared models
+    (issue #200).
 
     Issue #208 adds the second, spaced leaderboard look. The DISPUTE DECISION
     compares THE LOOKS on their shared slugs over the leaderboard universe:
