@@ -642,7 +642,7 @@ def merge_captures(base: list, detail: list) -> list:
 
     For models the leaderboard lists, it is the authority on every field it
     ships; the detail route fills only what the leaderboard does not carry
-    (parameters, licence, release date, the per-evaluation cost breakdown).
+    (licence, release date, the per-evaluation cost breakdown).
     A value the leaderboard HAS is never replaced by the detail route's,
     silently and always: two generations mixed into one capture make the
     page oscillate, so a conflicting detail value simply loses.

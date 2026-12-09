@@ -512,8 +512,8 @@ class DetailHostSlugTests(unittest.TestCase):
         self.assertEqual(fetch_aa.detail_host_slug(models), "alpha")
 
     def test_a_bare_numeric_cost_counts_as_priced(self):
-        # The leaderboard's flattened shape. Treating it as unpriced would
-        # make a costed model the detail host and strip its breakdown.
+        # The leaderboard's flattened shape. Treating it as unpriced would let
+        # a costed model, one on the intelligence chart, become the detail host.
         models = [{"slug": "priced", "intelligenceIndexCostPerTask": 1.5}, {"slug": "free"}]
 
         self.assertEqual(fetch_aa.detail_host_slug(models), "free")

@@ -368,8 +368,10 @@ def detail_host_slug(models: list[dict]) -> str:
     """Which model's page to pull the detail records from.
 
     A detail page carries a set of records the pages share plus the model it
-    is about (30 and one when measured), so the host adds only its own record.
-    The first unpriced slug, sorted, is a stable choice: the capture does not churn.
+    is about (30 and one when measured), so the host decides only its own
+    record. An unpriced host keeps that record off the intelligence chart (the
+    host plots on none when measured); a leaderboard with no unpriced model
+    refuses as a schema change. The first, sorted, keeps the capture stable.
     """
     def measured(m):
         # Two shapes: the object {"cost": {"total": x}, ...} on the detail
