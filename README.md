@@ -82,16 +82,16 @@ shape, when AA's methodology page stops giving a readable Intelligence Index
 composition or the run's reads do not confirm it (the rules are in `AGENTS.md`),
 when a cost breakdown's costs stop summing to the published total — except an
 all-dropped window hour, which is reported and returned — when the GDPval-AA
-evaluation page stops naming v2.1, carries neither its inline records nor a
-data file it names, or that data file is missing or undecryptable on every read
-it is given (a live run reads the page, with any data file, up to twice, a cached
+evaluation page stops naming v2.1, carries neither its inline records nor a data
+file it names, or that data file is missing or undecryptable on every read it is
+given (a live run reads the page, with any data file, up to twice, a cached
 input once), or the records change schema (the message names the page or the
-file) — or when the Coding Agent Index table collapses. `build.py` refuses to write a page with an empty
-chart on it — except an AA update-window hour whose every empty chart traces to
-a route the capture recorded as withheld, which holds the last good page
-instead, naming the generation count it saw. All of those
-are signals to re-read AA by hand, not to retry or to hand-fix JSON — never
-hand-edit either capture.
+file) — or when the Coding Agent Index table collapses. `build.py` refuses to
+write a page with an empty chart on it — except an AA update-window hour whose
+every empty chart traces to a route the capture recorded as withheld, which
+holds the last good page instead, naming the generation count it saw. All of
+those are signals to re-read AA by hand, not to retry or to hand-fix JSON —
+never hand-edit either capture.
 
 Re-publishing the same slug adds a version and never destroys history.
 
