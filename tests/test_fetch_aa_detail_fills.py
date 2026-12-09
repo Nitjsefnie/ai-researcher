@@ -68,8 +68,7 @@ def test_real_price_conflicts_remain_paired(tmp_path, monkeypatch, second_total)
     first, second = leaderboard(), leaderboard()
     second[1].update(price1mInputTokens=2, price1mOutputTokens=6, intelligenceIndexCostPerTask=second_total)
     prior = rich_detail()
-    expected_fills = {key: prior[key] for key in (
-        "creator", "intelligenceIndexCost", "intelligenceIndexTimePerTask", "licenseName", "parameters", "releaseDate", "sizeClass")}
+    expected_fills = {key: prior[key] for key in ("creator", "intelligenceIndexCost", "intelligenceIndexTimePerTask", "licenseName", "parameters", "releaseDate", "sizeClass")}
     cost_key = "intelligenceIndexCostPerTask"
     if second_total == 0.75:
         expected_fills[cost_key] = prior[cost_key]
@@ -326,9 +325,7 @@ class CarriedBreakdownSlugTests(unittest.TestCase):
 
         prev = json.dumps([{"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}, detail_record()], indent=1)
 
-        _stdout, out_text, exit_exc = self.run_main(
-            ["fetch_aa.py", "--cross-run-lookback"], prev_text=prev,
-            detail_overrides={"intelligenceIndexCostPerTask": stale})
+        _stdout, out_text, exit_exc = self.run_main(["fetch_aa.py", "--cross-run-lookback"], prev_text=prev, detail_overrides={"intelligenceIndexCostPerTask": stale})
 
         self.assertIsNotNone(exit_exc)
         self.assertIn("fixture-model: cost breakdown slugs left", str(exit_exc))
@@ -422,9 +419,7 @@ class TestGenerationRevisitSpeeds(unittest.TestCase):
         self.assertTrue(captured.disputed)
 
     def test_held_speeds_above_tolerance_are_frozen_per_generation(self):
-        self.assert_held_speeds(
-            {"medianOutputTokensPerSecond": 150, "intelligenceIndexTimePerTask": 150},
-            {"medianOutputTokensPerSecond": 100, "intelligenceIndexTimePerTask": 100})
+        self.assert_held_speeds({"medianOutputTokensPerSecond": 150, "intelligenceIndexTimePerTask": 150}, {"medianOutputTokensPerSecond": 100, "intelligenceIndexTimePerTask": 100})
 
     def test_held_speeds_missing_from_canonical_generation_stay_absent(self):
         self.assert_held_speeds({}, {"medianOutputTokensPerSecond": 100, "intelligenceIndexTimePerTask": 100})
