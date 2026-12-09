@@ -1043,11 +1043,11 @@ def capture(cached_base: str | None, cached_detail: str | None,
         # absent from the other is an inconsistency between the two
         # generations, not a corpus union to take quietly.
         #
-        # Both matches can hold at once when the looks' disagreement sits
-        # entirely on records whose ids the detail corpus lacks, so "D
-        # matches both" is reachable, and both corpora then take the fill
-        # -- gap-only either way, merge_captures precedence keeping each
-        # look's own values.
+        # Both matches hold when the looks differ only on records whose ids
+        # the detail corpus lacks or on fields outside the comparison set:
+        # "D matches both" is reachable, and both corpora then take the
+        # fill -- gap-only either way, merge_captures precedence keeping
+        # each look's own values.
         #
         # Priced before the detail fill, as in a quiet run, so a detail-filled
         # id never takes a cost.
