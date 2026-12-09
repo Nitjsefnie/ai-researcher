@@ -74,6 +74,11 @@ def model(fields: int, tag: str) -> dict:
     return {f"f{i}": f"{tag}{i}" for i in range(fields)}
 
 
+def id_variant(ident: str | None, **fields: object) -> dict:
+    """Slug "a" under record id `ident`; None carries no id key at all."""
+    return {"slug": "a", **({} if ident is None else {"id": ident}), **fields}
+
+
 class BalancedArrayTests(unittest.TestCase):
     def test_stops_at_the_matching_bracket(self):
         text = 'x=[1,[2],3] trailing'
@@ -361,8 +366,8 @@ def agent_payload(rows: list[dict], key: str = "rows") -> str:
 
 class MergeCapturesTests(unittest.TestCase):
     def test_detail_only_fields_fill_gaps_without_touching_the_leaderboard(self):
-        base = [{"slug": "a", "intelligenceIndex": 50, "modelCreatorName": "Lab"}]
-        detail = [{"slug": "a", "intelligenceIndex": 50, "name": "A (high)", "parameters": 27}]
+        base = [{"slug": "a", "id": "a-id", "intelligenceIndex": 50, "modelCreatorName": "Lab"}]
+        detail = [{"slug": "a", "id": "a-id", "intelligenceIndex": 50, "name": "A (high)", "parameters": 27}]
 
         got = fetch_aa.merge_captures(base, detail)
 
@@ -377,8 +382,8 @@ class MergeCapturesTests(unittest.TestCase):
         # breakdown is lost. The breakdown here sums to the
         # leaderboard's total, which is what AA publishes -- so it survives
         # this arm's sum check as well as the one-level-deep fill.
-        base = [{"slug": "a", "intelligenceIndexCostPerTask": {"cost": {"total": 1.0}}}]
-        detail = [{"slug": "a", "intelligenceIndexCostPerTask": {
+        base = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {"cost": {"total": 1.0}}}]
+        detail = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {
             "cost": {"total": 1.0}, "evaluations": v5_evaluations(1.0)}}]
 
         got = fetch_aa.merge_captures(base, detail)
@@ -394,8 +399,8 @@ class MergeCapturesTests(unittest.TestCase):
         # total shipped unnoticed -- the flattened-scalar arm's guard is
         # hoisted so both arms share it. The leaderboard's own number is what
         # is left.
-        base = [{"slug": "a", "intelligenceIndexCostPerTask": {"cost": {"total": 1.0}}}]
-        detail = [{"slug": "a", "intelligenceIndexCostPerTask": {
+        base = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {"cost": {"total": 1.0}}}]
+        detail = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {
             "cost": {"total": 1.0}, "evaluations": v5_evaluations(0.85)}}]
 
         got = fetch_aa.merge_captures(base, detail)
@@ -412,8 +417,8 @@ class MergeCapturesTests(unittest.TestCase):
         # The field stays as the leaderboard published it and renders absent.
         for unpriced in ("$undefined", None):
             with self.subTest(unpriced=unpriced):
-                base = [{"slug": "a", "intelligenceIndexCostPerTask": unpriced}]
-                detail = [{"slug": "a", "intelligenceIndexCostPerTask": {
+                base = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": unpriced}]
+                detail = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {
                     "cost": {"total": 1.0}, "evaluations": v5_evaluations(1.0)}}]
 
                 got = fetch_aa.merge_captures(base, detail)
@@ -432,8 +437,8 @@ class MergeCapturesTests(unittest.TestCase):
         # breakdown decomposes exactly the total it is hung under. Here the
         # detail object publishes 1.2 and the leaderboard 1.5, so the total
         # that lands proves which side won.
-        base = [{"slug": "a", "intelligenceIndexCostPerTask": 1.5}]
-        detail = [{"slug": "a", "intelligenceIndexCostPerTask": {
+        base = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": 1.5}]
+        detail = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {
             "cost": {"total": 1.2}, "evaluations": v5_evaluations(1.5)}}]
 
         got = fetch_aa.merge_captures(base, detail)
@@ -447,8 +452,8 @@ class MergeCapturesTests(unittest.TestCase):
         # NOT sum to the leaderboard's number (0.85 against 1.5). It is not
         # this total's breakdown, whatever route it came from, so it is
         # dropped whole and the plain scalar stays.
-        base = [{"slug": "a", "intelligenceIndexCostPerTask": 1.5}]
-        detail = [{"slug": "a", "intelligenceIndexCostPerTask": {
+        base = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": 1.5}]
+        detail = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {
             "cost": {"total": 1.5}, "evaluations": v5_evaluations(0.85)}}]
 
         got = fetch_aa.merge_captures(base, detail)
@@ -460,8 +465,8 @@ class MergeCapturesTests(unittest.TestCase):
         # with different values -- two generations of AA's data mixed into one
         # capture is what made the page oscillate -- the detail route's value
         # simply loses, while a field only it ships still fills.
-        base = [{"slug": "a", "intelligenceIndex": 51, "name": "Fresh", "modelCreatorName": "Lab"}]
-        detail = [{"slug": "a", "intelligenceIndex": 52, "name": "Stale",
+        base = [{"slug": "a", "id": "a-id", "intelligenceIndex": 51, "name": "Fresh", "modelCreatorName": "Lab"}]
+        detail = [{"slug": "a", "id": "a-id", "intelligenceIndex": 52, "name": "Stale",
                    "modelCreatorName": "Other Lab", "parameters": 27}]
 
         got = fetch_aa.merge_captures(base, detail)
@@ -474,8 +479,8 @@ class MergeCapturesTests(unittest.TestCase):
     def test_a_scalar_never_overwrites_a_structured_value(self):
         # The reverse direction: the leaderboard's object must not be
         # replaced by a detail-route scalar, should the shapes ever swap.
-        base = [{"slug": "a", "intelligenceIndexCostPerTask": {"cost": {"total": 1.5}}}]
-        detail = [{"slug": "a", "intelligenceIndexCostPerTask": 1.5}]
+        base = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {"cost": {"total": 1.5}}}]
+        detail = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": 1.5}]
 
         got = fetch_aa.merge_captures(base, detail)
 
@@ -484,9 +489,18 @@ class MergeCapturesTests(unittest.TestCase):
     def test_a_model_absent_from_the_detail_route_is_kept_as_is(self):
         # A detail page carries a subset of the corpus, so most models are
         # never widened. Dropping one would silently shrink the corpus.
-        base = [{"slug": "host", "intelligenceIndex": 10}]
+        base = [{"slug": "host", "id": "host-id", "intelligenceIndex": 10}]
 
         self.assertEqual(fetch_aa.merge_captures(base, []), base)
+
+    def test_only_the_detail_record_carrying_the_bases_own_id_fills_it(self):
+        # A slug can hold several effort variants (issue #520), and AA's "" and
+        # "$undefined" markers are no id: the slug alone never pairs a fill.
+        for base_id, detail_id in (("a-max", "a-max"), ("a-low", "a-max"), (None, "a-max"), ("", "a-max"),
+                                   ("$undefined", "a-max"), (None, None), ("", ""), ("$undefined", "$undefined"), ("a-low", None)):
+            with self.subTest(base_id=base_id, detail_id=detail_id):
+                merged = fetch_aa.merge_captures([id_variant(base_id)], [id_variant(detail_id, parameters=27)])[0]
+                self.assertEqual(merged, id_variant(base_id, parameters=27) if base_id == detail_id == "a-max" else id_variant(base_id))
 
 
 class DetailHostSlugTests(unittest.TestCase):

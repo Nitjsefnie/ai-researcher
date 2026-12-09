@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "scripts
 import fetch_aa  # noqa: E402  # pylint: disable=wrong-import-position
 import capture_gate  # noqa: E402  # pylint: disable=wrong-import-position
 import test_fetch_aa as fetch_cases  # noqa: E402  # pylint: disable=wrong-import-position
-from test_fetch_aa import detail_record  # noqa: E402  # pylint: disable=wrong-import-position
+from test_fetch_aa import detail_record, id_variant  # noqa: E402  # pylint: disable=wrong-import-position
 from test_capture_gate import FIXTURE_AGENTS, head_serving  # noqa: E402  # pylint: disable=wrong-import-position
 from test_fetch_aa_membership import capture_pages, detail_record as membership_detail_record, leaderboard, with_gdpval  # noqa: E402  # pylint: disable=wrong-import-position
 import build  # noqa: E402  # pylint: disable=wrong-import-position,wrong-import-order
@@ -125,20 +125,20 @@ def test_real_price_conflicts_remain_paired(tmp_path, monkeypatch, second_total)
     ("intelligenceIndexCost", 123),
 ])
 def test_detail_keys_fill_only_absence(field, value):
-    previous = [{"slug": "a", field: value}]
-    current = [{"slug": "a"}]
+    previous = [{"slug": "a", "id": "a-id", field: value}]
+    current = [{"slug": "a", "id": "a-id"}]
     got = fetch_aa.carry_detail_fills(current, previous, {"slug"})
-    assert got == [{"slug": "a", field: value, "carriedDetailFills": [field]}]
+    assert got == [{"slug": "a", "id": "a-id", field: value, "carriedDetailFills": [field]}]
     for served in (None, "$undefined", "", 0, "Fresh"):
-        current = [{"slug": "a", field: served}]
+        current = [{"slug": "a", "id": "a-id", field: served}]
         assert fetch_aa.carry_detail_fills(current, previous, {"slug"}) == current
-    current = [{"slug": "a"}]
-    assert fetch_aa.carry_detail_fills(current, [{"slug": "a"}], {"slug"}) == current
+    current = [{"slug": "a", "id": "a-id"}]
+    assert fetch_aa.carry_detail_fills(current, [{"slug": "a", "id": "a-id"}], {"slug"}) == current
 
 
 def test_leaderboard_universe_absence_stays_absent():
-    current = [{"slug": "a"}]
-    previous = [{"slug": "a", "contextWindowTokens": 100000, "medianOutputTokensPerSecond": 100, "intelligenceIndexCostPerTask": 0.75}]
+    current = [{"slug": "a", "id": "a-id"}]
+    previous = [{"slug": "a", "id": "a-id", "contextWindowTokens": 100000, "medianOutputTokensPerSecond": 100, "intelligenceIndexCostPerTask": 0.75}]
     universe = set(previous[0])
     assert fetch_aa.carry_detail_fills(current, previous, universe) == current
 
@@ -147,7 +147,7 @@ def test_leaderboard_universe_absence_stays_absent():
 @pytest.mark.parametrize("nested", [False, True])
 def test_carried_breakdown_uses_the_current_total_guard(total, restored, nested):
     cost = "intelligenceIndexCostPerTask"
-    current = [{"slug": "a", cost: {"cost": {"total": total}} if nested else total}]
+    current = [{"slug": "a", "id": "a-id", cost: {"cost": {"total": total}} if nested else total}]
     previous = [dict(membership_detail_record("a"))]
     before = copy.deepcopy((current, previous))
     got = fetch_aa.carry_detail_fills(current, previous, set(previous[0]))[0]
@@ -162,18 +162,20 @@ def test_carried_breakdown_uses_the_current_total_guard(total, restored, nested)
 
 
 def test_synthetic_fields_are_never_carried_or_overwritten():
-    previous = [{"slug": "a", "genVariants": [{"ii": 50}, {}], "crossRunMerged": True, "carriedDetailFills": ["parameters"]}]
-    current = [{"slug": "a"}]
+    previous = [{"slug": "a", "id": "a-id", "genVariants": [{"ii": 50}, {}], "crossRunMerged": True, "carriedDetailFills": ["parameters"]}]
+    current = [{"slug": "a", "id": "a-id"}]
     assert fetch_aa.carry_detail_fills(current, previous, {"slug"}) == current
-    current = [{"slug": "a", "genVariants": [{"ii": 60}], "crossRunMerged": False, "carriedDetailFills": ["licenseName"]}]
+    current = [{"slug": "a", "id": "a-id", "genVariants": [{"ii": 60}], "crossRunMerged": False, "carriedDetailFills": ["licenseName"]}]
     assert fetch_aa.carry_detail_fills(current, previous, {"slug"}) == current
 
 
-def test_only_a_matching_string_slug_can_receive_fills():
-    current = [{"slug": "new"}, {"slug": None}, {"slug": 3}, {}]
-    previous = [{"slug": "old", "parameters": 27}, {"slug": None, "parameters": 27}, {"parameters": 27}]
-    assert fetch_aa.carry_detail_fills(current, previous, {"slug"}) == current
-    assert fetch_aa.carry_detail_fills(current, [], {"slug"}) == current
+@pytest.mark.parametrize("current_id,previous_id", [
+    ("a-max", "a-max"), ("a-low", "a-max"), (None, "a-max"), ("", "a-max"), ("$undefined", "a-max"),
+    (None, None), ("", ""), ("$undefined", "$undefined"), ("a-low", None)])
+def test_only_the_previous_record_with_the_same_id_carries_fills(current_id, previous_id):
+    """A slug can name another effort variant in the previous capture (#520); "" and "$undefined" are no id."""
+    got = fetch_aa.carry_detail_fills([id_variant(current_id)], [id_variant(previous_id, parameters=27)], {"slug", "id"})
+    assert got == [id_variant(current_id, parameters=27, carriedDetailFills=["parameters"]) if current_id == previous_id == "a-max" else id_variant(current_id)]
 
 
 def test_marker_is_outside_generation_universe_variants_and_held_fields():
@@ -249,7 +251,7 @@ def test_fill_runs_after_decisions_without_mutating_their_corpora(tmp_path, monk
 def test_historical_parameter_time_and_frontier_loss_is_restored():
     # GLM-5.3-Flash's recorded projection, 12b3827 -> da86f07. Keep both
     # sides inline so CI needs neither historical git objects nor AA access.
-    previous = {"slug": "glm-5-3-flash", "name": "GLM-5.3-Flash",
+    previous = {"slug": "glm-5-3-flash", "id": "glm-5-3-flash-id", "name": "GLM-5.3-Flash",
                 "intelligenceIndex": 41.807466113455,
                 "intelligenceIndexCostPerTask": {
                     "cost": {"total": 0.2835948232103717},
@@ -269,7 +271,7 @@ def test_historical_parameter_time_and_frontier_loss_is_restored():
                 "sizeClass": "large", "licenseName": "MIT",
                 "releaseDate": "2026-08-26",
                 "intelligenceIndexTimePerTask": 682.013767232941}
-    degraded = {"slug": "glm-5-3-flash", "name": "GLM-5.3-Flash",
+    degraded = {"slug": "glm-5-3-flash", "id": "glm-5-3-flash-id", "name": "GLM-5.3-Flash",
                 "intelligenceIndex": 41.807466113455,
                 "intelligenceIndexCostPerTask": 0.2835948232103717,
                 "price1mInputTokens": 0.15, "price1mOutputTokens": 0.5,

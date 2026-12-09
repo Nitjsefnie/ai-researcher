@@ -156,15 +156,18 @@ def with_b(look, ii=60):
     return look + [dict(look[1], id="b-id", slug="b", name="B", shortName="B", releaseSlug="b", intelligenceIndex=ii)]
 
 
-@pytest.mark.parametrize("detail,generations", [
-    ([dict(detail_record(ii=64), id="current-max-id"), detail_record("b", ii=60)], 1),
-    ([dict(detail_record("renamed", ii=53), id="current-id"), dict(detail_record("b", ii=60), modelCreatorName="Leaderboard Lab")], 2),
+@pytest.mark.parametrize("detail,generations,parameters", [
+    ([dict(detail_record(ii=64), id="current-max-id"), detail_record("b", ii=60)], 1, {"host": None, "current": None, "b": 27}),
+    ([dict(detail_record("renamed", ii=53), id="current-id"), dict(detail_record("b", ii=60), modelCreatorName="Leaderboard Lab")], 2,
+     {"host": None, "current": 27, "b": 27, "renamed": 27}),
 ], ids=["another-variant-under-the-slug-beside-the-own-id", "the-shared-id-disagrees-under-a-renamed-slug"])
-def test_quiet_detail_match_keys_on_record_ids_and_dispute_capable_fields(tmp_path, monkeypatch, detail, generations):
-    """Row one (#517): the "b" detail record omits the leaderboard-only modelCreatorName.
-    Row two: the shared slug "b" alone agrees, on every field."""
+def test_quiet_detail_match_keys_on_record_ids_and_dispute_capable_fields(tmp_path, monkeypatch, detail, generations, parameters):
+    """Row one (#517): the "b" detail record omits the leaderboard-only modelCreatorName; the
+    other variant under "current" neither fills it nor joins (#520). Row two: the shared slug
+    "b" alone agrees, on every field; the renamed slug joins by itself and fills by its id."""
     captured = capture_pages(tmp_path, monkeypatch, with_b(leaderboard()), with_b(leaderboard()), detail)
     assert (captured.generations, captured.detail_withheld) == (generations, False)
+    assert {r["slug"]: r.get("parameters") for r in captured.models} == parameters
 
 
 @pytest.mark.parametrize("first,second,detail,expected", [

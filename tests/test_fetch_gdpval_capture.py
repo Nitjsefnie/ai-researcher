@@ -120,13 +120,13 @@ def test_cross_run_layer_receives_only_matching_corpora(tmp_path, monkeypatch, o
     assert [next(r for r in corpus if r["slug"] == "current").get("gdpvalCostPerTask") for corpus in corpora] == expected
 
 
-@pytest.mark.parametrize("own_id,expected", [(True, ("current-id", 1.25)), (False, ("current-max-id", None))], ids=["own-id", "detail-filled-id-takes-no-cost"])
+@pytest.mark.parametrize("own_id,expected", [(True, ("current-id", 1.25)), (False, (None, None))], ids=["own-id", "id-less-record-takes-no-fill-and-no-cost"])
 def test_quiet_capture_uses_evaluation_cost_even_if_generations_differ(tmp_path, monkeypatch, own_id, expected):
-    # Without its own id the record takes the detail record's by the slug fill: there, another variant whose id is priced.
+    # Without its own id the record pairs with nothing: the detail record under its slug is another variant whose id is priced.
     first, detail = [{k: v for k, v in r.items() if own_id or k != "id"} for r in leaderboard(51)], [detail_record(ii=51) if own_id else dict(detail_record(ii=64), id="current-max-id")]
     captured = _capture(tmp_path, monkeypatch, first, first, detail, {"current-id": 1.25, "current-max-id": 9.0}, evaluated=[{"id": "current-id", "intelligenceIndex": 99}, {"id": "current-max-id", "intelligenceIndex": 64}])
     current = next(row for row in captured.models if row["slug"] == "current")
-    assert not captured.disputed and "genVariants" not in current and (current["id"], current.get("gdpvalCostPerTask")) == expected
+    assert not captured.disputed and "genVariants" not in current and (current.get("id"), current.get("gdpvalCostPerTask")) == expected
 
 
 def test_no_shared_comparison_fields_refuses_and_names_the_data_file(tmp_path, monkeypatch):

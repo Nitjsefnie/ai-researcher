@@ -57,6 +57,7 @@ from build import (  # noqa: E402  # pylint: disable=wrong-import-position
     gdpval_elo,
     merge_captures,
     read_index_composition,
+    record_id,
     render_route_evidence,
 )
 
@@ -70,9 +71,9 @@ URL = "https://artificialanalysis.ai/leaderboards/models"
 # the per-route generation timestamps do not identify the stale one -- a detail
 # page regenerated later still embeds the older corpus (issue #200). So the
 # leaderboard publishes every value it carries, and the detail route fills only
-# what it omits on shared models. capture also keeps detail-only models (issue
-# #266): at most the page's records whose slug no look lists (none when
-# measured); their values can lag.
+# the omitted fields of the record with its own id (issue #520). capture also
+# keeps detail-only models (issue #266): at most the page's records whose slug
+# no look lists (none when measured); their values can lag.
 MODEL_DETAIL_URL = "https://artificialanalysis.ai/models/{slug}"
 # The Coding Agent Index. This is a DIFFERENT AA product from the
 # leaderboard's `codingIndex` field: it scores agent+model+harness
@@ -821,26 +822,26 @@ def cross_run_presence_merge(models, prev_records, run_corpora):
 
 
 def carry_detail_fills(models, prev_records, universe):
-    """Fill withheld detail keys after every generation/presence decision.
+    """Fill withheld detail keys after every generation/presence decision,
+    from the previous record with the same record_id (issue #520).
 
     Current values win through merge_captures, including its SUM_TOLERANCE
     guard on a carried breakdown under the current total (issue #303).
     Leaderboard-key absences remain serving movement, never old fills.
     """
-    previous = {r["slug"]: r for r in prev_records
-                if isinstance(r, dict) and isinstance(r.get("slug"), str)}
+    previous = {record_id(r): r for r in prev_records if isinstance(r, dict)}
     out = []
     for record in models:
-        slug = record.get("slug")
-        if not isinstance(slug, str) or slug not in previous:
+        ident = record_id(record)
+        if ident is None or ident not in previous:
             out.append(record)
             continue
-        extra = {k: v for k, v in previous[slug].items()
+        extra = {k: v for k, v in previous[ident].items()
                  if k not in SYNTHETIC_FIELDS and (k not in universe or (
                      k == "intelligenceIndexCostPerTask" and k in record))}
         # The cost key may already carry a total; its missing nested parts
         # are fills too, subject to merge_captures' breakdown-vs-total guard.
-        extra["slug"] = slug
+        extra["id"] = ident
         merged = merge_captures([record], [extra])[0]
         carried = sorted(k for k in extra
                          if k not in record or (isinstance(merged[k], dict)
@@ -921,8 +922,8 @@ def capture(cached_base: str | None, cached_detail: str | None,
     detail_host_slug is computed from THIS leaderboard's own rows, never from
     a different read. The merge is merge_captures', and its rule is the whole
     contract: the leaderboard's value wins wherever both routes carry a field,
-    and the detail route fills only what the leaderboard omits on shared models
-    (issue #200).
+    and the detail route fills only what the leaderboard omits on the record
+    with its own id (issues #200, #520).
 
     Issue #208 adds the second, spaced leaderboard look. The DISPUTE DECISION
     compares THE LOOKS on their shared slugs over the leaderboard universe:
@@ -1048,8 +1049,8 @@ def capture(cached_base: str | None, cached_detail: str | None,
         # fill -- gap-only either way, merge_captures precedence keeping
         # each look's own values.
         #
-        # Priced before the detail fill, as in a quiet run, so a detail-filled
-        # id never takes a cost.
+        # Priced as in a quiet run; the detail fill pairs by each record's own
+        # id, so it never hands a record an id to be priced by.
         corpora = [fetch_gdpval.join(look, evaluation.costs)
                    if evaluation is not None and matched else look
                    for look, matched in zip((look1, look2), eval_matches)]

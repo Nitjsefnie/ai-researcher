@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import html as html_lib
+import importlib
 import json
 import math
 import pathlib
@@ -16,6 +17,9 @@ import zlib
 import aa_aes_gcm
 import fetch_aa_parse
 import fetch_http
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+record_id = importlib.import_module("build").record_id
 
 GDPVAL_URL = "https://artificialanalysis.ai/evaluations/gdpval-aa"
 GDPVAL_VERSION = "2.1"
@@ -108,11 +112,6 @@ def _cost(row: dict, counts: dict) -> float | None:
                    + counts["answer"] / 1e6 * output_price)
     total = (input_cost + output_cost) / GDPVAL_TASK_COUNT
     return total if total > 0 else None
-
-
-def record_id(record: dict) -> str | None:
-    ident = record.get("id")
-    return ident if isinstance(ident, str) and ident not in ("", "$undefined") else None
 
 
 def _unique_id(row, seen: set, path: str, required: bool) -> str | None:
