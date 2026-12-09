@@ -2,6 +2,7 @@
 import email.message
 import gzip
 import hashlib
+import io
 import json
 import os
 import pathlib
@@ -49,16 +50,14 @@ def _seal(key, plaintext):
 
 def _page(manifest, title="GDPval-AA v2.1 Leaderboard", flight=None):
     flight = json.dumps({"manifest": manifest} if flight is None else flight)
-    return (f"<title>{title}</title><script>self.__next_f.push([1,"
-            f"{json.dumps(flight)}])</script>")
+    return f"<title>{title}</title><script>self.__next_f.push([1,{json.dumps(flight)}])</script>"
 
 
 def fixture_files(tmp_path, *, content=None, title="GDPval-AA v2.1 Leaderboard"):
     key = os.urandom(32)
     page = tmp_path / "evaluation.html"
     data = tmp_path / "data.bin"
-    page.write_text(_page({"path": "/data/example.txt", "key": key.hex()}, title),
-                    encoding="utf-8")
+    page.write_text(_page({"path": "/data/example.txt", "key": key.hex()}, title), encoding="utf-8")
     if content is None:
         content = gzip.compress(json.dumps(payload()).encode("utf-8"))
     data.write_bytes(_seal(key, content))
@@ -67,8 +66,7 @@ def fixture_files(tmp_path, *, content=None, title="GDPval-AA v2.1 Leaderboard")
 
 def fetch(page, data):
     return fetch_gdpval.fetch(str(page), str(data), fetch_aa.fetch_html,
-                              fetch_aa.flight_payload, fetch_aa.UA,
-                              fetch_aa.FETCH_TIMEOUT_SECONDS, lambda _: None)
+                              fetch_aa.flight_payload, fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, lambda _: None)
 
 
 def test_runtime_key_round_trip_uses_title_manifest_and_cached_binary(tmp_path):
@@ -87,10 +85,8 @@ def test_wrong_version_in_page_title_refuses(tmp_path, title):
 
 
 @pytest.mark.parametrize("page_text", [
-    "<title>GDPval-AA v2.1</title>",
-    _page(None),
-    _page({"path": "/data/example.txt"}),
-    _page({"path": "/data/example.txt", "key": "wrong"}),
+    "<title>GDPval-AA v2.1</title>", _page(None),
+    _page({"path": "/data/example.txt"}), _page({"path": "/data/example.txt", "key": "wrong"}),
     _page({"path": "other-site", "key": "00" * 32}),
 ])
 def test_missing_flight_or_invalid_manifest_refuses_with_page_url(tmp_path, page_text):
@@ -148,35 +144,20 @@ def test_tag_mismatch_refuses_with_data_path(tmp_path):
         fetch(page, data)
 
 
-@pytest.mark.parametrize("content", [b"not gzip", gzip.compress(b"not JSON"),
-                                     gzip.compress(b'{"models":[]}')])
+@pytest.mark.parametrize("content", [b"not gzip", gzip.compress(b"not JSON"), gzip.compress(b'{"models":[]}')])
 def test_bad_gzip_json_and_schema_refuse_with_data_path(tmp_path, content):
     page, data = fixture_files(tmp_path, content=content)
     with pytest.raises(SystemExit, match="/data/example.txt"):
         fetch(page, data)
 
 
-class _Response:
-    def __init__(self, body):
-        self.body = body
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *_args):
-        return False
-
-    def read(self):
-        return self.body
+_Response = io.BytesIO  # urlopen's context-managed response, read once
 
 
-@pytest.mark.parametrize("transient_url", [
-    fetch_gdpval.GDPVAL_URL, "https://artificialanalysis.ai/data/example.txt"])
-def test_live_transport_retries_transient_failures_with_the_existing_ua(
-        tmp_path, monkeypatch, transient_url):
+@pytest.mark.parametrize("transient_url", [fetch_gdpval.GDPVAL_URL, "https://artificialanalysis.ai/data/example.txt"])
+def test_live_transport_retries_transient_failures_with_the_existing_ua(tmp_path, monkeypatch, transient_url):
     page, data = fixture_files(tmp_path)
-    responses = {fetch_gdpval.GDPVAL_URL: page.read_bytes(),
-                 "https://artificialanalysis.ai/data/example.txt": data.read_bytes()}
+    responses = {fetch_gdpval.GDPVAL_URL: page.read_bytes(), "https://artificialanalysis.ai/data/example.txt": data.read_bytes()}
     calls = []
 
     def urlopen(request, timeout):
@@ -192,8 +173,7 @@ def test_live_transport_retries_transient_failures_with_the_existing_ua(
     waits = []
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
     monkeypatch.setattr(fetch_aa, "_sleep", waits.append)
-    result = fetch_gdpval.fetch(None, None, fetch_aa.fetch_html, fetch_aa.flight_payload,
-                                fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
+    result = fetch_gdpval.fetch(None, None, fetch_aa.fetch_html, fetch_aa.flight_payload, fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
     assert result.costs == {"test-model": 4.5 / 220}
     assert calls.count(transient_url) == 2
     assert waits == [fetch_aa.PAGE_BACKOFF_SECONDS]
@@ -204,8 +184,7 @@ def test_live_transport_retries_transient_failures_with_the_existing_ua(
     ("https://artificialanalysis.ai/data/example.txt", code, attempts) for code, attempts in ((403, ": "), (503, " after 3 attempts: ")))])
 def test_forbidden_page_or_data_fetch_refuses_with_the_failed_url(tmp_path, monkeypatch, failed_url, code, attempts):
     page, data = fixture_files(tmp_path)
-    responses = {fetch_gdpval.GDPVAL_URL: page.read_bytes(),
-                 "https://artificialanalysis.ai/data/example.txt": data.read_bytes()}
+    responses = {fetch_gdpval.GDPVAL_URL: page.read_bytes(), "https://artificialanalysis.ai/data/example.txt": data.read_bytes()}
 
     def urlopen(request, timeout):
         assert timeout == fetch_aa.FETCH_TIMEOUT_SECONDS
@@ -217,8 +196,7 @@ def test_forbidden_page_or_data_fetch_refuses_with_the_failed_url(tmp_path, monk
 
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
     with pytest.raises(SystemExit) as caught:
-        fetch_gdpval.fetch(None, None, fetch_aa.fetch_html, fetch_aa.flight_payload,
-                           fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, lambda _: None, 30)
+        fetch_gdpval.fetch(None, None, fetch_aa.fetch_html, fetch_aa.flight_payload, fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, lambda _: None, 30)
     assert str(caught.value).startswith(f"{failed_url}: fetch failed{attempts}")
 
 
@@ -251,8 +229,7 @@ def _serve(monkeypatch, responses):
 
 
 def _live_fetch(waits):
-    return fetch_gdpval.fetch(None, None, fetch_aa.fetch_html, fetch_aa.flight_payload,
-                              fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
+    return fetch_gdpval.fetch(None, None, fetch_aa.fetch_html, fetch_aa.flight_payload, fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
 
 
 def _attempts(failures):
@@ -278,8 +255,7 @@ def test_failed_authentication_re_reads_page_and_data_together(monkeypatch, caps
     result = _live_fetch(waits)
     assert result.costs == {"test-model": 4.5 / 220}
     assert result.path == "/data/attempt2.txt"
-    assert calls == [fetch_gdpval.GDPVAL_URL, DATA_HOST + "/data/attempt1.txt",
-                     fetch_gdpval.GDPVAL_URL, DATA_HOST + "/data/attempt2.txt"]
+    assert calls == [fetch_gdpval.GDPVAL_URL, DATA_HOST + "/data/attempt1.txt", fetch_gdpval.GDPVAL_URL, DATA_HOST + "/data/attempt2.txt"]
     assert waits == [fetch_gdpval.AUTH_REREAD_SECONDS]
     assert (f"GDPval-AA attempt 1 of {fetch_gdpval.AUTH_ATTEMPTS} failed (/data/attempt1.txt: data "
             "authentication or decryption failed: GCM tag mismatch); re-reading page and data in "
@@ -302,17 +278,14 @@ def test_authentication_failing_past_the_bound_refuses_naming_the_last_file(monk
     waits = []
     with pytest.raises(SystemExit) as caught:
         _live_fetch(waits)
-    assert str(caught.value) == (f"{pairs[-1][0]}: data authentication or decryption failed: "
-                                 "GCM tag mismatch")
+    assert str(caught.value) == f"{pairs[-1][0]}: data authentication or decryption failed: GCM tag mismatch"
     assert calls.count(fetch_gdpval.GDPVAL_URL) == fetch_gdpval.AUTH_ATTEMPTS
-    assert [url for url in calls if url != fetch_gdpval.GDPVAL_URL] == [
-        DATA_HOST + path for path, _, _ in pairs]
+    assert [url for url in calls if url != fetch_gdpval.GDPVAL_URL] == [DATA_HOST + path for path, _, _ in pairs]
     assert waits == [fetch_gdpval.AUTH_REREAD_SECONDS] * (fetch_gdpval.AUTH_ATTEMPTS - 1)
 
 
 @pytest.mark.parametrize("cached_page, cached_data", [(True, False), (False, True), (True, True)])
-def test_failed_authentication_with_a_cached_input_refuses_without_a_re_read(
-        tmp_path, monkeypatch, cached_page, cached_data):
+def test_failed_authentication_with_a_cached_input_refuses_without_a_re_read(tmp_path, monkeypatch, cached_page, cached_data):
     page, data = fixture_files(tmp_path)
     body = bytearray(data.read_bytes())
     body[-1] ^= 1
@@ -326,8 +299,7 @@ def test_failed_authentication_with_a_cached_input_refuses_without_a_re_read(
     waits = []
     with pytest.raises(SystemExit, match="/data/example.txt: data authentication"):
         fetch_gdpval.fetch(str(page) if cached_page else None, str(data) if cached_data else None,
-                           fetch_aa.fetch_html, fetch_aa.flight_payload, fetch_aa.UA,
-                           fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
+                           fetch_aa.fetch_html, fetch_aa.flight_payload, fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
     assert not waits
     assert len(calls) == (not cached_page) + (not cached_data)
 
