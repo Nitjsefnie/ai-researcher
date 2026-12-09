@@ -1,6 +1,7 @@
 """GDPval cost extraction and schema controls."""
 import copy
 import importlib
+import math
 import pathlib
 import sys
 
@@ -28,6 +29,23 @@ def model(**changes):
 def payload(row=None, fallback=None):
     return {"models": [model() if row is None else row],
             "priceFallbackByModelId": {} if fallback is None else fallback}
+
+
+def inline_record(**changes):
+    """One evaluation-page `initialModels` record in its served shape, ids replaced."""
+    row = {"id": "model-id", "slug": "claude-fable-5-2", "name": "Claude Fable 5.2 (Max, Default Fallback)", "shortName": "Claude Fable 5.2 (max)",
+           "suffix": "Max, Default Fallback", "release": {"slug": "claude-fable-5-2", "name": "Claude Fable 5.2"}, "releaseDate": "2026-11-09",
+           "deprecated": False, "chartDefaultSelected": True, "isReasoning": True, "effort": {"slug": "max", "label": "max", "level": 60},
+           "isOpenWeights": False, "sizeClass": "large", "parameters": None, "inputModalityImage": True, "inputModalitySpeech": False,
+           "inputModalityVideo": False, "creator": {"id": "creator-id", "slug": "anthropic", "name": "Anthropic", "color": "#cc785c",
+                                                    "logo": "/img/logos/anthropic.svg"}, "intelligenceIndex": 64.7656159586463, "score": 1829.88,
+           "tokenCounts": {"inputTokens": 8042416381, "answerTokens": 21895775, "reasoningTokens": 44889371, "outputTokens": 66785146},
+           "evalCost": {"total": 5813.843389991311, "input": 3142.4375499913112, "nonCacheInput": 0, "cacheRead": 1577.178086938953,
+                        "cacheWrite": 1565.2594630523586, "output": 2671.40584, "reasoning": 1795.5748399999998, "answer": 875.831},
+           "evalCacheTokens": {"nonCacheInput": 0, "cacheRead": 7885890434.694764, "cacheWrite": 156525946.30523586}, "evalComputeProxy": None,
+           "evalTimePerTask": 2750.911493948694, "lower95ci": 1803.75, "upper95ci": 1856.01, "averageTurnsPerTask": 121.883720930233}
+    row.update(changes)
+    return row
 
 
 def get_costs(data):
@@ -117,3 +135,22 @@ def test_schema_change_refuses_with_the_data_path(data):
     with pytest.raises(SystemExit, match=DATA_PATH):
         get_costs(data)
     assert data == before
+
+
+@pytest.mark.parametrize("record,expected", [
+    (inline_record(), {"claude-fable-5-2": 5813.843389991311 / 220}),
+    (inline_record(evalCost="$undefined"), {}), (inline_record(evalCost=None), {}),
+    ({k: v for k, v in inline_record().items() if k != "evalCost"}, {}), (inline_record(evalCost={"total": None}), {}),
+    (inline_record(evalCost={"total": 0}), {}), (inline_record(evalCost={"total": -1}), {}), (inline_record(score=None), {}),
+])
+def test_inline_cost_is_the_published_total_per_task_when_scored_and_positive(record, expected):
+    assert importlib.import_module("fetch_gdpval").inline_costs([record], DATA_PATH) == expected
+
+
+@pytest.mark.parametrize("records", [
+    [None], [inline_record(slug="")], [{k: v for k, v in inline_record().items() if k != "slug"}], [inline_record(), inline_record()],
+    *([inline_record(evalCost={"total": total})] for total in (True, "5813.8", math.inf, math.nan)),
+])
+def test_inline_schema_change_refuses_with_the_path(records):
+    with pytest.raises(SystemExit, match=DATA_PATH):
+        importlib.import_module("fetch_gdpval").inline_costs(records, DATA_PATH)
