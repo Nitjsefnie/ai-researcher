@@ -222,11 +222,9 @@ def cost_per_task(m):
 
     Two shapes: the object intelligenceIndexCostPerTask.cost.total from the
     detail route, and a bare number from the leaderboard that IS the total.
-    The merge restores the object for every model the detail route
-    describes; a bare number is what the one model it cannot describe (the
-    detail host) is left with, and what a model whose stale breakdown was
-    dropped under the leaderboard's newer total is left with
-    (merge_captures: its measured total is the fresh one and still plots).
+    merge_captures hangs the object under that number for a record whose slug
+    the detail route (or the look-back carry) pairs with a breakdown summing to
+    it; every other record keeps the bare number, which still plots.
     """
     outer = m.get("intelligenceIndexCostPerTask")
     if isinstance(outer, (int, float)):
@@ -284,9 +282,8 @@ def build_rows(models):
         metrics = {metric: metric_record(m, metric) for metric in METRIC_ORDER}
         if not any(metrics.values()):
             continue
-        # The leaderboard ships `name`; `shortName` is its own compact label
-        # and covers the one model the gap-fill detail route cannot describe
-        # -- the host page the corpus came from.
+        # The leaderboard ships `name`; `shortName` is its own compact label,
+        # the fallback for a record without one.
         label = m.get("name") or m.get("shortName") or ""
         base, eff = split_effort(label)
         intelligence = metrics["intelligence"]

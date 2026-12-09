@@ -482,8 +482,8 @@ class MergeCapturesTests(unittest.TestCase):
         self.assertIsInstance(got[0]["intelligenceIndexCostPerTask"], dict)
 
     def test_a_model_absent_from_the_detail_route_is_kept_as_is(self):
-        # A detail page lists every model EXCEPT its own, so exactly one model
-        # never gets widened. Dropping it would silently shrink the corpus.
+        # A detail page carries a subset of the corpus, so most models are
+        # never widened. Dropping one would silently shrink the corpus.
         base = [{"slug": "host", "intelligenceIndex": 10}]
 
         self.assertEqual(fetch_aa.merge_captures(base, []), base)
@@ -606,10 +606,8 @@ class CaptureGapFillWiringTests(unittest.TestCase):
                 yield str(base), str(detail), str(methodology)
 
     def test_capture_names_the_host_it_widened_from_and_the_index_version(self):
-        # detail_host_slug is computed from THIS leaderboard's rows: the
-        # detail page is chosen for what its page excludes, so the corpus
-        # must never be paired with a host picked from a different read.
-        # The version is the methodology page's (issue #220).
+        # detail_host_slug is computed from THIS leaderboard's rows, never
+        # from a different read. The version is the methodology page's (#220).
         with self.cached_routes() as (base, detail, methodology):
             captured = fetch_aa.capture(base, detail, methodology)
 
