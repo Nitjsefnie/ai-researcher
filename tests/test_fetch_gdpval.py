@@ -138,9 +138,7 @@ def test_inline_schema_change_refuses_with_the_path(records):
 
 def test_a_cost_joins_the_record_of_its_own_id_whatever_the_slugs():
     gdpval = importlib.import_module("fetch_gdpval")
-    # AA lists effort variants under one slug, so two evaluated variants share it and the leaderboard's third (Medium)
-    # gets neither cost; the slug never decides, matching (the id differs) or not (the id matches).
+    # Two evaluated effort variants share a slug and its third (Medium) gets neither cost: the id decides, never the slug.
     records = [inline_record(), inline_record(id="max-id", evalCost={"total": 2200}), inline_record(id="current-id", slug="other", evalCost={"total": 440})]
     models = [{"slug": "claude-fable-5-2", "id": "medium-id"}, {"slug": "renamed", "id": "current-id"}, {"slug": "other", "id": "other-id"}]
-    joined = gdpval.join(models, gdpval.inline_costs(records, DATA_PATH))
-    assert [model.get(gdpval.COST_FIELD) for model in joined] == [None, 2.0, None]
+    assert [model.get(gdpval.COST_FIELD) for model in gdpval.join(models, gdpval.inline_costs(records, DATA_PATH))] == [None, 2.0, None]

@@ -34,8 +34,7 @@ def _capture(tmp_path, monkeypatch, first, second, detail, costs, prev=None, sta
 def test_join_uses_the_record_id_and_keeps_detail_only_rows(tmp_path, monkeypatch):
     first = leaderboard()
     detail = [detail_record(), detail_record("retired"), dict(detail_record("variant"), id="variant-medium-id")]
-    costs = {"current-id": 1.25, "retired-id": 2.5, "variant-id": 9.0, "not-captured-id": 3}
-    captured = _capture(tmp_path, monkeypatch, first, first, detail, costs)
+    captured = _capture(tmp_path, monkeypatch, first, first, detail, {"current-id": 1.25, "retired-id": 2.5, "variant-id": 9.0, "not-captured-id": 3})
     records = {row["slug"]: row for row in captured.models}
     assert records["current"]["gdpvalCostPerTask"] == 1.25
     assert records["retired"]["gdpvalCostPerTask"] == 2.5
@@ -45,10 +44,8 @@ def test_join_uses_the_record_id_and_keeps_detail_only_rows(tmp_path, monkeypatc
 
 
 @pytest.mark.parametrize("observed,expected", [
-    ({"id": "current-id", "intelligenceIndex": 51}, {51: 1.25}),
-    ({"id": "current-id", "intelligenceIndex": 52}, {52: 1.25}),
-    ({"id": "current-id", "price1mInputTokens": 1}, {51: 1.25, 52: 1.25}),
-    ({"id": "current-id", "intelligenceIndex": 53}, {}),
+    ({"id": "current-id", "intelligenceIndex": 51}, {51: 1.25}), ({"id": "current-id", "intelligenceIndex": 52}, {52: 1.25}),
+    ({"id": "current-id", "price1mInputTokens": 1}, {51: 1.25, 52: 1.25}), ({"id": "current-id", "intelligenceIndex": 53}, {}),
     ({"id": "current-id", "intelligenceIndex": 51, "medianOutputTokensPerSecond": 999}, {51: 1.25}),
 ], ids=["match-first", "match-second", "match-both", "match-neither", "never-red"])
 def test_evaluation_cost_joins_only_matching_in_run_generations(tmp_path, monkeypatch, observed, expected):
@@ -142,8 +139,7 @@ def test_no_shared_comparison_fields_refuses_and_names_the_data_file(tmp_path, m
 
 
 @pytest.mark.parametrize("evaluated", [
-    [{"id": "current-id", "renamedIntelligenceIndex": 51, "creator": {"name": "Lab"}}],
-    [{"slug": "current", "id": "current-id", "gdpvalCostPerTask": 1.25}],
+    [{"id": "current-id", "renamedIntelligenceIndex": 51, "creator": {"name": "Lab"}}], [{"slug": "current", "id": "current-id", "gdpvalCostPerTask": 1.25}],
 ], ids=["renamed-fields", "identity-and-cost-only"])
 def test_records_without_dispute_capable_fields_refuse(tmp_path, monkeypatch, evaluated):
     first = leaderboard()
@@ -156,12 +152,9 @@ def test_real_record_shape_noise_outside_dispute_fields_still_matches(tmp_path, 
     first, second = leaderboard(51), leaderboard(52)
     for look in (first, second):
         look[1].update(creator={"id": "lab", "slug": "lab", "name": "Lab", "color": "gray"},
-                       release={"date": "2026-01-01", "deprecatedTo": None},
-                       omniscience=18.633333333333333)
-    evaluated = [{"slug": "current", "id": "current-id", "intelligenceIndex": 51,
-                  "price1mInputTokens": 1, "price1mOutputTokens": 3, "gdpval": 1200.5,
-                  "creator": {"name": "Lab"}, "release": {"date": "2026-01-01"},
-                  "omniscience": 18.6333333333333}]
+                       release={"date": "2026-01-01", "deprecatedTo": None}, omniscience=18.633333333333333)
+    evaluated = [{"slug": "current", "id": "current-id", "intelligenceIndex": 51, "price1mInputTokens": 1, "price1mOutputTokens": 3,
+                  "gdpval": 1200.5, "creator": {"name": "Lab"}, "release": {"date": "2026-01-01"}, "omniscience": 18.6333333333333}]
     captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current-id": 1.25}, evaluated=evaluated)
     current = next(row for row in captured.models if row["slug"] == "current")
     assert {v["ii"]: v["gdpvalCost"] for v in current["genVariants"] if "gdpvalCost" in v} == {51: 1.25}
@@ -229,9 +222,8 @@ def _main_files(tmp_path, monkeypatch, content=None):
         monkeypatch.setattr(fetch_aa, name, path)
     monkeypatch.setattr(fetch_aa, "_sleep", lambda _: None)
     marker = paths["OUT"].with_name(fetch_aa.ROUTE_EVIDENCE_NAME)
-    args = ["fetch_aa.py", "--html", str(base), "--detail-html", str(detail),
-            "--agents-html", str(agents), "--methodology-html", str(method),
-            "--gdpval-html", str(evaluation), "--gdpval-data", str(data)]
+    args = ["fetch_aa.py", "--html", str(base), "--detail-html", str(detail), "--agents-html", str(agents),
+            "--methodology-html", str(method), "--gdpval-html", str(evaluation), "--gdpval-data", str(data)]
     monkeypatch.setattr(sys, "argv", args)
     return paths, marker, evaluation, data
 
@@ -360,8 +352,7 @@ def test_main_refusal_leaves_all_capture_files_unchanged(tmp_path, monkeypatch, 
         fetch_aa.main()
     expected = "evaluations/gdpval-aa" if kind in {"page", "version", "manifest"} else "/data/example.txt"
     assert expected in str(caught.value)
-    reason = {"page": "page read failed", "version": "page title", "manifest": "flight manifest",
-              "data": "data read failed", "tag": "authentication", "gzip": "gzip decompression",
-              "json": "JSON decoding", "schema": "schema changed"}[kind]
+    reason = {"page": "page read failed", "version": "page title", "manifest": "flight manifest", "data": "data read failed",
+              "tag": "authentication", "gzip": "gzip decompression", "json": "JSON decoding", "schema": "schema changed"}[kind]
     assert reason in str(caught.value)
     assert {path: path.read_bytes() for path in sentinel_paths} == before

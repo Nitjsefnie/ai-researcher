@@ -65,8 +65,7 @@ def fixture_files(tmp_path, *, content=None, title="GDPval-AA v2.1 Leaderboard")
 
 
 def fetch(page, data):
-    return fetch_gdpval.fetch(str(page), str(data), fetch_aa.fetch_html,
-                              fetch_aa.flight_payload, fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, lambda _: None)
+    return fetch_gdpval.fetch(str(page), str(data), fetch_aa.fetch_html, fetch_aa.flight_payload, fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, lambda _: None)
 
 
 def test_runtime_key_round_trip_uses_title_manifest_and_cached_binary(tmp_path):
@@ -85,9 +84,8 @@ def test_wrong_version_in_page_title_refuses(tmp_path, title):
 
 
 @pytest.mark.parametrize("page_text", [
-    "<title>GDPval-AA v2.1</title>", _page(None),
-    _page({"path": "/data/example.txt"}), _page({"path": "/data/example.txt", "key": "wrong"}),
-    _page({"path": "other-site", "key": "00" * 32}),
+    "<title>GDPval-AA v2.1</title>", _page(None), _page({"path": "/data/example.txt"}),
+    _page({"path": "/data/example.txt", "key": "wrong"}), _page({"path": "other-site", "key": "00" * 32}),
 ])
 def test_missing_flight_or_invalid_manifest_refuses_with_page_url(tmp_path, page_text):
     page, data = fixture_files(tmp_path)
@@ -100,8 +98,7 @@ def test_missing_flight_or_invalid_manifest_refuses_with_page_url(tmp_path, page
 def test_an_inline_page_reads_its_records_and_never_the_data_file(tmp_path, shape):
     page, records = tmp_path / "evaluation.html", [inline_record(), inline_record(id="muse-id", slug="muse-wonder-full", evalCost="$undefined")]
     flight = {"served": {"initialModels": records}, "renamed": {"evaluationRecords": records}, "nested": {"page": [{"rows": records}]},
-              "duplicated": {"initialModels": records, "chart": records[::-1]},
-              "decoys": {"initialModels": records, "models": [{"elo": 1829.88}], "partial": [{"slug": "x", "evalCost": {"total": 1}}]}}[shape]
+              "duplicated": {"initialModels": records, "chart": records[::-1]}, "decoys": {"initialModels": records, "models": [{"elo": 1829.88}], "partial": [{"slug": "x", "evalCost": {"total": 1}}]}}[shape]
     page.write_text(_page(None, flight=flight), encoding="utf-8")
     assert fetch(page, tmp_path / "missing.bin") == (records, {"model-id": 5813.843389991311 / 220}, fetch_gdpval.GDPVAL_URL)
 
@@ -300,8 +297,8 @@ def test_failed_authentication_with_a_cached_input_refuses_without_a_re_read(tmp
         responses[DATA_HOST + "/data/example.txt"] = [bytes(body)]
     calls, waits = _serve(monkeypatch, responses), []
     with pytest.raises(SystemExit, match="/data/example.txt: data authentication"):
-        fetch_gdpval.fetch(str(page) if cached_page else None, str(data) if cached_data else None,
-                           fetch_aa.fetch_html, fetch_aa.flight_payload, fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
+        fetch_gdpval.fetch(str(page) if cached_page else None, str(data) if cached_data else None, fetch_aa.fetch_html, fetch_aa.flight_payload,
+                           fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
     assert not waits
     assert len(calls) == (not cached_page) + (not cached_data)
 
