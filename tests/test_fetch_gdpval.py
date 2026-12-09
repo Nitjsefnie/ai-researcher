@@ -115,7 +115,7 @@ def test_schema_change_refuses_with_the_data_path(data):
 
 
 @pytest.mark.parametrize("record,expected", [
-    (inline_record(), {"claude-fable-5-2": 5813.843389991311 / 220}),
+    (inline_record(), {"claude-fable-5-2": 5813.843389991311 / 220}), (inline_record(score=-401.79), {"claude-fable-5-2": 5813.843389991311 / 220}),
     (inline_record(evalCost="$undefined"), {}), (inline_record(evalCost=None), {}),
     ({k: v for k, v in inline_record().items() if k != "evalCost"}, {}), (inline_record(evalCost={"total": None}), {}),
     (inline_record(evalCost={"total": 0}), {}), (inline_record(evalCost={"total": -1}), {}), (inline_record(score=None), {}),
