@@ -30,11 +30,9 @@ def inline_record(**changes):
            "suffix": "Max, Default Fallback", "release": {"slug": "claude-fable-5-2", "name": "Claude Fable 5.2"}, "releaseDate": "2026-11-09",
            "deprecated": False, "chartDefaultSelected": True, "isReasoning": True, "effort": {"slug": "max", "label": "max", "level": 60},
            "isOpenWeights": False, "sizeClass": "large", "parameters": None, "inputModalityImage": True, "inputModalitySpeech": False,
-           "inputModalityVideo": False, "creator": {"id": "creator-id", "slug": "anthropic", "name": "Anthropic", "color": "#cc785c",
-                                                    "logo": "/img/logos/anthropic.svg"}, "intelligenceIndex": 64.7656159586463, "score": 1829.88,
+           "inputModalityVideo": False, "creator": {"id": "creator-id", "slug": "anthropic", "name": "Anthropic", "color": "#cc785c", "logo": "/img/logos/anthropic.svg"}, "intelligenceIndex": 64.7656159586463, "score": 1829.88,
            "tokenCounts": {"inputTokens": 8042416381, "answerTokens": 21895775, "reasoningTokens": 44889371, "outputTokens": 66785146},
-           "evalCost": {"total": 5813.843389991311, "input": 3142.4375499913112, "nonCacheInput": 0, "cacheRead": 1577.178086938953,
-                        "cacheWrite": 1565.2594630523586, "output": 2671.40584, "reasoning": 1795.5748399999998, "answer": 875.831},
+           "evalCost": {"total": 5813.843389991311, "input": 3142.4375499913112, "nonCacheInput": 0, "cacheRead": 1577.178086938953, "cacheWrite": 1565.2594630523586, "output": 2671.40584, "reasoning": 1795.5748399999998, "answer": 875.831},
            "evalCacheTokens": {"nonCacheInput": 0, "cacheRead": 7885890434.694764, "cacheWrite": 156525946.30523586}, "evalComputeProxy": None,
            "evalTimePerTask": 2750.911493948694, "lower95ci": 1803.75, "upper95ci": 1856.01, "averageTurnsPerTask": 121.883720930233}
     row.update(changes)
@@ -91,7 +89,7 @@ def test_a_fallback_missing_any_fraction_is_a_schema_change(missing):
 
 @pytest.mark.parametrize("changes", [
     {"gdpval": None}, {"canonicalEvalTokenCounts": None}, {"cacheHitRate": None}, {"price1mInputTokens": None},
-    {"price1mOutputTokens": None}, {"price1mInputTokens": 0, "price1mOutputTokens": 0, "cacheHitPrice": 0, "cacheWritePrice": 0}, {"id": None},
+    {"price1mOutputTokens": None}, {"price1mInputTokens": 0, "price1mOutputTokens": 0, "cacheHitPrice": 0, "cacheWritePrice": 0}, {"id": None}, {"id": ""}, {"id": "$undefined"},
 ])
 def test_missing_inputs_or_nonpositive_cost_are_not_emitted(changes):
     assert get_costs(payload(model(**changes))) == {}
@@ -100,7 +98,7 @@ def test_missing_inputs_or_nonpositive_cost_are_not_emitted(changes):
 @pytest.mark.parametrize("data", [
     {"models": [], "priceFallbackByModelId": {}, "extra": 1}, {"models": {}, "priceFallbackByModelId": {}},
     {"models": [None], "priceFallbackByModelId": {}}, {"models": [{}], "priceFallbackByModelId": {}},
-    payload(model(id=[])), payload(model(id="")), {"models": [model(), model(slug="other")], "priceFallbackByModelId": {}}, {"models": [], "priceFallbackByModelId": []}, payload(model(canonicalEvalTokenCounts={"gdpval": {"input": 1}})),
+    payload(model(id=[])), {"models": [model(), model(slug="other")], "priceFallbackByModelId": {}}, {"models": [], "priceFallbackByModelId": []}, payload(model(canonicalEvalTokenCounts={"gdpval": {"input": 1}})),
     payload(model(canonicalEvalTokenCounts={"gdpval": {"input": 1, "cacheableInput": None, "answer": 1, "reasoning": 1, "extra": 2}})),
     payload(model(canonicalEvalTokenCounts={"gdpval": {"input": 1, "cacheableInput": None, "answer": 1, "reasoning": True}})),
     payload(model(canonicalEvalTokenCounts={"gdpval": {"input": 1, "cacheableInput": 2, "answer": 1, "reasoning": 1}})),
@@ -126,7 +124,7 @@ def test_inline_cost_is_the_published_total_per_task_when_scored_and_positive(re
 
 @pytest.mark.parametrize("records", [
     [None], [inline_record(slug="")], [{k: v for k, v in inline_record().items() if k != "slug"}], [inline_record(), inline_record(slug="other")],
-    [{k: v for k, v in inline_record().items() if k != "id"}], *([inline_record(id=ident)] for ident in (None, "", 7)),
+    [{k: v for k, v in inline_record().items() if k != "id"}], *([inline_record(id=ident)] for ident in (None, "", "$undefined", 7)),
     *([inline_record(evalCost={"total": total})] for total in (True, "5813.8", math.inf, math.nan)),
     *([inline_record(score=score)] for score in (True, "1829.88", math.inf, math.nan)),
     *([inline_record(evalCost=cost)] for cost in (5813.8, [], "unavailable", {"input": 3142.4375499913112})),
@@ -138,7 +136,9 @@ def test_inline_schema_change_refuses_with_the_path(records):
 
 def test_a_cost_joins_the_record_of_its_own_id_whatever_the_slugs():
     gdpval = importlib.import_module("fetch_gdpval")
-    # Two evaluated effort variants share a slug and its third (Medium) gets neither cost: the id decides, never the slug.
+    # Two evaluated effort variants share a slug and its third (Medium) gets neither cost: the id decides, never the slug,
+    # and AA's "$undefined" marker is no id, so a record served without one takes no cost keyed by the marker.
     records = [inline_record(), inline_record(id="max-id", evalCost={"total": 2200}), inline_record(id="current-id", slug="other", evalCost={"total": 440})]
-    models = [{"slug": "claude-fable-5-2", "id": "medium-id"}, {"slug": "renamed", "id": "current-id"}, {"slug": "other", "id": "other-id"}]
-    assert [model.get(gdpval.COST_FIELD) for model in gdpval.join(models, gdpval.inline_costs(records, DATA_PATH))] == [None, 2.0, None]
+    models = [{"slug": "claude-fable-5-2", "id": "medium-id"}, {"slug": "renamed", "id": "current-id"}, {"slug": "other", "id": "other-id"}, {"slug": "unserved", "id": "$undefined"}]
+    joined = gdpval.join(models, {**gdpval.inline_costs(records, DATA_PATH), "$undefined": 9.0})
+    assert [model.get(gdpval.COST_FIELD) for model in joined] == [None, 2.0, None, None]

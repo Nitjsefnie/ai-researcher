@@ -1015,7 +1015,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
                        & leaderboard_universe([evaluation.records])) - {fetch_gdpval.COST_FIELD}
         if not eval_fields:
             sys.exit(f"{evaluation.path}: no dispute-capable comparison fields -- schema changed")
-        eval_ids = {r["id"] for r in evaluation.records if isinstance(r.get("id"), str)}
+        eval_ids = {fetch_gdpval.record_id(r) for r in evaluation.records} - {None}
 
     run_corpora: list[list[dict]]
     if looks_agree and slugs[0] == slugs[1]:
@@ -1045,7 +1045,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
         # look's own values.
         matches1 = same_generation(look1, slugs[0], detail, detail_slugs, universe)
         matches2 = same_generation(look2, slugs[1], detail, detail_slugs, universe)
-        eval_matches = ([same_generation(look, {m["id"] for m in look if isinstance(m.get("id"), str)},
+        eval_matches = ([same_generation(look, {fetch_gdpval.record_id(m) for m in look} - {None},
                                          evaluation.records, eval_ids, eval_fields, "id")
                          for look in (look1, look2)]
                         if evaluation is not None else [False, False])
