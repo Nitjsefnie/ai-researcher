@@ -78,25 +78,20 @@ def detail_record(slug="current", ii=51):
 
 
 def leaderboard(ii=51):
-    record = {k: v for k, v in detail_record(ii=ii).items()
-              if k not in ("parameters", "licenseName", "releaseDate", "creator")}
-    record.update(intelligenceIndexCostPerTask=0.75,
-                  modelCreatorName="Leaderboard Lab", medianOutputTokensPerSecond=100)
+    record = {k: v for k, v in detail_record(ii=ii).items() if k not in ("parameters", "licenseName", "releaseDate", "creator")}
+    record.update(intelligenceIndexCostPerTask=0.75, modelCreatorName="Leaderboard Lab", medianOutputTokensPerSecond=100)
     return [{"slug": "host", "intelligenceIndexCostPerTask": None}, record]
 
 
 def with_gdpval(records, elo=900.0, cost=2.0):
     """The records with the GDPval-AA pair a full capture carries for scored
     models: the evaluation route's cost (fetch_gdpval.COST_FIELD) and an Elo."""
-    priced = [dict(r, **{fetch_aa.fetch_gdpval.COST_FIELD: cost}) if r.get("intelligenceIndex") is not None
-              else r for r in records]
-    return [dict(r, scores={"gdpval-aa-normalized": elo})
-            if fetch_aa.fetch_gdpval.COST_FIELD in r else r for r in priced]
+    priced = [dict(r, **{fetch_aa.fetch_gdpval.COST_FIELD: cost}) if r.get("intelligenceIndex") is not None else r for r in records]
+    return [dict(r, scores={"gdpval-aa-normalized": elo}) if fetch_aa.fetch_gdpval.COST_FIELD in r else r for r in priced]
 
 
 def page(records, rich_name):
-    index = [{"slug": r["slug"], "name": r.get("name", r["slug"]),
-              "releaseSlug": r["slug"]} for r in records]
+    index = [{"slug": r["slug"], "name": r.get("name", r["slug"]), "releaseSlug": r["slug"]} for r in records]
     payload = json.dumps([{rich_name: records}, {"models": index}], separators=(",", ":"))
     return f"<p>{CITED}</p><script>self.__next_f.push([1,{json.dumps(payload)}])</script>"
 
@@ -140,17 +135,14 @@ def test_detail_only_additions_preserve_existing_records_and_in_run_decision(
     else:
         assert sorted(v["ii"] for v in current["genVariants"]) == [51, 52]
         # The breakdown widens only the generation the detail route matched.
-        assert isinstance(current["intelligenceIndexCostPerTask"], dict) == (
-            current["intelligenceIndex"] in filled)
+        assert isinstance(current["intelligenceIndexCostPerTask"], dict) == (current["intelligenceIndex"] in filled)
     assert captured.disputed == baseline.disputed
     assert captured.generations == baseline.generations
-    reversed_capture = capture_pages(tmp_path, monkeypatch, second, first,
-                                     [older, retired] + shared_detail)
+    reversed_capture = capture_pages(tmp_path, monkeypatch, second, first, [older, retired] + shared_detail)
     assert json.dumps(captured.models) == json.dumps(reversed_capture.models)
 
 
-def test_detail_only_presence_does_not_dispute_but_leaderboard_flip_does(
-        tmp_path, monkeypatch):
+def test_detail_only_presence_does_not_dispute_but_leaderboard_flip_does(tmp_path, monkeypatch):
     first = leaderboard() + [{"slug": "new", "intelligenceIndex": 30}]
     second = leaderboard()
     detail = [detail_record(), detail_record("retired"), detail_record("new", 30)]
@@ -222,8 +214,7 @@ def test_cross_run_presence_sees_union_as_served_evidence(tmp_path, monkeypatch)
     assert json.dumps(current_now) == json.dumps(previous[1])
 
 
-def test_cross_run_generation_revisit_keeps_union_through_hold_and_exit(
-        tmp_path, monkeypatch):
+def test_cross_run_generation_revisit_keeps_union_through_hold_and_exit(tmp_path, monkeypatch):
     state = {"remembered": [], "last": None, "held": None}
     previous = None
     captures = []
@@ -243,8 +234,7 @@ def test_cross_run_generation_revisit_keeps_union_through_hold_and_exit(
     assert all("genVariants" not in r for r in captures[4].models)
 
 
-def test_in_run_dispute_of_held_members_retains_detail_only_models(
-        tmp_path, monkeypatch):
+def test_in_run_dispute_of_held_members_retains_detail_only_models(tmp_path, monkeypatch):
     state = {"remembered": [], "last": None, "held": None}
     previous = None
     for ii in (51, 52, 51):
@@ -252,8 +242,7 @@ def test_in_run_dispute_of_held_members_retains_detail_only_models(
             tmp_path, monkeypatch, leaderboard(ii), leaderboard(ii),
             [detail_record(ii=ii), detail_record("retired")], previous, state).models
     before = json.dumps(state)
-    captured = capture_pages(tmp_path, monkeypatch, leaderboard(51), leaderboard(52),
-                             [detail_record(), detail_record("retired")], previous, state)
+    captured = capture_pages(tmp_path, monkeypatch, leaderboard(51), leaderboard(52), [detail_record(), detail_record("retired")], previous, state)
     assert captured.revisit_action == "held"
     assert json.dumps(state) == before
     assert build.build_rows(captured.models) == build.build_rows(previous)
@@ -264,15 +253,13 @@ def test_in_run_dispute_of_held_members_retains_detail_only_models(
     ({"name": "Detail Lab"}, "Detail Lab"),
     (..., None), (None, None), ("Lab", None), ([{"name": "Lab"}], None),
     ({"name": 42}, None), ({}, None), ({"name": None}, None)])
-def test_detail_only_lab_uses_only_a_string_creator_name(
-        tmp_path, monkeypatch, creator, expected):
+def test_detail_only_lab_uses_only_a_string_creator_name(tmp_path, monkeypatch, creator, expected):
     retired = detail_record("retired")
     if creator is ...:
         retired.pop("creator")
     else:
         retired["creator"] = creator
-    captured = capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(),
-                             [detail_record(), retired])
+    captured = capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(), [detail_record(), retired])
     model = next(r for r in captured.models if r["slug"] == "retired")
     assert model.get("modelCreatorName") == expected
     assert ("modelCreatorName" in model) == (expected is not None)
@@ -282,18 +269,15 @@ def test_detail_only_lab_uses_only_a_string_creator_name(
 def test_detail_only_explicit_lab_wins_over_creator_name(tmp_path, monkeypatch):
     retired = detail_record("retired")
     retired["modelCreatorName"] = "Explicit Lab"
-    captured = capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(),
-                             [detail_record(), retired])
+    captured = capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(), [detail_record(), retired])
     model = next(r for r in captured.models if r["slug"] == "retired")
     assert model["modelCreatorName"] == "Explicit Lab"
     assert model["creator"]["name"] == "Detail Lab"
 
 
-def test_build_renders_detail_only_retirement_lab_speed_and_mismatch(
-        tmp_path, monkeypatch, capsys):
+def test_build_renders_detail_only_retirement_lab_speed_and_mismatch(tmp_path, monkeypatch, capsys):
     retired = detail_record("retired", ii=60)
-    captured = capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(),
-                             [detail_record(), retired])
+    captured = capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(), [detail_record(), retired])
     raw, agents, output = (tmp_path / name for name in ("models.json", "agents.json", "page.html"))
     raw.write_text(json.dumps(with_gdpval(captured.models)), encoding="utf-8")
     agents.write_text(json.dumps([{
@@ -357,8 +341,7 @@ def test_each_route_window_holds_or_refuses_by_its_recorded_evidence(tmp_path, m
     scores, detail_ii, eval_ii, eval_cost, params, rescued, outcome, evidence = row
     data = tmp_path / "data"
     data.mkdir()
-    base, detail, methodology, agents = (tmp_path / name for name in
-                                         ("base.html", "detail.html", "method.html", "agents.html"))
+    base, detail, methodology, agents = (tmp_path / name for name in ("base.html", "detail.html", "method.html", "agents.html"))
     retired = detail_record("retired")
     if rescued != "parameters":
         retired.pop("parameters")
@@ -376,8 +359,7 @@ def test_each_route_window_holds_or_refuses_by_its_recorded_evidence(tmp_path, m
     agents_payload = json.dumps({"rows": [
         {"id": str(i), "displayLabel": f"Agent {i}", "hostModelSlug": "current",
          "indexScore": 0.5, "mean": {"costUsd": 1}} for i in range(5)]})
-    agents.write_text(f"<script>self.__next_f.push([1,{json.dumps(agents_payload)}])</script>",
-                      encoding="utf-8")
+    agents.write_text(f"<script>self.__next_f.push([1,{json.dumps(agents_payload)}])</script>", encoding="utf-8")
     output = tmp_path / "page.html"
     raw, raw_agents = data / "aa-raw-models.json", data / "aa-raw-coding-agents.json"
     for module, paths in ((fetch_aa, {"ROOT": tmp_path, "OUT": raw,
@@ -389,8 +371,7 @@ def test_each_route_window_holds_or_refuses_by_its_recorded_evidence(tmp_path, m
     monkeypatch.setattr(sys, "argv", ["fetch_aa.py", "--html", str(base),
                                       "--detail-html", str(detail), "--agents-html", str(agents),
                                       "--methodology-html", str(methodology)])
-    monkeypatch.setattr(fetch_aa, "_sleep", lambda _seconds:
-                        base.write_text(page(looks[1], "initialModels"), encoding="utf-8"))
+    monkeypatch.setattr(fetch_aa, "_sleep", lambda _seconds: base.write_text(page(looks[1], "initialModels"), encoding="utf-8"))
     monkeypatch.setattr(fetch_aa.fetch_gdpval, "fetch", lambda *_args: fetch_aa.fetch_gdpval.Evaluation(
         [{"id": "current-id", "intelligenceIndex": eval_ii}], {} if eval_cost is None else {"current-id": eval_cost},
         "/data/gdpval.txt"))
