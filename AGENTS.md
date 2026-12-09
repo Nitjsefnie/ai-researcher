@@ -134,7 +134,14 @@ attempt's key with another's data; a cached input is read once, not re-read.
 - A quiet run joins the costs by slug. A disputed run joins them only to each
   look whose generation the evaluation records match, on the slugs and the
   dispute-capable fields both routes carry; matching neither look joins no
-  cost and counts one more in-run generation.
+  cost and counts one more in-run generation. Known limitation: the inline
+  records carry one dispute-capable field, `intelligenceIndex`, and for some
+  slugs it differs from the leaderboard's, because AA reuses one slug across a
+  model's effort variants and the two routes can list different variants under
+  it. While any shared slug differs, a disputed run's inline read matches
+  neither look: its costs are withheld and the emptied agentic axis holds the
+  last good page, so the hour is never red on this account and never joins a
+  cost to the wrong look, while a quiet run still joins by slug.
 - The Elo and the cost are dispute-capable, so every dispute layer holds them
   like any other disputed value, and the look-back never fills a missing cost
   from the previous capture (CONTRIBUTING.md "Capture dispute layers").

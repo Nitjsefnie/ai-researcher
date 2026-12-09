@@ -475,7 +475,11 @@ slugs and on the dispute-capable fields both routes carry, minus its own cost
 field (the narrowing `revisit_key` uses); only matching looks receive its costs,
 and matching neither counts one more in-run generation. Detail-only records
 receive costs only when at least one look matched. A quiet run uses the plain
-join, and an empty comparison field set refuses.
+join, and an empty comparison field set refuses. The evaluation page's inline
+records share only `intelligenceIndex` with the leaderboard, and AA can list a
+different effort variant under the same slug on each route, so a disputed run
+with an inline read matches neither look while any shared slug's index
+differs, and withholds its costs (AGENTS.md "Third route").
 
 **`genVariants` encoding: canonical order, canonical-first silence.**
 - Variants are ordered by ascending `generation_key`, so the corpus bytes do not
