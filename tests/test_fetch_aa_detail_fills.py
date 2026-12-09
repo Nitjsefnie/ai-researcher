@@ -173,6 +173,23 @@ def test_only_the_previous_record_with_the_same_id_carries_fills(current_id, pre
     assert got == [id_variant(current_id, parameters=27, carriedDetailFills=["parameters"]) if current_id == previous_id == "a-max" else id_variant(current_id)]
 
 
+@pytest.mark.parametrize("previous_slug,listed,carried", [
+    ("a", [("a", "a-max")], False), ("a", [("a", None)], False), ("a", [("a", "$undefined")], False), ("a", [("a", "a-low"), ("a", "a-max")], False),
+    ("a", [("a", "a-low")], True), ("a", [("b", "a-max")], True), ("a", [], True), ("renamed", [], True)])
+def test_a_slug_the_detail_read_lists_under_another_id_takes_no_carry(previous_slug, listed, carried):
+    """The slug pairing (#520) wrote that variant's values into the previous capture under this id; elsewhere the slug pairs nothing."""
+    got = fetch_aa.carry_detail_fills([id_variant("a-low")], [id_variant("a-low", slug=previous_slug, parameters=27)], {"slug", "id"}, [dict(id_variant(i), slug=s) for s, i in listed])
+    assert got == [id_variant("a-low", parameters=27, carriedDetailFills=["parameters"]) if carried else id_variant("a-low")]
+
+
+@pytest.mark.parametrize("detail_id,carried", [("current-max-id", False), ("current-id", True)])
+def test_capture_hands_the_carry_its_detail_read(tmp_path, monkeypatch, detail_id, carried):
+    """The previous capture's current-id record holds sizeClass; the detail read lists "current" under detail_id."""
+    captured = capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(), [dict(membership_detail_record(), id=detail_id)], previous_capture())
+    current = next(r for r in captured.models if r["slug"] == "current")
+    assert (current.get("sizeClass"), "carriedDetailFills" in current) == (("medium", True) if carried else (None, False))
+
+
 def test_marker_is_outside_generation_universe_variants_and_held_fields():
     ordinary = previous_capture()
     marked = copy.deepcopy(ordinary)

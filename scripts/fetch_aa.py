@@ -821,19 +821,23 @@ def cross_run_presence_merge(models, prev_records, run_corpora):
     return out, CrossRun(dropped, readded)
 
 
-def carry_detail_fills(models, prev_records, universe):
+def carry_detail_fills(models, prev_records, universe, detail=()):
     """Fill withheld detail keys after every generation/presence decision,
-    from the previous record with the same record_id (issue #520).
+    from the previous record with the same record_id (issue #520), never into
+    one whose slug this run's `detail` read lists under another id or none:
+    the slug pairing wrote that variant's values there under this id.
 
     Current values win through merge_captures, including its SUM_TOLERANCE
     guard on a carried breakdown under the current total (issue #303).
     Leaderboard-key absences remain serving movement, never old fills.
     """
     previous = {record_id(r): r for r in prev_records if isinstance(r, dict)}
+    listed = [(d.get("slug"), record_id(d)) for d in detail]
     out = []
     for record in models:
         ident = record_id(record)
-        if ident is None or ident not in previous:
+        if ident is None or ident not in previous or any(
+                slug == record.get("slug") and other != ident for slug, other in listed):
             out.append(record)
             continue
         extra = {k: v for k, v in previous[ident].items()
@@ -996,7 +1000,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
                    == keyed(look2, slugs[0] & slugs[1]))
 
     def ids(records):
-        return {fetch_gdpval.record_id(r) for r in records} - {None}
+        return {record_id(r) for r in records} - {None}
 
     def same_generation(source, path) -> list[bool]:
         """Whether the `source` corpus (detail or evaluation) IS each look's
@@ -1109,7 +1113,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
         # A hold freezes rendered speeds, including canonical absence.
         models = carry_detail_fills(
             models, prev_records,
-            universe | HELD_SPEED_FIELDS if rendering_hold else universe)
+            universe | HELD_SPEED_FIELDS if rendering_hold else universe, detail)
     return Capture(models, host, index.version, generations, disputed, cross_run,
                    revisit_action,
                    detail_withheld=withheld[0],
