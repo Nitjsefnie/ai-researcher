@@ -987,10 +987,12 @@ def capture(cached_base: str | None, cached_detail: str | None,
         retired between the looks is an inconsistency between the
         generations (issue #211), kept in the union and disputed by presence."""
         return generation_key(
-            [r for r in records if isinstance(r.get(key), str) and r.get(key) in keep],
+            [r for r in records
+             if isinstance(r.get(key), str) and r.get(key) in keep],
             fields, key)
 
-    looks_agree = keyed(look1, slugs[0] & slugs[1]) == keyed(look2, slugs[0] & slugs[1])
+    looks_agree = (keyed(look1, slugs[0] & slugs[1])
+                   == keyed(look2, slugs[0] & slugs[1]))
 
     detail_slugs = {m.get("slug") for m in detail
                     if isinstance(m.get("slug"), str)}
@@ -999,15 +1001,15 @@ def capture(cached_base: str | None, cached_detail: str | None,
         """Whether the `source` corpus (detail or evaluation) IS this look's
         generation, on the `key`s both reads carry (no shared id: no match) and `fields`."""
         shared = look_keys & source_keys
-        return (key == "slug" or bool(shared)) and keyed(look, shared, fields, key) == keyed(source, shared, fields, key)
+        return ((key == "slug" or bool(shared))
+                and keyed(look, shared, fields, key) == keyed(source, shared, fields, key))
 
     # The evaluation route matches on record ids (a slug holds several effort
     # variants, #512) and the dispute-capable fields both routes carry
     # (revisit_key's narrowing: its other fields differ in shape from the
-    # leaderboard's); matching both looks gives both its cost, neither gives
-    # none and counts one more generation. No leaderboard carries
-    # gdpvalCostPerTask (fetch_gdpval's own name) today, so subtracting it
-    # is a fail-safe.
+    # leaderboard's); each look it matches takes its costs. No leaderboard
+    # carries gdpvalCostPerTask (fetch_gdpval's own name) today, so
+    # subtracting it is a fail-safe.
     if evaluation is not None:
         eval_fields = (universe & set(DISPUTE_CAPABLE)
                        & leaderboard_universe([evaluation.records])) - {fetch_gdpval.COST_FIELD}
@@ -1020,14 +1022,15 @@ def capture(cached_base: str | None, cached_detail: str | None,
         # One leaderboard generation: today's merge, byte for byte, with
         # the detail route filling what the leaderboard omits whatever
         # generation the detail corpus itself is (issue #200).
-        models = merge_captures(look1, detail)
+        models = merge_captures(fetch_gdpval.join(look1, evaluation.costs)
+                                if evaluation is not None else look1, detail)
         disputed = False
-        generations = 1 + (0 if same_generation(look1, slugs[0], detail, detail_slugs, universe) else 1)
+        generations = 1 + (0 if same_generation(look1, slugs[0], detail, detail_slugs, universe)
+                           else 1)
         run_corpora = [models]
         eval_matches = [True]
-        # A quiet run joins the detail corpus here and the evaluation's
-        # costs below unconditionally, so neither read is withheld, even when
-        # the detail corpus counted a second generation.
+        # A quiet run joins both reads unconditionally, so neither is
+        # withheld, even when the detail corpus counted a second generation.
         withheld = (False, False)
     else:
         # The looks disagree on a published value, or on WHICH SLUGS the
@@ -1042,19 +1045,19 @@ def capture(cached_base: str | None, cached_detail: str | None,
         # look's own values.
         matches1 = same_generation(look1, slugs[0], detail, detail_slugs, universe)
         matches2 = same_generation(look2, slugs[1], detail, detail_slugs, universe)
-        corpora = [
-            merge_captures(look1, detail) if matches1 else look1,
-            merge_captures(look2, detail) if matches2 else look2,
-        ]
-        rank_universe = leaderboard_universe(corpora)
         eval_matches = ([same_generation(look, {m["id"] for m in look if isinstance(m.get("id"), str)},
                                          evaluation.records, eval_ids, eval_fields, "id")
                          for look in (look1, look2)]
                         if evaluation is not None else [False, False])
-        if evaluation is not None:
-            corpora = [fetch_gdpval.join(corpus, evaluation.costs) if matched else corpus
-                       for corpus, matched in zip(corpora, eval_matches)]
-        models = cross_generation_merge(corpora, rank_universe)
+        # Priced before the detail fill, as in a quiet run, so a detail-filled
+        # id never takes a cost.
+        corpora = [fetch_gdpval.join(look, evaluation.costs)
+                   if evaluation is not None and matched else look
+                   for look, matched in zip((look1, look2), eval_matches)]
+        corpora = [merge_captures(corpus, detail) if matched else corpus
+                   for corpus, matched in zip(corpora, (matches1, matches2))]
+        models = cross_generation_merge(
+            corpora, leaderboard_universe(corpora) - {fetch_gdpval.COST_FIELD})
         disputed = any("genVariants" in m for m in models)
         # A read matching neither look joined no generation: it is
         # withheld, and counts one more generation observed in-run.
@@ -1082,9 +1085,6 @@ def capture(cached_base: str | None, cached_detail: str | None,
         models = models + (enriched_detail if any(eval_matches) else detail_only)
         run_corpora = [corpus + (enriched_detail if matched else detail_only)
                        for corpus, matched in zip(run_corpora, eval_matches)]
-        if len(run_corpora) == 1:
-            models = fetch_gdpval.join(models, evaluation.costs)
-            run_corpora = [fetch_gdpval.join(run_corpora[0], evaluation.costs)]
         universe.add(fetch_gdpval.COST_FIELD)
     else:
         models = models + detail_only
