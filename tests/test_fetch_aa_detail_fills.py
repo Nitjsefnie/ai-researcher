@@ -49,9 +49,7 @@ def test_no_variant_three_generation_corner_restores_page_fields(tmp_path, monke
     assert current["intelligenceIndexCost"] == 123
     assert build.build_rows(captured.models) == build.build_rows(previous)
     assert current["carriedDetailFills"] == sorted([
-        "creator", "parameters", "sizeClass", "licenseName", "releaseDate",
-        "intelligenceIndexTimePerTask", "intelligenceIndexCost",
-        "intelligenceIndexCostPerTask"])
+        "creator", "parameters", "sizeClass", "licenseName", "releaseDate", "intelligenceIndexTimePerTask", "intelligenceIndexCost", "intelligenceIndexCostPerTask"])
     assert_same_pages(previous, captured.models)
 
 
@@ -71,8 +69,7 @@ def test_real_price_conflicts_remain_paired(tmp_path, monkeypatch, second_total)
     second[1].update(price1mInputTokens=2, price1mOutputTokens=6, intelligenceIndexCostPerTask=second_total)
     prior = rich_detail()
     expected_fills = {key: prior[key] for key in (
-        "creator", "intelligenceIndexCost", "intelligenceIndexTimePerTask",
-        "licenseName", "parameters", "releaseDate", "sizeClass")}
+        "creator", "intelligenceIndexCost", "intelligenceIndexTimePerTask", "licenseName", "parameters", "releaseDate", "sizeClass")}
     cost_key = "intelligenceIndexCostPerTask"
     if second_total == 0.75:
         expected_fills[cost_key] = prior[cost_key]
@@ -120,10 +117,8 @@ def test_real_price_conflicts_remain_paired(tmp_path, monkeypatch, second_total)
 
 
 @pytest.mark.parametrize("field,value", [
-    ("parameters", 27), ("sizeClass", "medium"), ("licenseName", "MIT"),
-    ("releaseDate", "2026-01-01"), ("intelligenceIndexTimePerTask", 12),
-    ("intelligenceIndexCost", 123),
-])
+    ("parameters", 27), ("sizeClass", "medium"), ("licenseName", "MIT"), ("releaseDate", "2026-01-01"),
+    ("intelligenceIndexTimePerTask", 12), ("intelligenceIndexCost", 123)])
 def test_detail_keys_fill_only_absence(field, value):
     previous = [{"slug": "a", "id": "a-id", field: value}]
     current = [{"slug": "a", "id": "a-id"}]
