@@ -96,9 +96,13 @@ def test_missing_flight_or_invalid_manifest_refuses_with_page_url(tmp_path, page
         fetch(page, data)
 
 
-def test_an_inline_page_reads_its_records_and_never_the_data_file(tmp_path):
+@pytest.mark.parametrize("shape", ["served", "renamed", "nested", "duplicated", "decoys"])
+def test_an_inline_page_reads_its_records_and_never_the_data_file(tmp_path, shape):
     page, records = tmp_path / "evaluation.html", [inline_record(), inline_record(slug="muse-wonder-full", evalCost="$undefined")]
-    page.write_text(_page(None, flight={"initialModels": records}), encoding="utf-8")
+    flight = {"served": {"initialModels": records}, "renamed": {"evaluationRecords": records}, "nested": {"page": [{"rows": records}]},
+              "duplicated": {"initialModels": records, "chart": records[::-1]},
+              "decoys": {"initialModels": records, "models": [{"elo": 1829.88}], "partial": [{"slug": "x", "evalCost": {"total": 1}}]}}[shape]
+    page.write_text(_page(None, flight=flight), encoding="utf-8")
     assert fetch(page, tmp_path / "missing.bin") == (records, {"claude-fable-5-2": 5813.843389991311 / 220}, fetch_gdpval.GDPVAL_URL)
 
 
@@ -110,9 +114,8 @@ def test_a_manifest_page_takes_the_data_file_route_over_inline_records(tmp_path)
 
 
 @pytest.mark.parametrize("flight, reason", [
-    ({"models": []}, "neither a flight manifest nor inline initialModels found"),
-    ({"initialModels": {"initialModels": []}}, "invalid inline initialModels (expected one initialModels array)"),
-    ({"initialModels": {}}, "invalid inline initialModels (initialModels is not a list)"),
+    ({"models": [{"id": "model-id", "elo": 1829.88}]}, "neither a flight manifest nor records carrying slug, score and evalCost found"),
+    ({"initialModels": [inline_record()], "chart": [inline_record(score=1700.5)]}, "duplicate model slug"),
     ({"manifest": {"manifest": {}}}, "invalid flight manifest (expected one manifest)"),
     ({"manifest": None, "initialModels": [inline_record()]}, "invalid flight manifest (invalid manifest)"),
 ])

@@ -1,5 +1,5 @@
 """Read GDPval-AA's cost per task from its evaluation page: the encrypted data file its flight
-`manifest` names, or else the page's inline `initialModels` records."""
+`manifest` names, or else the records the page carries inline."""
 from __future__ import annotations
 
 import gzip
@@ -14,6 +14,7 @@ from typing import NamedTuple, NoReturn
 import zlib
 
 import aa_aes_gcm
+import fetch_aa_parse
 import fetch_http
 
 GDPVAL_URL = "https://artificialanalysis.ai/evaluations/gdpval-aa"
@@ -182,18 +183,18 @@ def join(records: list[dict], values: dict[str, float]) -> list[dict]:
 
 
 def _location(page: str, flight_payload) -> dict | list:
-    """The page's one flight `manifest`, else its one inline `initialModels` record list."""
+    """The page's one flight `manifest`, else every distinct object carrying slug, score and evalCost."""
     title = re.search(r"<title\b[^>]*>(.*?)</title\s*>", page, re.IGNORECASE | re.DOTALL)
     version = rf"GDPval-AA v{re.escape(GDPVAL_VERSION)}(?![.\d])"
     if not title or not re.search(version, html_lib.unescape(title.group(1))):
         sys.exit(f"{GDPVAL_URL}: page title does not name GDPval-AA v{GDPVAL_VERSION}")
-    neither = f"{GDPVAL_URL}: neither a flight manifest nor inline initialModels found"
+    neither = (f"{GDPVAL_URL}: neither a flight manifest nor records carrying slug, score and evalCost"
+               " found in the flight payload")
     try:
         payload = flight_payload(page)
     except (SystemExit, ValueError, TypeError) as exc:
         sys.exit(f"{neither} ({exc})")
     manifests = list(re.finditer(r'"manifest"\s*:\s*', payload))
-    inline = list(re.finditer(r'"initialModels"\s*:\s*', payload))
     if manifests:
         try:
             if len(manifests) != 1:
@@ -208,17 +209,14 @@ def _location(page: str, flight_payload) -> dict | list:
             return manifest
         except (ValueError, TypeError) as exc:
             sys.exit(f"{GDPVAL_URL}: invalid flight manifest ({exc})")
-    if not inline:
+    records: list = []
+    for found in re.finditer(r'"evalCost"\s*:', payload):
+        row = fetch_aa_parse.enclosing_object(payload, found.start())
+        if isinstance(row, dict) and {"slug", "score", "evalCost"} <= row.keys() and row not in records:
+            records.append(row)
+    if not records:
         sys.exit(neither)
-    try:
-        if len(inline) != 1:
-            raise ValueError("expected one initialModels array")
-        records, _ = json.JSONDecoder().raw_decode(payload[inline[0].end():])
-        if not isinstance(records, list):
-            raise ValueError("initialModels is not a list")
-        return records
-    except ValueError as exc:
-        sys.exit(f"{GDPVAL_URL}: invalid inline initialModels ({exc})")
+    return records
 
 
 def _pair(cached_page, cached_data, fetch_html, flight_payload, user_agent, timeout, sleep, window):
