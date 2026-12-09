@@ -664,10 +664,10 @@ def print_report(args):
                       "aa-raw-coding-agents.json", missing_ok=True)
     # Keyed by SLUG, not id: slug is the key merge_captures joins the two
     # model routes on, and every committed capture's records carry one.
-    # The current capture has `id` on every record too, but captures read
-    # from git history (`git:REV`) can have records without one (a single
-    # record in most of them), which an id-keyed report could not
-    # compare.
+    # Captures read from git history (`git:REV`) can have records
+    # without an `id`, which an id-keyed report could not compare;
+    # key() falls back to id or name only for a slug-less
+    # record.
     old_by_id = {key(m): m for m in old}
     new_by_id = {key(m): m for m in new}
 
