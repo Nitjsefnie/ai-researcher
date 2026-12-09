@@ -42,8 +42,10 @@ The GDPval-AA cost is AA's own figure: `scripts/fetch_gdpval.py` (called by
 `fetch_aa.py`) reads the per-model evaluation total AA's evaluation page serves
 inline, over AA's 220 tasks, or, where the page names an encrypted data file
 instead, computes the figure exactly as the page does from the model's measured
-token counts, its prices and its cache-hit rate. A model that page gives no
-cost has no GDPval-AA row; on the data-file route neither has one it prices by
+token counts, its prices and its cache-hit rate. The cost joins a model by its
+record id, because AA lists a model's effort variants under one slug: a model
+whose own variant that page gives no cost has no GDPval-AA row, even when
+another variant has one; on the data-file route neither has one it prices by
 fallback, which the inline records cannot tell apart.
 
 The **efficient frontier** — nothing cheaper matches or beats it — is the
