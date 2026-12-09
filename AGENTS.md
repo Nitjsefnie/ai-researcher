@@ -22,11 +22,14 @@ re-litigate.
   lab-vs-3p `alt` numbers) and its purged corpus must not be reintroduced.
 - One source, so no per-cell citation: the page states its source once,
   prominently, and links the leaderboard.
-- The GDPval-AA cost is AA's own figure: `scripts/fetch_gdpval.py` (called by
-  `fetch_aa.py`) computes it exactly as AA's evaluation page does, from AA's
-  measured inputs (token counts, prices, cache-hit rate, its task count), with
-  nothing estimated; a model the page gives no own cost, fallback-blended ones
-  included, is absent from that axis.
+- The GDPval-AA cost is AA's own figure, read by `scripts/fetch_gdpval.py`
+  (called by `fetch_aa.py`) from AA's evaluation page with nothing estimated:
+  the per-model evaluation total the page serves inline, over its task count,
+  or, where the page names an encrypted data file instead, the figure computed
+  exactly as the page does from AA's measured inputs (token counts, prices,
+  cache-hit rate, its task count). A model the page gives no cost is absent
+  from that axis; so is a fallback-blended one on the data-file route, while
+  the inline records cannot tell one apart (Third route).
 
 The Hugging Face trending, OpenRouter weekly and GitHub most-starred top-10
 lists are separate outputs (`scripts/fetch_hf_trending.py` →
@@ -46,7 +49,7 @@ reasoning model costs more than its sticker price — the point of using it.
 |---|---|---|---|
 | coding | Coding Agent Index v2.0 | `/agents/coding-agents` | agent + model |
 | intelligence | Intelligence Index | leaderboard + model detail | model |
-| agentic | GDPval-AA v2.1 (Elo) | Elo: leaderboard + model detail; cost: `/evaluations/gdpval-aa` + the data file it loads | model |
+| agentic | GDPval-AA v2.1 (Elo) | Elo: leaderboard + model detail; cost: `/evaluations/gdpval-aa`, its inline records or the data file its manifest names | model |
 | parameters | Intelligence Index vs parameters | leaderboard + model detail | model |
 
 - **Coding Agent Index**: FrontierCode v1.1, Terminal-Bench 4.0,
@@ -58,14 +61,20 @@ reasoning model costs more than its sticker price — the point of using it.
   pinned in code (Pipeline). Cost is AA's `cost.total`.
 - **GDPval-AA v2.1**: one evaluation, outside the Intelligence Index; the
   score is its Elo, unbounded and possibly negative. Cost is
-  `gdpvalCostPerTask`: the model's own GDPval token counts (input, cacheable
-  input, reasoning, answer) at its own input, cache-hit, cache-write and output
-  prices and cache-hit rate, divided by AA's 220-task count, as the evaluation
-  page's chart computes it; a missing cache-hit or cache-write price falls back
-  to the input price, as AA's page does. A model whose evaluation row has no
-  Elo, no token counts, a missing price or cache-hit rate the computation
-  needs, a cost not above zero, or a nonzero GDPval rate in
-  `priceFallbackByModelId` has no cost.
+  `gdpvalCostPerTask`, AA's evaluation cost for the model divided by AA's
+  220-task count, from whichever location the evaluation page uses (Third
+  route). From inline records it is the record's `evalCost.total` over 220,
+  for a record whose page Elo (`score`) is a finite number and whose total is
+  above zero; any other record has no cost. From the data file it is the
+  model's own GDPval token counts (input, cacheable input, reasoning, answer)
+  at its own input, cache-hit, cache-write and output prices and cache-hit
+  rate, over 220, as the evaluation page's chart computes it; a missing
+  cache-hit or cache-write price falls back to the input price, as AA's page
+  does, and a model whose row has no Elo, no token counts, a missing price or
+  cache-hit rate the computation needs, a cost not above zero, or a nonzero
+  GDPval rate in `priceFallbackByModelId` has no cost. Known limitation: the
+  inline records carry no fallback map, so a cost AA blends from fallback
+  prices is taken like any other.
 
 **Never use `codingIndex` or `agenticIndex`**: AA scores them from
 Terminal-Bench v2.1 and τ³-Banking, whose costs the breakdown does not
@@ -104,19 +113,24 @@ comparison, so they cannot alter its dispute or canonical order.
 
 ### Third route: the GDPval-AA evaluation page
 
-`scripts/fetch_gdpval.py` reads `/evaluations/gdpval-aa`, takes the data
-file's path and key from the page's flight `manifest`, authenticates and
-decrypts the file (AES-256-GCM), and computes each model's cost; of all that,
-only `gdpvalCostPerTask` enters the capture. A pair that fails in any way
-is re-read, page, manifest and data file together, `AUTH_REREAD_SECONDS`
+`scripts/fetch_gdpval.py` reads `/evaluations/gdpval-aa` and takes its
+records from one of two locations in the page's flight payload. A page with
+exactly one flight `manifest` names an encrypted data file: the reader takes
+its path and key, authenticates and decrypts the file (AES-256-GCM) and
+computes each model's cost from its records. A page with no manifest and
+exactly one inline `initialModels` list carries the records itself, each with
+its own `evalCost`, and no data file is read, a cached `--gdpval-data` copy
+included. Any other shape refuses (Pipeline). Of all that, only
+`gdpvalCostPerTask` enters the capture. A read that fails in any way is
+re-read, the page together with any data file it names, `AUTH_REREAD_SECONDS`
 (180 s) apart, up to `AUTH_ATTEMPTS` (2) attempts in all, never pairing one
 attempt's key with another's data; a cached input is read once, not re-read.
 - The Elo comes from the leaderboard's `scores["gdpval-aa-normalized"]`; the
   detail route's top-level `gdpval` is read only for a record with no `scores`
   mapping (a detail-only model).
 - The cost comes only from the evaluation route.
-- The evaluation page's own Elo is never used; a null one only withholds that
-  model's cost.
+- The evaluation page's own Elo (a data-file row's `gdpval`, an inline
+  record's `score`) is never used; a null one only withholds that model's cost.
 - A quiet run joins the costs by slug. A disputed run joins them only to each
   look whose generation the evaluation records match, on the slugs and the
   dispute-capable fields both routes carry; matching neither look joins no
@@ -237,11 +251,13 @@ or hand-fix JSON — when:
   `GDPVAL_TASK_COUNT` (220), which is never read from the page: a task-count
   change under the same v2.1 title would rescale every cost unnoticed, a known
   limitation that no check guards;
-- the evaluation page or its flight `manifest` is missing or invalid, its
-  data file is unreadable, fails authentication or decryption, all on every
-  read given (`AUTH_ATTEMPTS` live, one with a cached input), or it fails to
-  decompress or parse, changes schema, or shares no dispute-capable field with
-  the leaderboard — each message naming the page URL or the data file's path;
+- the evaluation page is missing, carries neither one flight `manifest` nor,
+  without one, one inline `initialModels` list, or carries an invalid one; or
+  the data file a manifest names is unreadable or fails authentication or
+  decryption — each on every read given (`AUTH_ATTEMPTS` live, one with a
+  cached input) — or fails to decompress or parse; or the records change schema
+  or share no dispute-capable field with the leaderboard — each message naming
+  the page URL, or the data file's path where one was read;
 - the Coding Agent Index falls below `CODING_ROW_FLOOR` paired rows.
 
 A model value the leaderboard and detail routes disagree on is never one of

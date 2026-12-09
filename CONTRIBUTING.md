@@ -53,9 +53,9 @@ That is fine in both directions.
 
 - **`data/aa-raw-models.json` is a captured artifact — never hand-edit it.**
   `scripts/fetch_aa.py` reassembles it from AA's Next.js RSC flight payloads
-  (the leaderboard, a model detail page, and the GDPval-AA evaluation page
-  with the data file it loads) and exits nonzero when a payload, that data
-  file or the model schema changes shape. That exit status is the signal to
+  (the leaderboard, a model detail page, and the GDPval-AA evaluation page,
+  whose records sit inline or in an encrypted data file it names) and exits
+  nonzero when a payload, that data file or the model schema changes shape. That exit status is the signal to
   go re-read the page, not to patch the JSON into passing.
 
 - **Cost is measured, not quoted.** The x-axis is AA's own spend running the
