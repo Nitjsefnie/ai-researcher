@@ -9793,8 +9793,7 @@
   "id": "17822bbd-acfc-4d8f-8a6a-2fdd8296c259",
   "release": {
    "slug": "step-5",
-   "name": "Step 5",
-   "deprecatedTo": null
+   "name": "Step 5"
   },
   "name": "Step 5",
   "shortName": "Step 5",
@@ -10297,23 +10296,80 @@
   "omniscienceNonHallucination": 0.5698403648802737,
   "itbenchSre": 0.555555555555556,
   "carriedDetailFills": [
+   "aa3dElo",
+   "aa3dEloInterval",
+   "aime25",
+   "analystAgent",
+   "apexAgents",
+   "automationBenchPartialScore",
    "briefcaseBreakdown",
    "briefcaseTotalCost",
+   "cacheHitDiscountPercent",
+   "canonicalIntelligenceIndexTokenCount",
+   "capabilities",
+   "chartDefaultSelected",
+   "chartHighlighted",
+   "code2videoElo",
+   "code2videoEloInterval",
+   "creator",
+   "critpt",
+   "critptAgenticHard",
    "endToEndResponseTime",
    "endToEndTime",
    "enterpriseOpsGym",
+   "frontierCode",
+   "frontierCode20",
+   "frontierphysics",
+   "gdpPdfAllPass",
+   "gdpval",
    "gdpvalInterval",
    "gdpvalNormalized",
+   "gpqa",
+   "headline",
+   "healthbench",
+   "healthbenchProfessional",
+   "hle",
+   "hleDiamond",
    "hostModelCount",
+   "hosts",
+   "ifbench",
+   "inferenceParametersActiveBillions",
+   "inputModalityImage",
+   "inputModalitySpeech",
+   "inputModalityText",
+   "inputModalityVideo",
+   "intelligenceIndexCost",
+   "intelligenceIndexCostPerTask",
    "intelligenceIndexEvaluations",
+   "intelligenceIndexInputTokensPerTask",
    "intelligenceIndexIsEstimated",
+   "intelligenceIndexOutputTokensPerTask",
+   "itBenchSre",
    "itbenchSre",
+   "knowledgeCutoffDate",
+   "lcr",
+   "licenseName",
+   "licenseUrl",
+   "livecodebench",
    "medianEndToEndResponseTimeSeconds",
    "medianReasoningTimeSeconds",
    "medianTimeToFirstAnswerTokenSeconds",
    "medianTimeToFirstTokenSeconds",
+   "microevalsEnabled",
+   "mkaClimbWsr",
+   "mlcrOverall",
+   "mmmuPro",
+   "modelWeightsSourceUrl",
+   "multiTurn",
+   "omniscienceAccuracy",
+   "omniscienceHallucinationRate",
    "omniscienceNonHallucination",
+   "openSourceCategorization",
    "openness",
+   "outputModalityImage",
+   "outputModalitySpeech",
+   "outputModalityText",
+   "outputModalityVideo",
    "outputSpeedVariance",
    "paramClass",
    "percentile05OutputTokensPerSecond",
@@ -10321,14 +10377,37 @@
    "percentile95OutputTokensPerSecond",
    "percentile95TimeToFirstTokenSeconds",
    "performanceByPromptType",
+   "performanceDataSource",
+   "personalityBench",
+   "personalityBenchMeans",
+   "price1mBlended0To100To1",
+   "price1mBlended0To1To1",
+   "price1mBlended0To3To1",
+   "price1mBlended100To1To1",
+   "price1mBlended7To2To1",
+   "priceDataSource",
+   "pricePer1k1mpImages",
+   "progressIndex",
    "quartile25OutputTokensPerSecond",
    "quartile25TimeToFirstTokenSeconds",
    "quartile75OutputTokensPerSecond",
    "quartile75TimeToFirstTokenSeconds",
    "reasoningTokens",
+   "releaseDate",
+   "scicode",
+   "sizeClass",
+   "tau2",
+   "tauBanking",
+   "terminalBench21",
+   "terminalBench40",
+   "terminalBench41",
+   "terminalBenchScience",
+   "terminalbenchHard",
    "timeToFirstChunkVariance",
    "timescaleData",
-   "vialsScore"
+   "vials",
+   "vialsScore",
+   "workloads"
   ]
  },
  {
@@ -51009,7 +51088,8 @@
   "id": "c59f8f9b-343a-4baf-9ac9-1845f16232b7",
   "release": {
    "slug": "solar-mini-4-5",
-   "name": "Solar Mini 4.5"
+   "name": "Solar Mini 4.5",
+   "deprecatedTo": null
   },
   "name": "Solar Mini 4.5",
   "shortName": "Solar Mini 4.5",
@@ -51037,12 +51117,182 @@
    "terminalbench-4-1": 0.116161616161616,
    "critpt-v2-hard": 0.255
   },
-  "intelligenceIndexCostPerTask": 1.016278711675469,
+  "intelligenceIndexCostPerTask": {
+   "cost": {
+    "total": 1.016278711675469,
+    "input": 0.9384249569866392,
+    "nonCacheInput": 0.00018545964000000003,
+    "cacheRead": 0.2490526918398857,
+    "cacheWrite": 0.6891868055067535,
+    "output": 0.07785375468882978,
+    "reasoning": 0.05520144167084891,
+    "answer": 0.022652313017980864
+   },
+   "evaluations": [
+    {
+     "slug": "aa-briefcase",
+     "weightedCostPerTask": 0.152771275293744
+    },
+    {
+     "slug": "automationbench-aa",
+     "weightedCostPerTask": 0.006647849302559317
+    },
+    {
+     "slug": "terminalbench-4-1",
+     "weightedCostPerTask": 0.18706103134505825
+    },
+    {
+     "slug": "frontiercode-2-0",
+     "weightedCostPerTask": 0.18276102865984525
+    },
+    {
+     "slug": "omniscience",
+     "weightedCostPerTask": 0.00010211126999999999
+    },
+    {
+     "slug": "gdp-pdf",
+     "weightedCostPerTask": 0.0006153228500000001
+    },
+    {
+     "slug": "hle-diamond",
+     "weightedCostPerTask": 0.0011962414800000003
+    },
+    {
+     "slug": "critpt-v2-hard",
+     "weightedCostPerTask": 0.009870289273345557
+    },
+    {
+     "slug": "terminal-bench-science",
+     "weightedCostPerTask": 0.4752535622009166
+    }
+   ]
+  },
   "price1mInputTokens": 0.1,
   "price1mOutputTokens": 0.4,
   "cacheHitPrice": 0.01,
   "cacheWritePrice": null,
-  "slug": "solar-mini-4-5"
+  "slug": "solar-mini-4-5",
+  "chartDefaultSelected": true,
+  "chartHighlighted": false,
+  "releaseDate": "2026-12-08",
+  "knowledgeCutoffDate": null,
+  "openSourceCategorization": "proprietary",
+  "inferenceParametersActiveBillions": 3,
+  "sizeClass": "small",
+  "licenseName": null,
+  "licenseUrl": null,
+  "modelWeightsSourceUrl": null,
+  "microevalsEnabled": false,
+  "progressIndex": 305.237274670844,
+  "capabilities": {
+   "financeAndAccounting": 39.1599251119649,
+   "strategyAndOps": 43.7402815547981,
+   "legal": 33.3659356057082,
+   "engineering": 31.786821969697,
+   "economics": 34.48825
+  },
+  "omniscienceAccuracy": 0.20866666666666667,
+  "omniscienceHallucinationRate": 0.2009267059814659,
+  "gdpPdfAllPass": 0.13,
+  "gdpval": null,
+  "itBenchSre": null,
+  "tau2": null,
+  "tauBanking": null,
+  "terminalbenchHard": null,
+  "terminalBench21": null,
+  "terminalBench40": null,
+  "terminalBench41": 0.116161616161616,
+  "frontierCode": null,
+  "frontierCode20": 0.167753535353535,
+  "terminalBenchScience": 0.0333333333333333,
+  "healthbench": null,
+  "vials": null,
+  "mkaClimbWsr": null,
+  "frontierphysics": null,
+  "healthbenchProfessional": null,
+  "hleDiamond": 0.164,
+  "critptAgenticHard": 0.255,
+  "scicode": null,
+  "lcr": null,
+  "ifbench": null,
+  "hle": null,
+  "gpqa": null,
+  "critpt": null,
+  "apexAgents": null,
+  "mmmuPro": null,
+  "livecodebench": null,
+  "aime25": null,
+  "analystAgent": null,
+  "automationBenchPartialScore": 0.6367007213934791,
+  "cacheHitDiscountPercent": 0.9,
+  "pricePer1k1mpImages": null,
+  "price1mBlended0To3To1": 0.17500000000000002,
+  "price1mBlended7To2To1": 0.067,
+  "price1mBlended0To1To1": 0.25,
+  "price1mBlended100To1To1": 0.014705882352941176,
+  "price1mBlended0To100To1": 0.10297029702970298,
+  "intelligenceIndexCost": {
+   "total": 705.2923633920021,
+   "input": 624.4395493920022,
+   "nonCacheInput": 0.4273079,
+   "cacheRead": 163.37276128977751,
+   "cacheWrite": 460.6394802022247,
+   "output": 80.85281400000001,
+   "reasoning": 63.215731600000005,
+   "answer": 17.6370824
+  },
+  "canonicalIntelligenceIndexTokenCount": {
+   "input": 20947944010,
+   "output": 202132035,
+   "answer": 44092706,
+   "reasoning": 158039329
+  },
+  "intelligenceIndexOutputTokensPerTask": {
+   "reasoning": 138003.6041771223,
+   "answer": 56630.78254495216,
+   "output": 194634.38672207447
+  },
+  "intelligenceIndexInputTokensPerTask": 31798991.835456103,
+  "briefcaseBreakdown": {
+   "overall": {
+    "elo": 1322.33,
+    "lower95ci": 1312.62,
+    "upper95ci": 1332.03
+   }
+  },
+  "headline": null,
+  "multiTurn": null,
+  "workloads": {},
+  "performanceDataSource": {
+   "type": "median"
+  },
+  "priceDataSource": {
+   "type": "firstParty",
+   "providerName": "Upstage"
+  },
+  "creator": {
+   "id": "64ff7f06-c6fb-42ea-ba24-9cd103ab2d61",
+   "slug": "upstage",
+   "name": "Upstage",
+   "logo": "/img/logos/upstage.svg",
+   "color": "#7c59f5",
+   "country": "kr"
+  },
+  "hosts": [
+   {
+    "slug": "upstage",
+    "name": "Upstage",
+    "logo": "/img/logos/upstage.svg"
+   }
+  ],
+  "inputModalityText": true,
+  "inputModalityImage": false,
+  "inputModalitySpeech": false,
+  "inputModalityVideo": false,
+  "outputModalityText": true,
+  "outputModalityImage": false,
+  "outputModalitySpeech": false,
+  "outputModalityVideo": false
  },
  {
   "id": "c76e0ae8-0fd2-45c0-a39d-d398fce9b128",
