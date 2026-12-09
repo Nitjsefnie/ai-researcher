@@ -1,4 +1,5 @@
-"""Read GDPval-AA's own-priced cost per task from its evaluation dataset."""
+"""Read GDPval-AA's cost per task from its evaluation page: the encrypted data file its flight
+`manifest` names, or else the page's inline `initialModels` records."""
 from __future__ import annotations
 
 import gzip
@@ -20,9 +21,9 @@ GDPVAL_VERSION = "2.1"
 # AA's GDPval-AA taskCount from its evaluation-config chunk.
 GDPVAL_TASK_COUNT = 220
 COST_FIELD = "gdpvalCostPerTask"
-# A live page/data pair that fails to read or authenticate is re-read, page and data together,
-# AUTH_ATTEMPTS times IN TOTAL with AUTH_REREAD_SECONDS between attempts (issues #406, #463);
-# a cached input is read once.
+# A live page read (with the data file a manifest names) that fails to read or authenticate is re-read,
+# page and data together, AUTH_ATTEMPTS times IN TOTAL with AUTH_REREAD_SECONDS between attempts
+# (issues #406, #463); a cached input is read once.
 # Worst case, each fetch bounded at fetch_aa's 65 s window + 25 s = 90 s: 2 * (90 + 90) + 180 = 540 s,
 # which fetch_aa's RetryBoundArithmeticTests add to the capture's other worst-case terms.
 AUTH_ATTEMPTS = 2
@@ -30,7 +31,7 @@ AUTH_REREAD_SECONDS = 180
 
 
 class Evaluation(NamedTuple):
-    """In-memory evaluation records, their eligible costs, and data path."""
+    """In-memory evaluation records, their eligible costs, and the data path or inline page URL."""
 
     records: list[dict]
     costs: dict[str, float]
@@ -108,6 +109,15 @@ def _cost(row: dict, counts: dict) -> float | None:
     return total if total > 0 else None
 
 
+def _unique_slug(row, seen: set, path: str) -> str:
+    if not isinstance(row, dict) or not isinstance(row.get("slug"), str) or not row["slug"]:
+        _fail(path, "invalid model slug")
+    if row["slug"] in seen:
+        _fail(path, "duplicate model slug")
+    seen.add(row["slug"])
+    return row["slug"]
+
+
 def costs(data, path: str) -> dict[str, float]:
     """Validate the decrypted shape and return positive own-priced costs by slug."""
     if (not isinstance(data, dict) or set(data) != {"models", "priceFallbackByModelId"}
@@ -118,12 +128,7 @@ def costs(data, path: str) -> dict[str, float]:
     out = {}
     seen = set()
     for row in data["models"]:
-        if not isinstance(row, dict) or not isinstance(row.get("slug"), str) or not row["slug"]:
-            _fail(path, "invalid model slug")
-        slug = row["slug"]
-        if slug in seen:
-            _fail(path, "duplicate model slug")
-        seen.add(slug)
+        slug = _unique_slug(row, seen, path)
         ident = row.get("id")
         if ident is not None and not isinstance(ident, str):
             _fail(path, "invalid model id")
@@ -137,6 +142,23 @@ def costs(data, path: str) -> dict[str, float]:
         value = _cost(row, counts)
         if value is not None:
             out[slug] = value
+    return out
+
+
+def inline_costs(records: list, path: str) -> dict[str, float]:
+    """Validate the inline records and return each positive published cost by slug.
+
+    The inline shape carries no fallback map, so no fallback-priced cost is excluded here."""
+    out = {}
+    seen: set = set()
+    for row in records:
+        slug = _unique_slug(row, seen, path)
+        cost = row.get("evalCost")
+        total = cost.get("total") if isinstance(cost, dict) else None
+        if total is not None and not _number(total):
+            _fail(path, "invalid evalCost total")
+        if _number(row.get("score")) and total is not None and total > 0:
+            out[slug] = total / GDPVAL_TASK_COUNT
     return out
 
 
@@ -154,35 +176,56 @@ def join(records: list[dict], values: dict[str, float]) -> list[dict]:
     return result
 
 
-def _manifest(page: str, flight_payload) -> dict:
+def _location(page: str, flight_payload) -> dict | list:
+    """The page's one flight `manifest`, else its one inline `initialModels` record list."""
     title = re.search(r"<title\b[^>]*>(.*?)</title\s*>", page, re.IGNORECASE | re.DOTALL)
     version = rf"GDPval-AA v{re.escape(GDPVAL_VERSION)}(?![.\d])"
     if not title or not re.search(version, html_lib.unescape(title.group(1))):
         sys.exit(f"{GDPVAL_URL}: page title does not name GDPval-AA v{GDPVAL_VERSION}")
+    neither = f"{GDPVAL_URL}: neither a flight manifest nor inline initialModels found"
     try:
         payload = flight_payload(page)
-        matches = list(re.finditer(r'"manifest"\s*:\s*', payload))
-        if len(matches) != 1:
-            raise ValueError("expected one manifest")
-        manifest, _ = json.JSONDecoder().raw_decode(payload[matches[0].end():])
-        if not isinstance(manifest, dict):
-            raise ValueError("invalid manifest")
-        path, key = manifest.get("path"), manifest.get("key")
-        if (not isinstance(path, str) or not path.startswith("/") or path.startswith("//")
-                or not isinstance(key, str) or len(bytes.fromhex(key)) != 32):
-            raise ValueError("invalid manifest path or key")
-        return manifest
     except (SystemExit, ValueError, TypeError) as exc:
-        sys.exit(f"{GDPVAL_URL}: missing or invalid flight manifest ({exc})")
+        sys.exit(f"{neither} ({exc})")
+    manifests = list(re.finditer(r'"manifest"\s*:\s*', payload))
+    inline = list(re.finditer(r'"initialModels"\s*:\s*', payload))
+    if manifests:
+        try:
+            if len(manifests) != 1:
+                raise ValueError("expected one manifest")
+            manifest, _ = json.JSONDecoder().raw_decode(payload[manifests[0].end():])
+            if not isinstance(manifest, dict):
+                raise ValueError("invalid manifest")
+            path, key = manifest.get("path"), manifest.get("key")
+            if (not isinstance(path, str) or not path.startswith("/") or path.startswith("//")
+                    or not isinstance(key, str) or len(bytes.fromhex(key)) != 32):
+                raise ValueError("invalid manifest path or key")
+            return manifest
+        except (ValueError, TypeError) as exc:
+            sys.exit(f"{GDPVAL_URL}: invalid flight manifest ({exc})")
+    if not inline:
+        sys.exit(neither)
+    try:
+        if len(inline) != 1:
+            raise ValueError("expected one initialModels array")
+        records, _ = json.JSONDecoder().raw_decode(payload[inline[0].end():])
+        if not isinstance(records, list):
+            raise ValueError("initialModels is not a list")
+        return records
+    except ValueError as exc:
+        sys.exit(f"{GDPVAL_URL}: invalid inline initialModels ({exc})")
 
 
 def _pair(cached_page, cached_data, fetch_html, flight_payload, user_agent, timeout, sleep, window):
-    """One read of the page and its data file: the data path and its decrypted bytes."""
+    """One read of the page, and of the data file a manifest names: the data path and its
+    decrypted bytes, or the page URL and its inline records."""
     try:
         page = fetch_html(cached_page, GDPVAL_URL)
     except OSError as exc:
         sys.exit(f"{GDPVAL_URL}: page read failed: {exc}")
-    manifest = _manifest(page, flight_payload)
+    manifest = _location(page, flight_payload)
+    if isinstance(manifest, list):  # the inline route reads no data file
+        return GDPVAL_URL, manifest
     path = manifest["path"]
     try:
         body = (pathlib.Path(cached_data).read_bytes() if cached_data else
@@ -200,7 +243,7 @@ def _pair(cached_page, cached_data, fetch_html, flight_payload, user_agent, time
 
 def _authenticated(cached_page, cached_data, fetch_html, flight_payload, user_agent, timeout,
                    sleep, window):
-    """The data path and its decrypted bytes; a live pair that fails in any way is re-read together."""
+    """`_pair`'s result; a live read that fails in any way is re-read, page and data together."""
     read = (cached_page, cached_data, fetch_html, flight_payload, user_agent, timeout, sleep, window)
     attempts = 1 if cached_page or cached_data else AUTH_ATTEMPTS
     for attempt in range(1, attempts):
@@ -214,9 +257,11 @@ def _authenticated(cached_page, cached_data, fetch_html, flight_payload, user_ag
 
 
 def fetch(cached_page, cached_data, fetch_html, flight_payload, user_agent, timeout, sleep, window=None):
-    """Read and authenticate the evaluation records and their per-slug costs."""
+    """Read the evaluation records and their per-slug costs, decrypting a manifest's data file."""
     path, compressed = _authenticated(cached_page, cached_data, fetch_html, flight_payload,
                                       user_agent, timeout, sleep, window)
+    if isinstance(compressed, list):  # inline records, not a data file
+        return Evaluation(compressed, inline_costs(compressed, path), path)
     try:
         decoded = gzip.decompress(compressed)
     except (OSError, EOFError, zlib.error) as exc:

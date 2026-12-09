@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -15,7 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "scripts
 import aa_aes_gcm  # noqa: E402  # pylint: disable=wrong-import-position
 import fetch_aa  # noqa: E402  # pylint: disable=wrong-import-position
 import fetch_gdpval  # noqa: E402  # pylint: disable=wrong-import-position
-from test_fetch_gdpval import payload  # noqa: E402  # pylint: disable=wrong-import-position
+from test_fetch_gdpval import inline_record, payload  # noqa: E402  # pylint: disable=wrong-import-position
 
 
 def _multiply(left, right):
@@ -46,8 +47,8 @@ def _seal(key, plaintext):
     return bytes(encrypted) + tag.to_bytes(16, "big")
 
 
-def _page(manifest, title="GDPval-AA v2.1 Leaderboard"):
-    flight = json.dumps({"manifest": manifest})
+def _page(manifest, title="GDPval-AA v2.1 Leaderboard", flight=None):
+    flight = json.dumps({"manifest": manifest} if flight is None else flight)
     return (f"<title>{title}</title><script>self.__next_f.push([1,"
             f"{json.dumps(flight)}])</script>")
 
@@ -97,6 +98,33 @@ def test_missing_flight_or_invalid_manifest_refuses_with_page_url(tmp_path, page
     page.write_text(page_text, encoding="utf-8")
     with pytest.raises(SystemExit, match="evaluations/gdpval-aa"):
         fetch(page, data)
+
+
+def test_an_inline_page_reads_its_records_and_never_the_data_file(tmp_path):
+    page, records = tmp_path / "evaluation.html", [inline_record(), inline_record(slug="muse-wonder-full", evalCost="$undefined")]
+    page.write_text(_page(None, flight={"initialModels": records}), encoding="utf-8")
+    assert fetch(page, tmp_path / "missing.bin") == (records, {"claude-fable-5-2": 5813.843389991311 / 220}, fetch_gdpval.GDPVAL_URL)
+
+
+def test_a_manifest_page_takes_the_data_file_route_over_inline_records(tmp_path):
+    page, data = fixture_files(tmp_path)
+    flight = json.loads(fetch_aa.flight_payload(page.read_text(encoding="utf-8")))
+    page.write_text(_page(None, flight={**flight, "initialModels": [inline_record()]}), encoding="utf-8")
+    assert fetch(page, data)[1:] == ({"test-model": 4.5 / 220}, "/data/example.txt")
+
+
+@pytest.mark.parametrize("flight, reason", [
+    ({"models": []}, "neither a flight manifest nor inline initialModels found"),
+    ({"initialModels": {"initialModels": []}}, "invalid inline initialModels (expected one initialModels array)"),
+    ({"initialModels": {}}, "invalid inline initialModels (initialModels is not a list)"),
+    ({"manifest": {"manifest": {}}}, "invalid flight manifest (expected one manifest)"),
+    ({"manifest": None, "initialModels": [inline_record()]}, "invalid flight manifest (invalid manifest)"),
+])
+def test_no_usable_location_refuses_naming_the_page_url_and_the_location(tmp_path, flight, reason):
+    page = tmp_path / "evaluation.html"
+    page.write_text(_page(None, flight=flight), encoding="utf-8")
+    with pytest.raises(SystemExit, match=re.escape(f"{fetch_gdpval.GDPVAL_URL}: {reason}")):
+        fetch(page, tmp_path / "missing.bin")
 
 
 def test_missing_cached_page_refuses_with_page_url(tmp_path):
@@ -320,3 +348,10 @@ def test_authenticated_content_that_does_not_decode_refuses_without_a_re_read(mo
     with pytest.raises(SystemExit, match="/data/attempt1.txt: gzip"):
         _live_fetch(waits)
     assert not waits
+
+
+def test_an_inline_page_read_failing_once_is_re_read_without_a_data_file(monkeypatch):
+    pages = [_page(None, flight={}).encode(), _page(None, flight={"initialModels": [inline_record()]}).encode()]
+    calls, waits = _serve(monkeypatch, {fetch_gdpval.GDPVAL_URL: pages}), []
+    assert _live_fetch(waits).costs == {"claude-fable-5-2": 5813.843389991311 / 220}
+    assert (calls, waits) == ([fetch_gdpval.GDPVAL_URL] * 2, [fetch_gdpval.AUTH_REREAD_SECONDS])
