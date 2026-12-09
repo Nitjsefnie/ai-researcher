@@ -30,7 +30,7 @@ pair is a score and a cost AA measured on the same run:
 |---|---|---|---|
 | Coding agents | Coding Agent Index v2.0 | `/agents/coding-agents` | an agent + a model |
 | Intelligence | Intelligence Index | leaderboard + model detail | a model |
-| GDPval-AA | GDPval-AA v2.1 (Elo) | Elo: leaderboard + model detail; cost: `/evaluations/gdpval-aa` and its data file | a model |
+| GDPval-AA | GDPval-AA v2.1 (Elo) | Elo: leaderboard + model detail; cost: `/evaluations/gdpval-aa`, inline or from the data file it names | a model |
 | Parameter efficiency | Intelligence Index vs parameters | leaderboard + model detail | a model |
 
 The coding chart measures an agent *with* a model, because that is what AA
@@ -39,10 +39,12 @@ on the same model. Its rows carry their score and their cost on one record, so
 nothing is reweighted to line the two axes up.
 
 The GDPval-AA cost is AA's own figure: `scripts/fetch_gdpval.py` (called by
-`fetch_aa.py`) computes it exactly as AA's evaluation page does, from the
-model's measured token counts, its prices and its cache-hit rate. A model that
-page gives no own cost, including one it prices by fallback, has no GDPval-AA
-row.
+`fetch_aa.py`) reads the per-model evaluation total AA's evaluation page serves
+inline, over AA's 220 tasks, or, where the page names an encrypted data file
+instead, computes the figure exactly as the page does from the model's measured
+token counts, its prices and its cache-hit rate. A model that page gives no
+cost has no GDPval-AA row; on the data-file route neither has one it prices by
+fallback, which the inline records cannot tell apart.
 
 The **efficient frontier** — nothing cheaper matches or beats it — is the
 analytical payload. Everything off it is strictly dominated.
@@ -80,10 +82,11 @@ shape, when AA's methodology page stops giving a readable Intelligence Index
 composition or the run's reads do not confirm it (the rules are in `AGENTS.md`),
 when a cost breakdown's costs stop summing to the published total — except an
 all-dropped window hour, which is reported and returned — when the GDPval-AA
-evaluation page stops naming v2.1, or its data file is missing, undecryptable on
-every read it is given (a live run reads page and data up to twice, a cached
-input once), or changes schema (the message names the file) — or when the Coding
-Agent Index table collapses. `build.py` refuses to write a page with an empty
+evaluation page stops naming v2.1, carries neither its inline records nor a
+data file it names, or that data file is missing or undecryptable on every read
+it is given (a live run reads the page, with any data file, up to twice, a cached
+input once), or the records change schema (the message names the page or the
+file) — or when the Coding Agent Index table collapses. `build.py` refuses to write a page with an empty
 chart on it — except an AA update-window hour whose every empty chart traces to
 a route the capture recorded as withheld, which holds the last good page
 instead, naming the generation count it saw. All of those
