@@ -539,8 +539,7 @@ def undominated(rows, metric="intelligence"):
     survive together: neither strictly beats the other. Pairs come from
     metric_of(), so the parameters axis is a metric like any other here, as
     it is in the page's frontierMetric()."""
-    pairs = {id(r): pair for r in rows
-             if (pair := metric_of(r, metric))}
+    pairs = {id(r): pair for r in rows if (pair := metric_of(r, metric))}
     eligible = [r for r in rows if id(r) in pairs]
     return [
         r for r in eligible
@@ -561,11 +560,8 @@ def retired_frontier_axes(rows, row):
     """Every rendered axis whose current undominated layer still carries
     `row`, in page order. Identity, not name: an agent row can share a
     retired model's display name without being that frontier point."""
-    return [
-        metric
-        for metric in METRIC_ORDER + ("parameters",)
-        if any(u is row for u in undominated(rows, metric))
-    ]
+    return [metric for metric in METRIC_ORDER + ("parameters",)
+            if any(u is row for u in undominated(rows, metric))]
 
 
 def retired_summary(rows, retired_front):
