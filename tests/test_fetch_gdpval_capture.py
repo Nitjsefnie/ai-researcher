@@ -167,15 +167,15 @@ def test_comparable_field_absent_from_both_looks_does_not_block_the_match(tmp_pa
     assert {v["ii"]: v["gdpvalCost"] for v in current["genVariants"] if "gdpvalCost" in v} == {51: 1.25}
 
 
-@pytest.mark.parametrize("observed,generations,ided,detail,evaluated_id", [
-    (51, 2, True, "current", "current-id"), (52, 2, True, "current", "current-id"), (53, 3, True, "current", "current-id"), (51, 3, False, "current", "current-id"),
-    (51, 3, True, "current", "elsewhere-id"), (51, 2, True, "retired", "current-id"), (51, 3, "$undefined", "retired", "$undefined")],
-    ids=["match-first", "match-second", "match-neither", "no-look-id", "no-shared-id", "detail-sharing-no-slug-matches", "marker-ids-share-nothing"])
-def test_unmatched_evaluation_counts_as_an_in_run_generation(tmp_path, monkeypatch, observed, generations, ided, detail, evaluated_id):
+@pytest.mark.parametrize("observed,generations,ided,detail,evaluated_id,held", [
+    (51, 2, True, "current", "current-id", False), (52, 2, True, "current", "current-id", False), (53, 3, True, "current", "current-id", False),
+    (51, 4, False, "current", "current-id", True), (51, 3, True, "current", "elsewhere-id", False), (51, 3, True, "retired", "current-id", True), (51, 4, "$undefined", "retired", "$undefined", True)],
+    ids=["match-first", "match-second", "match-neither", "no-look-id", "no-shared-id", "detail-sharing-no-id", "marker-ids-share-nothing"])
+def test_unmatched_evaluation_counts_as_an_in_run_generation(tmp_path, monkeypatch, observed, generations, ided, detail, evaluated_id, held):
     looks = [[{**r, "id": ided} if isinstance(ided, str) and "id" in r else {k: v for k, v in r.items() if ided or k != "id"} for r in leaderboard(ii)] for ii in (51, 52)]
     captured = _capture(tmp_path, monkeypatch, looks[0], looks[1], [detail_record(detail, ii=51)], {evaluated_id: 1.25}, evaluated=[{"id": evaluated_id, "intelligenceIndex": observed}])
-    cost = next(row for row in captured.models if row["slug"] == "current").get("gdpvalCostPerTask")
-    assert captured.disputed and (captured.generations, captured.evaluation_withheld, cost) == (generations, generations == 3, 1.25 if generations == 2 else None)
+    cost, own = next(row for row in captured.models if row["slug"] == "current").get("gdpvalCostPerTask"), generations - held
+    assert captured.disputed and (captured.generations, captured.detail_withheld, captured.evaluation_withheld, cost) == (generations, held, own == 3, 1.25 if own == 2 else None)
 
 
 def test_missing_current_cost_is_not_carried_from_previous_capture(tmp_path, monkeypatch):
