@@ -11,7 +11,7 @@ import math
 import pathlib
 import re
 import sys
-from typing import NamedTuple, NoReturn
+from typing import Callable, NamedTuple, NoReturn
 import zlib
 
 import aa_aes_gcm
@@ -19,7 +19,7 @@ import fetch_aa_parse
 import fetch_http
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-record_id = importlib.import_module("build").record_id
+record_id: Callable[[dict], str | None] = importlib.import_module("build").record_id
 
 GDPVAL_URL = "https://artificialanalysis.ai/evaluations/gdpval-aa"
 GDPVAL_VERSION = "2.1"
