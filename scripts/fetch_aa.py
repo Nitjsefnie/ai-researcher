@@ -369,8 +369,7 @@ def detail_host_slug(models: list[dict]) -> str:
 
     A detail page carries a set of records the pages share plus the model it
     is about (30 and one when measured), so the host adds only its own record.
-    The first unpriced slug, sorted, keeps the choice -- and therefore the
-    capture -- stable between runs instead of churning the diff.
+    The first unpriced slug, sorted, is a stable choice: the capture does not churn.
     """
     def measured(m):
         # Two shapes: the object {"cost": {"total": x}, ...} on the detail
@@ -1052,9 +1051,6 @@ def capture(cached_base: str | None, cached_detail: str | None,
         # "D matches both" is reachable, and both corpora then take the
         # fill -- gap-only either way, merge_captures precedence keeping
         # each look's own values.
-        #
-        # Priced as in a quiet run; the detail fill pairs by each record's own
-        # id, so it never hands a record an id to be priced by.
         corpora = [fetch_gdpval.join(look, evaluation.costs)
                    if evaluation is not None and matched else look
                    for look, matched in zip((look1, look2), eval_matches)]
