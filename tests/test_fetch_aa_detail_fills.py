@@ -21,8 +21,7 @@ import build  # noqa: E402  # pylint: disable=wrong-import-position,wrong-import
 
 def rich_detail():
     """The existing route fixture with the detail-only time and size fields."""
-    return dict(membership_detail_record(), sizeClass="medium",
-                intelligenceIndexTimePerTask=12, intelligenceIndexCost=123)
+    return dict(membership_detail_record(), sizeClass="medium", intelligenceIndexTimePerTask=12, intelligenceIndexCost=123)
 
 
 def previous_capture():
@@ -69,8 +68,7 @@ def assert_same_pages(previous, current):
 @pytest.mark.parametrize("second_total", [0.75, 1.5])
 def test_real_price_conflicts_remain_paired(tmp_path, monkeypatch, second_total):
     first, second = leaderboard(), leaderboard()
-    second[1].update(price1mInputTokens=2, price1mOutputTokens=6,
-                     intelligenceIndexCostPerTask=second_total)
+    second[1].update(price1mInputTokens=2, price1mOutputTokens=6, intelligenceIndexCostPerTask=second_total)
     prior = rich_detail()
     expected_fills = {key: prior[key] for key in (
         "creator", "intelligenceIndexCost", "intelligenceIndexTimePerTask",
@@ -84,8 +82,7 @@ def test_real_price_conflicts_remain_paired(tmp_path, monkeypatch, second_total)
     detail = dict(rich_detail(), intelligenceIndex=53)
     support = membership_detail_record("retired")
     without = capture_pages(tmp_path, monkeypatch, first, second, [detail, support])
-    captured = capture_pages(tmp_path, monkeypatch, first, second,
-                             [detail, support], previous_capture() + [support])
+    captured = capture_pages(tmp_path, monkeypatch, first, second, [detail, support], previous_capture() + [support])
     current = next(r for r in captured.models if r["slug"] == "current")
     baseline = next(r for r in without.models if r["slug"] == "current")
 
@@ -141,9 +138,7 @@ def test_detail_keys_fill_only_absence(field, value):
 
 def test_leaderboard_universe_absence_stays_absent():
     current = [{"slug": "a"}]
-    previous = [{"slug": "a", "contextWindowTokens": 100000,
-                 "medianOutputTokensPerSecond": 100,
-                 "intelligenceIndexCostPerTask": 0.75}]
+    previous = [{"slug": "a", "contextWindowTokens": 100000, "medianOutputTokensPerSecond": 100, "intelligenceIndexCostPerTask": 0.75}]
     universe = set(previous[0])
     assert fetch_aa.carry_detail_fills(current, previous, universe) == current
 
@@ -167,12 +162,10 @@ def test_carried_breakdown_uses_the_current_total_guard(total, restored, nested)
 
 
 def test_synthetic_fields_are_never_carried_or_overwritten():
-    previous = [{"slug": "a", "genVariants": [{"ii": 50}, {}],
-                 "crossRunMerged": True, "carriedDetailFills": ["parameters"]}]
+    previous = [{"slug": "a", "genVariants": [{"ii": 50}, {}], "crossRunMerged": True, "carriedDetailFills": ["parameters"]}]
     current = [{"slug": "a"}]
     assert fetch_aa.carry_detail_fills(current, previous, {"slug"}) == current
-    current = [{"slug": "a", "genVariants": [{"ii": 60}],
-                "crossRunMerged": False, "carriedDetailFills": ["licenseName"]}]
+    current = [{"slug": "a", "genVariants": [{"ii": 60}], "crossRunMerged": False, "carriedDetailFills": ["licenseName"]}]
     assert fetch_aa.carry_detail_fills(current, previous, {"slug"}) == current
 
 
@@ -214,12 +207,10 @@ def test_current_detail_wins_and_no_lookback_remains_unchanged(tmp_path, monkeyp
 
 
 @pytest.mark.parametrize("held", [False, True])
-def test_fill_runs_after_decisions_without_mutating_their_corpora(
-        tmp_path, monkeypatch, held):
+def test_fill_runs_after_decisions_without_mutating_their_corpora(tmp_path, monkeypatch, held):
     previous = previous_capture()
     previous[1]["carriedDetailFills"] = ["parameters"]
-    state = {"remembered": [fetch_aa.revisit_key(previous)],
-             "last": fetch_aa.revisit_key(previous), "held": None}
+    state = {"remembered": [fetch_aa.revisit_key(previous)], "last": fetch_aa.revisit_key(previous), "held": None}
     detail = {k: v for k, v in rich_detail().items() if k != "parameters"}
     if held:
         sparse = build.merge_captures(leaderboard(), [detail])
@@ -244,13 +235,11 @@ def test_fill_runs_after_decisions_without_mutating_their_corpora(
 
     monkeypatch.setattr(fetch_aa, "cross_run_presence_merge", watch_presence)
     monkeypatch.setattr(fetch_aa, "revisit_merge", watch_revisit)
-    captured = capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(),
-                             [detail], previous, state)
+    captured = capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(), [detail], previous, state)
     assert next(r for r in captured.models if r["slug"] == "current")["parameters"] == 27
     assert captured.revisit_action == ("held" if held else "ordinary")
     assert state == before_state
-    assert [name for name, *_ in observed] == (
-        ["presence", "revisit", "presence"] if held else ["presence", "revisit"])
+    assert [name for name, *_ in observed] == (["presence", "revisit", "presence"] if held else ["presence", "revisit"])
     for _, models, corpora, before in observed:
         assert (models, corpora) == before
         assert all("parameters" not in r for r in models)
@@ -289,8 +278,7 @@ def test_historical_parameter_time_and_frontier_loss_is_restored():
     restored = fetch_aa.carry_detail_fills([degraded], [previous], set(degraded))
     assert {k: v for k, v in restored[0].items() if k != "carriedDetailFills"} == previous
     assert build.build_rows(restored) == build.build_rows([previous])
-    assert [r["name"] for r in build.undominated(
-        build.build_rows(restored), "parameters")] == ["GLM-5.3-Flash"]
+    assert [r["name"] for r in build.undominated(build.build_rows(restored), "parameters")] == ["GLM-5.3-Flash"]
     assert_same_pages([previous], restored)
 
 
@@ -312,22 +300,17 @@ class CarriedBreakdownSlugTests(unittest.TestCase):
                             {"slug": "humanitys-last-exam", "weightedCostPerTask": 0.4}]}}
         prev = json.dumps([host, detail_record(), departed], indent=1)
 
-        _stdout, out_text, exit_exc = self.run_main(
-            ["fetch_aa.py", "--cross-run-lookback"], prev_text=prev)
+        _stdout, out_text, exit_exc = self.run_main(["fetch_aa.py", "--cross-run-lookback"], prev_text=prev)
 
         self.assertIsNone(exit_exc)
         carried = next(m for m in json.loads(out_text) if m["slug"] == "departed-model")
         self.assertTrue(carried["crossRunMerged"])
-        self.assertEqual(carried["intelligenceIndexCostPerTask"],
-                         departed["intelligenceIndexCostPerTask"])
+        self.assertEqual(carried["intelligenceIndexCostPerTask"], departed["intelligenceIndexCostPerTask"])
 
     def test_a_fetched_breakdown_off_the_composition_still_exits(self):
-        stale = {"cost": {"total": 0.75}, "evaluations": [
-            {"slug": "scicode", "weightedCostPerTask": 0.75}]}
+        stale = {"cost": {"total": 0.75}, "evaluations": [{"slug": "scicode", "weightedCostPerTask": 0.75}]}
 
-        prev = json.dumps([{"slug": "detail-host-model",
-                            "intelligenceIndexCostPerTask": "$undefined"},
-                           detail_record()], indent=1)
+        prev = json.dumps([{"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}, detail_record()], indent=1)
 
         _stdout, out_text, exit_exc = self.run_main(
             ["fetch_aa.py", "--cross-run-lookback"], prev_text=prev,
@@ -342,12 +325,9 @@ class CarriedBreakdownSlugTests(unittest.TestCase):
         stale = {"slug": "detail-only-model", "intelligenceIndex": 40,
                  "intelligenceIndexCostPerTask": {"cost": {"total": 0.75}, "evaluations": [
                      {"slug": "scicode", "weightedCostPerTask": 0.75}]}}
-        prev = json.dumps([{"slug": "detail-host-model",
-                            "intelligenceIndexCostPerTask": "$undefined"},
-                           detail_record()], indent=1)
+        prev = json.dumps([{"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}, detail_record()], indent=1)
 
-        _stdout, out_text, exit_exc = self.run_main(
-            ["fetch_aa.py", "--cross-run-lookback"], prev_text=prev, detail_extra=[stale])
+        _stdout, out_text, exit_exc = self.run_main(["fetch_aa.py", "--cross-run-lookback"], prev_text=prev, detail_extra=[stale])
 
         self.assertIn("detail-only-model: cost breakdown slugs left", str(exit_exc))
         self.assertEqual(out_text, prev)
@@ -380,8 +360,7 @@ class TestGenerationRevisit(unittest.TestCase):
         self.assertEqual(len(without_lookback), len(models))
         for plain, enriched in zip(without_lookback, models):
             ignored = {"intelligenceIndexCostPerTask", "carriedDetailFills"}
-            self.assertEqual({k: v for k, v in plain.items() if k not in ignored},
-                             {k: v for k, v in enriched.items() if k not in ignored})
+            self.assertEqual({k: v for k, v in plain.items() if k not in ignored}, {k: v for k, v in enriched.items() if k not in ignored})
             self.assertEqual(build.cost_per_task(plain), build.cost_per_task(enriched))
             if enriched["slug"] == "fixture-model":
                 self.assertEqual(enriched[cost_key], expected_cost)
@@ -420,8 +399,7 @@ class TestGenerationRevisitSpeeds(unittest.TestCase):
             # Before hold entry, an ordinary hour carries missing detail
             # speeds from its predecessor; the hold freezes that result.
             expected = first if record["intelligenceIndex"] == self.FIRST else {**first, **second}
-            self.assertEqual({k: v for k, v in record.items()
-                              if k in fetch_aa.NEVER_RED_FIELDS}, expected)
+            self.assertEqual({k: v for k, v in record.items() if k in fetch_aa.NEVER_RED_FIELDS}, expected)
         captured = fetch_aa.capture(str(self.harness.root / "base.html"),
                                     str(self.harness.root / "detail.html"),
                                     str(self.harness.root / "methodology.html"),
@@ -435,19 +413,15 @@ class TestGenerationRevisitSpeeds(unittest.TestCase):
             {"medianOutputTokensPerSecond": 100, "intelligenceIndexTimePerTask": 100})
 
     def test_held_speeds_missing_from_canonical_generation_stay_absent(self):
-        self.assert_held_speeds(
-            {}, {"medianOutputTokensPerSecond": 100, "intelligenceIndexTimePerTask": 100})
+        self.assert_held_speeds({}, {"medianOutputTokensPerSecond": 100, "intelligenceIndexTimePerTask": 100})
 
     def test_held_speeds_missing_from_other_generation_stay_canonical(self):
-        self.assert_held_speeds(
-            {"medianOutputTokensPerSecond": 150, "intelligenceIndexTimePerTask": 150}, {})
+        self.assert_held_speeds({"medianOutputTokensPerSecond": 150, "intelligenceIndexTimePerTask": 150}, {})
 
     def test_unheld_speed_movement_above_tolerance_still_publishes(self):
-        before, _ = self.harness.run_hour(
-            40, medianOutputTokensPerSecond=150, intelligenceIndexTimePerTask=150)
+        before, _ = self.harness.run_hour(40, medianOutputTokensPerSecond=150, intelligenceIndexTimePerTask=150)
         state_bytes = self.harness.state_path.read_bytes()
-        after, _ = self.harness.run_hour(
-            40, medianOutputTokensPerSecond=100, intelligenceIndexTimePerTask=100)
+        after, _ = self.harness.run_hour(40, medianOutputTokensPerSecond=100, intelligenceIndexTimePerTask=100)
         self.assertIsNone(self.harness.state()["held"])
         self.assertEqual(self.harness.state_path.read_bytes(), state_bytes)
         self.assertNotEqual(before, after)
