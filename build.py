@@ -224,7 +224,7 @@ def cost_per_task(m):
     detail route, and a bare number from the leaderboard that IS the total.
     merge_captures hangs the object under that number for a record whose own
     id the detail route (or the look-back carry) pairs with a breakdown summing
-    to it; every other record keeps the bare number, which still plots.
+    to it; every other record keeps the value its own route published.
     """
     outer = m.get("intelligenceIndexCostPerTask")
     if isinstance(outer, (int, float)):
