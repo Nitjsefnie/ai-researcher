@@ -1446,13 +1446,13 @@ class MultiLookCaptureTests(unittest.TestCase):
             self.assertEqual(isinstance(record["intelligenceIndexCostPerTask"], dict), filled)
 
     def test_a_speed_only_difference_between_looks_is_not_a_generation(self):
-        # Review Focus 2's capture-level pin: the speed family re-samples
-        # every hour BY DESIGN, so a mutant that stopped subtracting
-        # NEVER_RED_FIELDS in generation_key would flip every hourly run
-        # onto the disputed path (and, with the detail route then matching
-        # no look's mutated key, strip its detail fills). Both looks here
-        # differ ONLY on medianOutputTokensPerSecond; the capture must
-        # hold the quiet shape end to end.
+        # The speed family re-samples every hour BY DESIGN, so a
+        # mutant that stopped subtracting NEVER_RED_FIELDS in
+        # generation_key would count a second generation every
+        # hour. Both looks here differ ONLY on
+        # medianOutputTokensPerSecond; the capture must hold the
+        # quiet shape end to end: one generation, no genVariants
+        # on any model, and the detail fills in place.
         host = {"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}
         look1 = [host, leaderboard_record(intelligenceIndex=51, medianOutputTokensPerSecond=120.0)]
         captured, sleeps, stub = self.capture_two_looks(
