@@ -383,8 +383,7 @@ class MergeCapturesTests(unittest.TestCase):
         # leaderboard's total, which is what AA publishes -- so it survives
         # this arm's sum check as well as the one-level-deep fill.
         base = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {"cost": {"total": 1.0}}}]
-        detail = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {
-            "cost": {"total": 1.0}, "evaluations": v5_evaluations(1.0)}}]
+        detail = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {"cost": {"total": 1.0}, "evaluations": v5_evaluations(1.0)}}]
 
         got = fetch_aa.merge_captures(base, detail)
 
@@ -438,8 +437,7 @@ class MergeCapturesTests(unittest.TestCase):
         # detail object publishes 1.2 and the leaderboard 1.5, so the total
         # that lands proves which side won.
         base = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": 1.5}]
-        detail = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {
-            "cost": {"total": 1.2}, "evaluations": v5_evaluations(1.5)}}]
+        detail = [{"slug": "a", "id": "a-id", "intelligenceIndexCostPerTask": {"cost": {"total": 1.2}, "evaluations": v5_evaluations(1.5)}}]
 
         got = fetch_aa.merge_captures(base, detail)
 
@@ -466,8 +464,7 @@ class MergeCapturesTests(unittest.TestCase):
         # capture is what made the page oscillate -- the detail route's value
         # simply loses, while a field only it ships still fills.
         base = [{"slug": "a", "id": "a-id", "intelligenceIndex": 51, "name": "Fresh", "modelCreatorName": "Lab"}]
-        detail = [{"slug": "a", "id": "a-id", "intelligenceIndex": 52, "name": "Stale",
-                   "modelCreatorName": "Other Lab", "parameters": 27}]
+        detail = [{"slug": "a", "id": "a-id", "intelligenceIndex": 52, "name": "Stale", "modelCreatorName": "Other Lab", "parameters": 27}]
 
         got = fetch_aa.merge_captures(base, detail)
 
@@ -505,10 +502,7 @@ class MergeCapturesTests(unittest.TestCase):
 
 class DetailHostSlugTests(unittest.TestCase):
     def test_picks_an_unpriced_model_so_the_exclusion_costs_nothing(self):
-        models = [
-            {"slug": "priced", "intelligenceIndexCostPerTask": {"cost": {"total": 1.0}}},
-            {"slug": "free"},
-        ]
+        models = [{"slug": "priced", "intelligenceIndexCostPerTask": {"cost": {"total": 1.0}}}, {"slug": "free"}]
 
         self.assertEqual(fetch_aa.detail_host_slug(models), "free")
 
@@ -1417,17 +1411,13 @@ class MultiLookCaptureTests(unittest.TestCase):
         # today's writer produces -- no genVariants key anywhere.
         captured, sleeps, stub = self.capture_two_looks([flight_html(look_payload(51))])
 
-        self.assertEqual(stub.calls, [fetch_aa.METHODOLOGY_URL, fetch_aa.URL,
-                                      self.DETAIL_URL, fetch_aa.URL])
+        self.assertEqual(stub.calls, [fetch_aa.METHODOLOGY_URL, fetch_aa.URL, self.DETAIL_URL, fetch_aa.URL])
         self.assertEqual(sleeps, [fetch_aa.DISPUTE_LOOK_SPACING_SECONDS])
         self.assertFalse(captured.disputed)
         self.assertEqual(captured.generations, 1)
         self.assertTrue(all("genVariants" not in m for m in captured.models))
         host = {"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}
-        self.assertEqual(captured.models,
-                         build.merge_captures(
-                             [host, leaderboard_record()],
-                             [detail_record()]))
+        self.assertEqual(captured.models, build.merge_captures([host, leaderboard_record()], [detail_record()]))
 
     def test_two_generations_are_held_as_variants(self):
         # The update lands between the looks: L1 says 51, L2 says 52, and
@@ -1471,8 +1461,7 @@ class MultiLookCaptureTests(unittest.TestCase):
             [flight_html(look_payload(51, medianOutputTokensPerSecond=120.0)),
              flight_html(look_payload(51, medianOutputTokensPerSecond=999.0))])
 
-        self.assertEqual(stub.calls, [fetch_aa.METHODOLOGY_URL, fetch_aa.URL,
-                                      self.DETAIL_URL, fetch_aa.URL])
+        self.assertEqual(stub.calls, [fetch_aa.METHODOLOGY_URL, fetch_aa.URL, self.DETAIL_URL, fetch_aa.URL])
         self.assertEqual(sleeps, [fetch_aa.DISPUTE_LOOK_SPACING_SECONDS])
         self.assertFalse(captured.disputed)
         self.assertEqual(captured.generations, 1)
@@ -1537,8 +1526,7 @@ class MultiLookCaptureTests(unittest.TestCase):
         # own cache generation), so its fill lands on both corpora.
         captured, sleeps, stub = self.capture_two_looks([page1, page2], intelligenceIndexCostPerTask=None)
 
-        self.assertEqual(stub.calls, [fetch_aa.METHODOLOGY_URL, fetch_aa.URL,
-                                      self.DETAIL_URL, fetch_aa.URL])
+        self.assertEqual(stub.calls, [fetch_aa.METHODOLOGY_URL, fetch_aa.URL, self.DETAIL_URL, fetch_aa.URL])
         self.assertEqual(sleeps, [fetch_aa.DISPUTE_LOOK_SPACING_SECONDS])
         self.assertTrue(captured.disputed)
         self.assertEqual(captured.generations, 2)
