@@ -27,9 +27,10 @@ re-litigate.
   the per-model evaluation total the page serves inline, over its task count,
   or, where the page names an encrypted data file instead, the figure computed
   exactly as the page does from AA's measured inputs (token counts, prices,
-  cache-hit rate, its task count). A model the page gives no cost is absent
-  from that axis; so is a fallback-blended one on the data-file route, while
-  the inline records cannot tell one apart ("The metric", GDPval-AA bullet).
+  cache-hit rate, its task count). A model whose own effort variant (its
+  record `id`, Third route) the page gives no cost is absent from that axis;
+  so is a fallback-blended one on the data-file route, while the inline
+  records cannot tell one apart ("The metric", GDPval-AA bullet).
 
 The Hugging Face trending, OpenRouter weekly and GitHub most-starred top-10
 lists are separate outputs (`scripts/fetch_hf_trending.py` →
@@ -61,20 +62,21 @@ reasoning model costs more than its sticker price — the point of using it.
   pinned in code (Pipeline). Cost is AA's `cost.total`.
 - **GDPval-AA v2.1**: one evaluation, outside the Intelligence Index; the
   score is its Elo, unbounded and possibly negative. Cost is
-  `gdpvalCostPerTask`, AA's evaluation cost for the model divided by AA's
-  220-task count, from whichever location the evaluation page uses (Third
-  route). From inline records it is the record's `evalCost.total` over 220,
-  for a record whose page Elo (`score`) is a finite number and whose total is
-  above zero. A null or absent `score`, an `evalCost` that is absent, null or
-  AA's `"$undefined"` marker, a null total, or a total not above zero yields
-  no cost; any other `score` or `evalCost` shape is a schema change and
-  refuses (Pipeline). From the data file it is the model's own GDPval token
+  `gdpvalCostPerTask`, AA's evaluation cost for the model's own effort
+  variant divided by AA's 220-task count, from whichever location the
+  evaluation page uses, joined by record `id` (Third route). From inline
+  records it is the record's `evalCost.total` over 220, for a record whose
+  page Elo (`score`) is a finite number and whose total is above zero. A null
+  or absent `score`, an `evalCost` that is absent, null or AA's
+  `"$undefined"` marker, a null total, or a total not above zero yields no
+  cost; any other `score` or `evalCost` shape is a schema change and refuses
+  (Pipeline). From the data file it is the model's own GDPval token
   counts (input, cacheable input, reasoning, answer) at its own input,
   cache-hit, cache-write and output prices and cache-hit rate, over 220, as
   the evaluation page's chart computes it; a missing cache-hit or cache-write
   price falls back to the input price, as AA's page does, and a model whose
-  row has no Elo, no token counts, a missing price or cache-hit rate the
-  computation needs, a cost not above zero, or a nonzero GDPval rate in
+  row has no `id`, no Elo, no token counts, a missing price or cache-hit rate
+  the computation needs, a cost not above zero, or a nonzero GDPval rate in
   `priceFallbackByModelId` has no cost. Known limitation: the inline records
   carry no fallback map, so a cost AA blends from fallback prices is taken
   like any other.
@@ -123,8 +125,10 @@ key, authenticates and decrypts the file (AES-256-GCM) and computes each
 model's cost from its records. A page with no manifest carries the records
 itself: every object in the payload carrying `slug`, `score` and `evalCost` is
 one, wherever it sits and whatever key holds it, found the way the coding rows
-are (Rows). Identical copies collapse to one, two different records with one
-slug refuse, and no data file is read, a cached `--gdpval-data` copy included.
+are (Rows). Identical copies collapse to one; two different records with one
+`id`, or a record without a non-empty string `id`, refuse, while records
+sharing a slug are kept (AA's effort variants of one model); and no data file
+is read, a cached `--gdpval-data` copy included.
 A page with neither, or with several manifests or an invalid one, refuses
 (Pipeline). Of all that, only `gdpvalCostPerTask` enters the capture. A read
 that fails in any way is re-read, the page together with any data file it
@@ -137,16 +141,21 @@ read once, not re-read.
 - The cost comes only from the evaluation route.
 - The evaluation page's own Elo (a data-file row's `gdpval`, an inline
   record's `score`) is never used; a null one only withholds that model's cost.
-- A quiet run joins the costs by slug. A disputed run joins them only to each
-  look whose generation the evaluation records match, on the slugs and the
-  dispute-capable fields both routes carry; matching neither look joins no
-  cost and counts one more in-run generation. Known limitation: the inline
-  records carry one dispute-capable field, `intelligenceIndex`, and for some
-  slugs it differs from the leaderboard's, because AA reuses one slug across a
-  model's effort variants and the two routes can list different variants under
-  it. While any shared slug differs, a disputed run's inline read matches
-  neither look and its costs are withheld, so the hour never joins a cost to
-  the wrong look; a quiet run still joins by slug. The agentic axis then
+- Costs join by record `id`, AA's per-variant key, on leaderboard and
+  detail-only records alike. AA lists several effort variants of one model
+  under one slug, and the evaluation page can carry a different variant than
+  the leaderboard or detail record with that slug, so only the id pairs a cost
+  with the variant whose Elo it is plotted against. A model whose own variant
+  the page gives no cost has none, even when another variant under its slug
+  has one, and stays off the agentic axis, which can therefore carry fewer
+  models than the page prices; a data-file row without an `id` prices nothing.
+- A quiet run joins the costs whatever generation the evaluation read is. A
+  disputed run joins them only to each look whose generation the evaluation
+  records match, on the ids and the dispute-capable fields both routes carry;
+  matching neither look joins no cost and counts one more in-run generation.
+  The inline records carry one dispute-capable field, `intelligenceIndex`, so
+  a look whose generation differs from theirs only in other fields matches
+  them too. When a disputed run's read matches neither look, the agentic axis
   carries only the GDPval-AA costs that the cross-run presence merge brings
   back with models this fetch dropped (CONTRIBUTING.md "Capture dispute
   layers"): with none, the axis is empty and the last good page holds instead
