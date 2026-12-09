@@ -42,9 +42,8 @@ def test_join_uses_the_record_id_and_keeps_detail_only_rows(tmp_path, monkeypatc
 
 
 @pytest.mark.parametrize("observed,expected", [
-    ({"id": "current-id", "intelligenceIndex": 51}, {51: 1.25}), ({"id": "current-id", "intelligenceIndex": 52}, {52: 1.25}),
-    ({"id": "current-id", "price1mInputTokens": 1}, {51: 1.25, 52: 1.25}), ({"id": "current-id", "intelligenceIndex": 53}, {}),
-    ({"id": "current-id", "intelligenceIndex": 51, "medianOutputTokensPerSecond": 999}, {51: 1.25}),
+    ({"id": "current-id", "intelligenceIndex": 51}, {51: 1.25}), ({"id": "current-id", "intelligenceIndex": 52}, {52: 1.25}), ({"id": "current-id", "price1mInputTokens": 1}, {51: 1.25, 52: 1.25}),
+    ({"id": "current-id", "intelligenceIndex": 53}, {}), ({"id": "current-id", "intelligenceIndex": 51, "medianOutputTokensPerSecond": 999}, {51: 1.25}),
 ], ids=["match-first", "match-second", "match-both", "match-neither", "never-red"])
 def test_evaluation_cost_joins_only_matching_in_run_generations(tmp_path, monkeypatch, observed, expected):
     first, second = leaderboard(51), leaderboard(52)
@@ -170,9 +169,10 @@ def test_comparable_field_absent_from_both_looks_does_not_block_the_match(tmp_pa
 
 @pytest.mark.parametrize("observed,generations,ided,detail,evaluated_id", [
     (51, 2, True, "current", "current-id"), (52, 2, True, "current", "current-id"), (53, 3, True, "current", "current-id"), (51, 3, False, "current", "current-id"),
-    (51, 3, True, "current", "elsewhere-id"), (51, 2, True, "retired", "current-id")], ids=["match-first", "match-second", "match-neither", "no-look-id", "no-shared-id", "detail-sharing-no-slug-matches"])
+    (51, 3, True, "current", "elsewhere-id"), (51, 2, True, "retired", "current-id"), (51, 3, "$undefined", "retired", "$undefined")],
+    ids=["match-first", "match-second", "match-neither", "no-look-id", "no-shared-id", "detail-sharing-no-slug-matches", "marker-ids-share-nothing"])
 def test_unmatched_evaluation_counts_as_an_in_run_generation(tmp_path, monkeypatch, observed, generations, ided, detail, evaluated_id):
-    looks = [[{k: v for k, v in r.items() if ided or k != "id"} for r in leaderboard(ii)] for ii in (51, 52)]  # no shared id: no match
+    looks = [[{**r, "id": ided} if isinstance(ided, str) and "id" in r else {k: v for k, v in r.items() if ided or k != "id"} for r in leaderboard(ii)] for ii in (51, 52)]
     captured = _capture(tmp_path, monkeypatch, looks[0], looks[1], [detail_record(detail, ii=51)], {evaluated_id: 1.25}, evaluated=[{"id": evaluated_id, "intelligenceIndex": observed}])
     cost = next(row for row in captured.models if row["slug"] == "current").get("gdpvalCostPerTask")
     assert captured.disputed and (captured.generations, captured.evaluation_withheld, cost) == (generations, generations == 3, 1.25 if generations == 2 else None)

@@ -110,14 +110,19 @@ def _cost(row: dict, counts: dict) -> float | None:
     return total if total > 0 else None
 
 
+def record_id(record: dict) -> str | None:
+    ident = record.get("id")
+    return ident if isinstance(ident, str) and ident not in ("", "$undefined") else None
+
+
 def _unique_id(row, seen: set, path: str, required: bool) -> str | None:
     if not isinstance(row, dict) or not isinstance(row.get("slug"), str) or not row["slug"]:
         _fail(path, "invalid model slug")
-    ident = row.get("id")
-    if ident is None and not required:
+    ident = record_id(row)
+    if ident is None:
+        if required or not isinstance(row.get("id"), (str, type(None))):
+            _fail(path, "invalid model id")
         return None
-    if not isinstance(ident, str) or not ident:
-        _fail(path, "invalid model id")
     if ident in seen:
         _fail(path, "duplicate model id")
     seen.add(ident)
@@ -176,8 +181,8 @@ def join(records: list[dict], values: dict[str, float]) -> list[dict]:
     for source in records:
         record = dict(source)
         record.pop(COST_FIELD, None)
-        ident = record.get("id")
-        value = values.get(ident) if isinstance(ident, str) else None
+        ident = record_id(record)
+        value = None if ident is None else values.get(ident)
         if value is not None:
             record[COST_FIELD] = value
         result.append(record)
