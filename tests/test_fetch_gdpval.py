@@ -128,6 +128,7 @@ def test_inline_cost_is_the_published_total_per_task_when_scored_and_positive(re
     [None], [inline_record(slug="")], [{k: v for k, v in inline_record().items() if k != "slug"}], [inline_record(), inline_record()],
     *([inline_record(evalCost={"total": total})] for total in (True, "5813.8", math.inf, math.nan)),
     *([inline_record(score=score)] for score in (True, "1829.88", math.inf, math.nan)),
+    *([inline_record(evalCost=cost)] for cost in (5813.8, [], "unavailable", {"input": 3142.4375499913112})),
 ])
 def test_inline_schema_change_refuses_with_the_path(records):
     with pytest.raises(SystemExit, match=DATA_PATH):
