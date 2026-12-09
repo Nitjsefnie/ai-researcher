@@ -374,11 +374,9 @@ def detail_host_slug(models: list[dict]) -> str:
     refuses as a schema change. The first, sorted, keeps the capture stable.
     """
     def measured(m):
-        # Two shapes: the object {"cost": {"total": x}, ...} on the detail
-        # route, and a bare number -- just the total -- on the leaderboard
-        # since AA flattened it. Either means AA spent money on this model.
-        # AA writes ABSENT fields as the string "$undefined", which is why
-        # the type checks are explicit rather than truthiness.
+        # The detail route's {"cost": {"total": x}} or the leaderboard's bare
+        # total means AA measured a cost; AA writes ABSENT fields as the string
+        # "$undefined", hence explicit type checks, not truthiness.
         outer = m.get("intelligenceIndexCostPerTask")
         if isinstance(outer, (int, float)):
             return True
