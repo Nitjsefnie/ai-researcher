@@ -747,13 +747,13 @@ class CrossRun(typing.NamedTuple):
 
 
 def cross_run_presence_merge(models, prev_records, run_corpora):
-    """Issue #211's cross-run half (Overseer ruling, 2026-10-06, on the
-    reopened issue): a model present in the previous committed capture and
-    absent from this run's own fetch -- or the reverse -- is MERGED and
-    marked disputed, never quietly dropped or re-added, so the published
-    set does not flip hour to hour. Presence-only: the previous corpus
-    participates only through the diff slugs, so a shared model raises no
-    cross-run value dispute and takes no previous-generation slot.
+    """Issue #211's cross-run half: a model present in the previous
+    committed capture and absent from this run's own fetch -- or the
+    reverse -- is MERGED and marked disputed, never quietly dropped or
+    re-added, so the published set does not flip hour to hour.
+    Presence-only: the previous corpus participates only through the
+    diff slugs, so a shared model raises no cross-run value dispute
+    and takes no previous-generation slot.
 
     A record the previous capture held only by CROSS_RUN_KEY is dispute
     state, not serving evidence: it neither merges nor disputes again, and

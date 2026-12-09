@@ -2346,8 +2346,8 @@ class DisputeRenderTests(unittest.TestCase):
 
     def test_the_provenance_inputs_note_names_the_merged_dispute_bearing_capture(
             self):
-        # PM rider 3: the digest's inputs note says what the hashed bytes
-        # ARE -- the merged, dispute-bearing models capture.
+        # The digest's inputs note says what the hashed bytes ARE -- the
+        # merged, dispute-bearing models capture.
         page = _build_in_temp_dir()
 
         self.assertIn(PROVENANCE_DISPUTE_NOTE, page)

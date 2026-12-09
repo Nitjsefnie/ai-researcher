@@ -466,10 +466,9 @@ route joins whichever generation it IS and never raises a dispute by itself (a
 stale detail corpus is the known, precedence-handled state). One fingerprint on
 the same slug set → the plain merge, byte for byte. Two fingerprints, or one
 fingerprint on different slug sets (a model present in one look and absent from
-the other: an inconsistency between the generations, Overseer ruling,
-2026-10-06, issue #211) → the capture holds both, and leaderboard records carry
-`genVariants`: one flat map per generation whose fields are that generation's
-own published values.
+the other: an inconsistency between the generations, issue #211) → the capture
+holds both, and leaderboard records carry `genVariants`: one flat map per
+generation whose fields are that generation's own published values.
 
 GDPval-AA costs join by record `id`, never by slug: AA lists several effort
 variants of one model under one slug, so a model whose own variant the
@@ -497,12 +496,11 @@ differs from theirs only in other fields matches them too.
   as an em-dash side), and a carried variant is never `{}` (a carried record
   always publishes at least one variant field).
 - Presence in one look and absence from the other keeps the model in the union,
-  disputed by presence; this supersedes the reading that a model AA added or
-  retired between the looks is a corpus union, never a conflict (Overseer
-  ruling, 2026-10-06, issue #211).
-- Never disputed, rendering the canonical value silently (the PM-approved
-  canonical-first rule): identity and flag fields (`name`, `shortName`, `slug`,
-  `creator`, `modelCreatorName`, `isOpenWeights`, `deprecated`, `isReasoning`,
+  disputed by presence: a model AA added or retired between the looks is a
+  conflict, not a plain corpus union (issue #211).
+- Never disputed, rendering the canonical value silently (the canonical-first
+  rule): identity and flag fields (`name`, `shortName`, `slug`, `creator`,
+  `modelCreatorName`, `isOpenWeights`, `deprecated`, `isReasoning`,
   `intelligenceIndexIsEstimated`) and everything outside the variant map's
   fields (`ii`, `cost`, `gdpval`, `gdpvalCost`, `ctx`, `pin`, `pout`).
   Parameters, licence and release date are detail-fills with a single in-run
@@ -552,15 +550,15 @@ differs from theirs only in other fields matches them too.
   held alternation answers `false`, while hold entry and a new generation change
   the page.
 
-**Cross-run presence layer** (Overseer ruling, 2026-10-06, evening, on the
-reopened issue #211). The in-run layer cannot see a flip between runs: a run
-whose looks agree holds one generation, and an AA-side serving change lands as a
-one-model flip of the published set. So the hourly refresh
-(`fetch_aa.py --cross-run-lookback`, the refresh workflow's flag) reads the
-previous committed capture before the fetch overwrites it, and a model present
-in that capture's **firm set** (records without the `crossRunMerged` marker)
-and absent from this run's fetch, or the reverse, is merged and marked disputed:
-kept, both generations shown, red, paired.
+**Cross-run presence layer** (issue #211's cross-run half). The in-run layer
+cannot see a flip between runs: a run whose looks agree holds one generation,
+and an AA-side serving change lands as a one-model flip of the published set.
+So the hourly refresh (`fetch_aa.py --cross-run-lookback`, the refresh
+workflow's flag) reads the previous committed capture before the fetch
+overwrites it, and a model present in that capture's **firm set** (records
+without the `crossRunMerged` marker) and absent from this run's fetch, or the
+reverse, is merged and marked disputed: kept, both generations shown, red,
+paired.
 - Presence-only: the previous corpus participates only through the diff slugs,
   and shared models take no previous-generation slot here.
 - A record merged from the previous capture carries `crossRunMerged: true`: this
