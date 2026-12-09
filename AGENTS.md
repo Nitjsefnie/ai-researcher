@@ -29,7 +29,7 @@ re-litigate.
   exactly as the page does from AA's measured inputs (token counts, prices,
   cache-hit rate, its task count). A model the page gives no cost is absent
   from that axis; so is a fallback-blended one on the data-file route, while
-  the inline records cannot tell one apart (Third route).
+  the inline records cannot tell one apart ("The metric", GDPval-AA bullet).
 
 The Hugging Face trending, OpenRouter weekly and GitHub most-starred top-10
 lists are separate outputs (`scripts/fetch_hf_trending.py` →
