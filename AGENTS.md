@@ -65,16 +65,19 @@ reasoning model costs more than its sticker price — the point of using it.
   220-task count, from whichever location the evaluation page uses (Third
   route). From inline records it is the record's `evalCost.total` over 220,
   for a record whose page Elo (`score`) is a finite number and whose total is
-  above zero; any other record has no cost. From the data file it is the
-  model's own GDPval token counts (input, cacheable input, reasoning, answer)
-  at its own input, cache-hit, cache-write and output prices and cache-hit
-  rate, over 220, as the evaluation page's chart computes it; a missing
-  cache-hit or cache-write price falls back to the input price, as AA's page
-  does, and a model whose row has no Elo, no token counts, a missing price or
-  cache-hit rate the computation needs, a cost not above zero, or a nonzero
-  GDPval rate in `priceFallbackByModelId` has no cost. Known limitation: the
-  inline records carry no fallback map, so a cost AA blends from fallback
-  prices is taken like any other.
+  above zero. A null or absent `score`, an `evalCost` that is absent, null or
+  AA's `"$undefined"` marker, a null total, or a total not above zero yields
+  no cost; any other `score` or `evalCost` shape is a schema change and
+  refuses (Pipeline). From the data file it is the model's own GDPval token
+  counts (input, cacheable input, reasoning, answer) at its own input,
+  cache-hit, cache-write and output prices and cache-hit rate, over 220, as
+  the evaluation page's chart computes it; a missing cache-hit or cache-write
+  price falls back to the input price, as AA's page does, and a model whose
+  row has no Elo, no token counts, a missing price or cache-hit rate the
+  computation needs, a cost not above zero, or a nonzero GDPval rate in
+  `priceFallbackByModelId` has no cost. Known limitation: the inline records
+  carry no fallback map, so a cost AA blends from fallback prices is taken
+  like any other.
 
 **Never use `codingIndex` or `agenticIndex`**: AA scores them from
 Terminal-Bench v2.1 and τ³-Banking, whose costs the breakdown does not
