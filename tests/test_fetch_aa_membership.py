@@ -170,7 +170,11 @@ def test_quiet_detail_match_keys_on_record_ids_and_dispute_capable_fields(tmp_pa
     assert (captured.generations, captured.detail_withheld) == (generations, False)
 
 
-def test_disputed_detail_read_joins_the_look_whose_record_ids_it_matches(tmp_path, monkeypatch):
+@pytest.mark.parametrize("first,second,detail,expected", [
+    (with_b(leaderboard(51)), with_b(leaderboard(52), 61), [dict(detail_record(ii=52), id="current-max-id"), detail_record("b", ii=60)], [27, None]),
+    (leaderboard(), with_b(leaderboard()), [detail_record(), detail_record("b", ii=61)], [None, None]),
+], ids=["shared-slug-carries-another-variant", "each-look-judged-on-its-own-ids"])
+def test_disputed_detail_read_joins_the_look_whose_record_ids_it_matches(tmp_path, monkeypatch, first, second, detail, expected):
     corpora = []
 
     def remember(models, _previous, inputs, _state):
@@ -178,10 +182,9 @@ def test_disputed_detail_read_joins_the_look_whose_record_ids_it_matches(tmp_pat
         return models, inputs, False, None
 
     monkeypatch.setattr(fetch_aa, "revisit_merge", remember)
-    detail = [dict(detail_record(ii=52), id="current-max-id"), detail_record("b", ii=60)]
-    captured = capture_pages(tmp_path, monkeypatch, with_b(leaderboard(51)), with_b(leaderboard(52), 61), detail, state={})
+    captured = capture_pages(tmp_path, monkeypatch, first, second, detail, state={})
     assert (captured.generations, captured.detail_withheld) == (2, False)
-    assert [next(r for r in corpus if r["slug"] == "b").get("parameters") for corpus in corpora] == [27, None]
+    assert [next((r for r in corpus if r["slug"] == "b"), {}).get("parameters") for corpus in corpora] == expected
 
 
 @pytest.mark.parametrize("second_ii,expected", [(51, (2, False)), (52, (3, True))], ids=["quiet", "disputed"])
