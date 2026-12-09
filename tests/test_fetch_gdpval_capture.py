@@ -27,8 +27,7 @@ def _capture(tmp_path, monkeypatch, first, second, detail, costs, prev=None, sta
     method.write_text(methodology_html(), encoding="utf-8")
     monkeypatch.setattr(fetch_aa, "_sleep", lambda _: base.write_text(page(second, "initialModels"), encoding="utf-8"))
     if evaluated is None:
-        evaluated = [{"slug": slug, "price1mInputTokens": 1}
-                     for slug in costs] or [{"slug": "current", "price1mInputTokens": 1}]
+        evaluated = [{"slug": slug, "price1mInputTokens": 1} for slug in costs] or [{"slug": "current", "price1mInputTokens": 1}]
     snapshot = fetch_aa.fetch_gdpval.Evaluation(evaluated, costs, "/data/example.txt")
     return fetch_aa.capture(str(base), str(detailed), str(method), prev, state, gdpval_loader=lambda: snapshot)
 

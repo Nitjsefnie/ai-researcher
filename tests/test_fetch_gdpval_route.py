@@ -258,7 +258,7 @@ def test_failed_authentication_re_reads_page_and_data_together(monkeypatch, caps
     assert calls == [fetch_gdpval.GDPVAL_URL, DATA_HOST + "/data/attempt1.txt", fetch_gdpval.GDPVAL_URL, DATA_HOST + "/data/attempt2.txt"]
     assert waits == [fetch_gdpval.AUTH_REREAD_SECONDS]
     assert (f"GDPval-AA attempt 1 of {fetch_gdpval.AUTH_ATTEMPTS} failed (/data/attempt1.txt: data "
-            "authentication or decryption failed: GCM tag mismatch); re-reading page and data in "
+            "authentication or decryption failed: GCM tag mismatch); re-reading the page, with any data file it names, in "
             f"{fetch_gdpval.AUTH_REREAD_SECONDS}s") in capsys.readouterr().err
 
 
@@ -322,8 +322,9 @@ def test_authenticated_content_that_does_not_decode_refuses_without_a_re_read(mo
     assert not waits
 
 
-def test_an_inline_page_read_failing_once_is_re_read_without_a_data_file(monkeypatch):
+def test_an_inline_page_read_failing_once_is_re_read_without_a_data_file(monkeypatch, capsys):
     pages = [_page(None, flight={}).encode(), _page(None, flight={"initialModels": [inline_record()]}).encode()]
     calls, waits = _serve(monkeypatch, {fetch_gdpval.GDPVAL_URL: pages}), []
     assert _live_fetch(waits).costs == {"claude-fable-5-2": 5813.843389991311 / 220}
     assert (calls, waits) == ([fetch_gdpval.GDPVAL_URL] * 2, [fetch_gdpval.AUTH_REREAD_SECONDS])
+    assert f"re-reading the page, with any data file it names, in {fetch_gdpval.AUTH_REREAD_SECONDS}s" in capsys.readouterr().err

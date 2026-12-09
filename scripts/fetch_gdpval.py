@@ -153,6 +153,8 @@ def inline_costs(records: list, path: str) -> dict[str, float]:
     seen: set = set()
     for row in records:
         slug = _unique_slug(row, seen, path)
+        if row.get("score") is not None and not _number(row["score"]):
+            _fail(path, "invalid score")
         cost = row.get("evalCost")
         total = cost.get("total") if isinstance(cost, dict) else None
         if total is not None and not _number(total):
@@ -251,7 +253,7 @@ def _authenticated(cached_page, cached_data, fetch_html, flight_payload, user_ag
             return _pair(*read)
         except SystemExit as exc:
             print(f"GDPval-AA attempt {attempt} of {attempts} failed ({exc}); "
-                  f"re-reading page and data in {AUTH_REREAD_SECONDS}s", file=sys.stderr)
+                  f"re-reading the page, with any data file it names, in {AUTH_REREAD_SECONDS}s", file=sys.stderr)
             sleep(AUTH_REREAD_SECONDS)
     return _pair(*read)
 
