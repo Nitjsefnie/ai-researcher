@@ -174,7 +174,7 @@ def test_only_the_previous_record_with_the_same_id_carries_fills(current_id, pre
 
 @pytest.mark.parametrize("previous_slug,listed,carried", [
     ("a", [("a", "a-max")], False), ("a", [("a", None)], False), ("a", [("a", "$undefined")], False), ("a", [("a", "a-low"), ("a", "a-max")], False),
-    ("a", [("a", "a-low")], True), ("a", [("b", "a-max")], True), ("a", [], True), ("renamed", [], True)])
+    ("a", [("a", "a-low")], True), ("a", [("b", "a-max")], True), ("a", [], True), ("renamed", [], True), ("renamed", [("a", "a-max")], False)])
 def test_a_slug_the_detail_read_lists_under_another_id_takes_no_carry(previous_slug, listed, carried):
     """The slug pairing (#520) wrote that variant's values into the previous capture under this id; elsewhere the slug pairs nothing."""
     got = fetch_aa.carry_detail_fills([id_variant("a-low")], [id_variant("a-low", slug=previous_slug, parameters=27)], {"slug", "id"}, [dict(id_variant(i), slug=s) for s, i in listed])
