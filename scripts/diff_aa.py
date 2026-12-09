@@ -662,12 +662,12 @@ def print_report(args):
                       "aa-raw-coding-agents.json", missing_ok=True)
     new_agents = load(getattr(args, "new_agents", None) or args.new,
                       "aa-raw-coding-agents.json", missing_ok=True)
-    # Keyed by SLUG, not id. AA removed `id` from the leaderboard payload; it
-    # survives only on the model detail route, and a detail page cannot
-    # describe the model it is about -- so exactly one record has no id and
-    # keying on it raises KeyError on the whole report. `slug` is the key the
-    # two routes are merged on, so it is present on every record by
-    # construction.
+    # Keyed by SLUG, not id: slug is the key merge_captures joins the two
+    # model routes on, and every committed capture's records carry one.
+    # The current capture has `id` on every record too, but captures read
+    # from git history (`git:REV`) can have records without one (a single
+    # record in most of them), which an id-keyed report could not
+    # compare.
     old_by_id = {key(m): m for m in old}
     new_by_id = {key(m): m for m in new}
 

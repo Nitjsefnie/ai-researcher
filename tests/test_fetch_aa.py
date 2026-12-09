@@ -1313,12 +1313,12 @@ class TestCrossGenerationMerge(unittest.TestCase):
         self.assertEqual(sorted(m["slug"] for m in out), ["a", "b", "c"])
 
     def test_a_model_in_one_corpus_only_is_a_presence_dispute(self):
-        # Issue #211 (Overseer ruling, 2026-10-06): presence in one
-        # generation and absence from the other is an inconsistency between
-        # the generations. The union keeps the model, disputed by presence,
-        # and every record's genVariants is padded to one entry per corpus
-        # in canonical order -- `{}` at each position whose corpus does not
-        # carry the record.
+        # Issue #211: presence in one generation and absence from the
+        # other is an inconsistency between the generations. The union
+        # keeps the model, disputed by presence, and every record's
+        # genVariants is padded to one entry per corpus in canonical
+        # order -- `{}` at each position whose corpus does not carry the
+        # record.
         corpora = [[_look("a")], [_look("a"), _look("b")]]
         universe = fetch_aa.leaderboard_universe(corpora)
         ranked = sorted(range(len(corpora)), key=lambda i: fetch_aa.generation_key(corpora[i], universe))
@@ -1622,14 +1622,14 @@ class GenVariantsSeamTests(unittest.TestCase):
 
 
 class CrossRunPresenceMergeTests(unittest.TestCase):
-    """Issue #211's cross-run half (Overseer ruling, 2026-10-06, on the
-    reopened issue): a model present in the previous committed capture and
-    absent from this run's own fetch -- or the reverse -- is MERGED and
-    marked disputed, never quietly dropped or re-added, so the published
-    set does not flip hour to hour. The layer is presence-only:
-    hour-to-hour value movement is ordinary data, so the previous corpus
-    participates only through the diff slugs -- a shared model raises no
-    cross-run value dispute and takes no previous-generation slot."""
+    """Issue #211's cross-run half: a model present in the previous
+    committed capture and absent from this run's own fetch -- or the
+    reverse -- is MERGED and marked disputed, never quietly dropped
+    or re-added, so the published set does not flip hour to hour.
+    The layer is presence-only: hour-to-hour value movement is
+    ordinary data, so the previous corpus participates only through
+    the diff slugs -- a shared model raises no cross-run value
+    dispute and takes no previous-generation slot."""
 
     def merge(self, current, prev, run_corpora=None):
         return fetch_aa.cross_run_presence_merge(
