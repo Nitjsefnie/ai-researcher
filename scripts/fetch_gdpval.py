@@ -156,9 +156,12 @@ def inline_costs(records: list, path: str) -> dict[str, float]:
         if row.get("score") is not None and not _number(row["score"]):
             _fail(path, "invalid score")
         cost = row.get("evalCost")
-        total = cost.get("total") if isinstance(cost, dict) else None
-        if total is not None and not _number(total):
-            _fail(path, "invalid evalCost total")
+        if cost is None or cost == "$undefined":  # absent, null or AA's RSC undefined marker
+            total = None
+        elif isinstance(cost, dict) and "total" in cost and (cost["total"] is None or _number(cost["total"])):
+            total = cost["total"]
+        else:
+            _fail(path, "invalid evalCost")
         if _number(row.get("score")) and total is not None and total > 0:
             out[slug] = total / GDPVAL_TASK_COUNT
     return out
