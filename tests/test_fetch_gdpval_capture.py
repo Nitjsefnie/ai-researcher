@@ -149,8 +149,7 @@ def test_records_without_dispute_capable_fields_refuse(tmp_path, monkeypatch, ev
 def test_real_record_shape_noise_outside_dispute_fields_still_matches(tmp_path, monkeypatch):
     first, second = leaderboard(51), leaderboard(52)
     for look in (first, second):
-        look[1].update(creator={"id": "lab", "slug": "lab", "name": "Lab", "color": "gray"},
-                       release={"date": "2026-01-01", "deprecatedTo": None}, omniscience=18.633333333333333)
+        look[1].update(creator={"id": "lab", "slug": "lab", "name": "Lab", "color": "gray"}, release={"date": "2026-01-01", "deprecatedTo": None}, omniscience=18.633333333333333)
     evaluated = [{"slug": "current", "id": "current-id", "intelligenceIndex": 51, "price1mInputTokens": 1, "price1mOutputTokens": 3,
                   "gdpval": 1200.5, "creator": {"name": "Lab"}, "release": {"date": "2026-01-01"}, "omniscience": 18.6333333333333}]
     captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current-id": 1.25}, evaluated=evaluated)
@@ -169,11 +168,12 @@ def test_comparable_field_absent_from_both_looks_does_not_block_the_match(tmp_pa
     assert {v["ii"]: v["gdpvalCost"] for v in current["genVariants"] if "gdpvalCost" in v} == {51: 1.25}
 
 
-@pytest.mark.parametrize("observed,generations,ided,detail", [(51, 2, True, "current"), (52, 2, True, "current"), (53, 3, True, "current"), (51, 3, False, "current"),
-                         (51, 2, True, "retired")], ids=["match-first", "match-second", "match-neither", "no-look-id", "detail-sharing-no-slug-matches"])
-def test_unmatched_evaluation_counts_as_an_in_run_generation(tmp_path, monkeypatch, observed, generations, ided, detail):
+@pytest.mark.parametrize("observed,generations,ided,detail,evaluated_id", [
+    (51, 2, True, "current", "current-id"), (52, 2, True, "current", "current-id"), (53, 3, True, "current", "current-id"), (51, 3, False, "current", "current-id"),
+    (51, 3, True, "current", "elsewhere-id"), (51, 2, True, "retired", "current-id")], ids=["match-first", "match-second", "match-neither", "no-look-id", "no-shared-id", "detail-sharing-no-slug-matches"])
+def test_unmatched_evaluation_counts_as_an_in_run_generation(tmp_path, monkeypatch, observed, generations, ided, detail, evaluated_id):
     looks = [[{k: v for k, v in r.items() if ided or k != "id"} for r in leaderboard(ii)] for ii in (51, 52)]  # no shared id: no match
-    captured = _capture(tmp_path, monkeypatch, looks[0], looks[1], [detail_record(detail, ii=51)], {"current-id": 1.25}, evaluated=[{"id": "current-id", "intelligenceIndex": observed}])
+    captured = _capture(tmp_path, monkeypatch, looks[0], looks[1], [detail_record(detail, ii=51)], {evaluated_id: 1.25}, evaluated=[{"id": evaluated_id, "intelligenceIndex": observed}])
     cost = next(row for row in captured.models if row["slug"] == "current").get("gdpvalCostPerTask")
     assert captured.disputed and (captured.generations, captured.evaluation_withheld, cost) == (generations, generations == 3, 1.25 if generations == 2 else None)
 
