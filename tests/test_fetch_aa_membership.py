@@ -37,11 +37,8 @@ def test_no_scored_array_names_the_observed_arrays_and_fields():
 
 
 @pytest.mark.parametrize("payload,names", [
-    ('{"other":[]}', "none"),
-    ('{"models":[],"initialModels":[]}', "initialModels, models"),
-    ('{"models":[invalid],"initialModels":[{"slug":}]}', "initialModels, models"),
-    ('{"models":[{"slug":"a"}', "models"),
-])
+    ('{"other":[]}', "none"), ('{"models":[],"initialModels":[]}', "initialModels, models"),
+    ('{"models":[invalid],"initialModels":[{"slug":}]}', "initialModels, models"), ('{"models":[{"slug":"a"}', "models")])
 def test_refusal_reports_empty_or_unreadable_candidates(payload, names):
     with pytest.raises(SystemExit) as caught:
         fetch_aa.richest_models_array(payload)
