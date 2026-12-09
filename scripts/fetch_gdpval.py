@@ -32,7 +32,7 @@ AUTH_REREAD_SECONDS = 180
 
 
 class Evaluation(NamedTuple):
-    """In-memory evaluation records, their eligible costs, and the data path or inline page URL."""
+    """The evaluation records, their eligible costs by id, and the data path or inline page URL."""
 
     records: list[dict]
     costs: dict[str, float]
@@ -110,17 +110,22 @@ def _cost(row: dict, counts: dict) -> float | None:
     return total if total > 0 else None
 
 
-def _unique_slug(row, seen: set, path: str) -> str:
+def _unique_id(row, seen: set, path: str, required: bool) -> str | None:
     if not isinstance(row, dict) or not isinstance(row.get("slug"), str) or not row["slug"]:
         _fail(path, "invalid model slug")
-    if row["slug"] in seen:
-        _fail(path, "duplicate model slug")
-    seen.add(row["slug"])
-    return row["slug"]
+    ident = row.get("id")
+    if ident is None and not required:
+        return None
+    if not isinstance(ident, str) or not ident:
+        _fail(path, "invalid model id")
+    if ident in seen:
+        _fail(path, "duplicate model id")
+    seen.add(ident)
+    return ident
 
 
 def costs(data, path: str) -> dict[str, float]:
-    """Validate the decrypted shape and return positive own-priced costs by slug."""
+    """Validate the decrypted shape and return positive own-priced costs by id."""
     if (not isinstance(data, dict) or set(data) != {"models", "priceFallbackByModelId"}
             or not isinstance(data["models"], list)
             or not isinstance(data["priceFallbackByModelId"], dict)):
@@ -129,31 +134,28 @@ def costs(data, path: str) -> dict[str, float]:
     out = {}
     seen = set()
     for row in data["models"]:
-        slug = _unique_slug(row, seen, path)
-        ident = row.get("id")
-        if ident is not None and not isinstance(ident, str):
-            _fail(path, "invalid model id")
+        ident = _unique_id(row, seen, path, required=False)
         counts = _counts(row, path)
         for key in ("gdpval", "cacheHitRate", "price1mInputTokens", "price1mOutputTokens",
                     "cacheHitPrice", "cacheWritePrice"):
             if row.get(key) is not None and not _number(row[key]):
                 _fail(path, f"invalid {key}")
-        if row.get("gdpval") is None or counts is None or (ident is not None and rates.get(ident, False)):
+        if ident is None or row.get("gdpval") is None or counts is None or rates.get(ident, False):
             continue
         value = _cost(row, counts)
         if value is not None:
-            out[slug] = value
+            out[ident] = value
     return out
 
 
 def inline_costs(records: list, path: str) -> dict[str, float]:
-    """Validate the inline records and return each positive published cost by slug.
+    """Validate the inline records and return each positive published cost by id.
 
     The inline shape carries no fallback map, so no fallback-priced cost is excluded here."""
     out = {}
     seen: set = set()
     for row in records:
-        slug = _unique_slug(row, seen, path)
+        ident = _unique_id(row, seen, path, required=True)
         if row.get("score") is not None and not _number(row["score"]):
             _fail(path, "invalid score")
         cost = row.get("evalCost")
@@ -164,18 +166,18 @@ def inline_costs(records: list, path: str) -> dict[str, float]:
         else:
             _fail(path, "invalid evalCost")
         if _number(row.get("score")) and total is not None and total > 0:
-            out[slug] = total / GDPVAL_TASK_COUNT
+            out[ident] = total / GDPVAL_TASK_COUNT
     return out
 
 
 def join(records: list[dict], values: dict[str, float]) -> list[dict]:
-    """Add the evaluation cost to matching model records by slug."""
+    """Add each cost to the record of its id: one slug holds AA's effort variants (#512)."""
     result = []
     for source in records:
         record = dict(source)
         record.pop(COST_FIELD, None)
-        slug = record.get("slug")
-        value = values.get(slug) if isinstance(slug, str) else None
+        ident = record.get("id")
+        value = values.get(ident) if isinstance(ident, str) else None
         if value is not None:
             record[COST_FIELD] = value
         result.append(record)
@@ -260,7 +262,7 @@ def _authenticated(cached_page, cached_data, fetch_html, flight_payload, user_ag
 
 
 def fetch(cached_page, cached_data, fetch_html, flight_payload, user_agent, timeout, sleep, window=None):
-    """Read the evaluation records and their per-slug costs, decrypting a manifest's data file."""
+    """Read the evaluation records and their costs by id, decrypting a manifest's data file."""
     path, content = _authenticated(cached_page, cached_data, fetch_html, flight_payload,
                                    user_agent, timeout, sleep, window)
     if isinstance(content, list):  # inline records, not compressed bytes

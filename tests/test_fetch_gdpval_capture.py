@@ -10,7 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "scripts
 import fetch_aa  # noqa: E402  # pylint: disable=wrong-import-position
 from _methodology import methodology_html  # noqa: E402  # pylint: disable=wrong-import-position
 from test_fetch_aa import (  # noqa: E402  # pylint: disable=wrong-import-position
-    agent_payload, agent_row, detail_payload, flight_html, leaderboard_payload,
+    agent_payload, agent_row, detail_payload, flight_html, look_payload,
 )
 from test_fetch_aa_membership import (  # noqa: E402  # pylint: disable=wrong-import-position
     detail_record, leaderboard, page,
@@ -19,43 +19,43 @@ from test_fetch_gdpval import model, payload  # noqa: E402  # pylint: disable=wr
 from test_fetch_gdpval_route import fixture_files  # noqa: E402  # pylint: disable=wrong-import-position
 
 
-def _capture(tmp_path, monkeypatch, first, second, detail, costs, prev=None, state=None,
-             evaluated=None):
+def _capture(tmp_path, monkeypatch, first, second, detail, costs, prev=None, state=None, evaluated=None):
     base, detailed, method = [tmp_path / name for name in ("base.html", "detail.html", "method.html")]
     base.write_text(page(first, "initialModels"), encoding="utf-8")
     detailed.write_text(page(detail, "models"), encoding="utf-8")
     method.write_text(methodology_html(), encoding="utf-8")
     monkeypatch.setattr(fetch_aa, "_sleep", lambda _: base.write_text(page(second, "initialModels"), encoding="utf-8"))
     if evaluated is None:
-        evaluated = [{"slug": slug, "price1mInputTokens": 1} for slug in costs] or [{"slug": "current", "price1mInputTokens": 1}]
+        evaluated = [{"id": ident, "price1mInputTokens": 1} for ident in costs] or [{"id": "current-id", "price1mInputTokens": 1}]
     snapshot = fetch_aa.fetch_gdpval.Evaluation(evaluated, costs, "/data/example.txt")
     return fetch_aa.capture(str(base), str(detailed), str(method), prev, state, gdpval_loader=lambda: snapshot)
 
 
-def test_join_uses_slug_and_keeps_detail_only_rows(tmp_path, monkeypatch):
+def test_join_uses_the_record_id_and_keeps_detail_only_rows(tmp_path, monkeypatch):
     first = leaderboard()
-    detail = [detail_record(), detail_record("retired")]
-    captured = _capture(tmp_path, monkeypatch, first, first, detail, {"current": 1.25, "retired": 2.5, "not-captured": 3})
+    detail = [detail_record(), detail_record("retired"), dict(detail_record("variant"), id="variant-medium-id")]
+    costs = {"current-id": 1.25, "retired-id": 2.5, "variant-id": 9.0, "not-captured-id": 3}
+    captured = _capture(tmp_path, monkeypatch, first, first, detail, costs)
     records = {row["slug"]: row for row in captured.models}
-    assert "id" not in records["current"]
     assert records["current"]["gdpvalCostPerTask"] == 1.25
     assert records["retired"]["gdpvalCostPerTask"] == 2.5
+    assert "gdpvalCostPerTask" not in records["variant"]  # another variant's id under its slug
     assert "gdpvalCostPerTask" not in records["host"]
-    assert "not-captured" not in records
+    assert "not-captured" not in records and "not-captured-id" not in records
 
 
 @pytest.mark.parametrize("observed,expected", [
-    ({"slug": "current", "intelligenceIndex": 51}, {51: 1.25}),
-    ({"slug": "current", "intelligenceIndex": 52}, {52: 1.25}),
-    ({"slug": "current", "price1mInputTokens": 1}, {51: 1.25, 52: 1.25}),
-    ({"slug": "current", "intelligenceIndex": 53}, {}),
-    ({"slug": "current", "intelligenceIndex": 51, "medianOutputTokensPerSecond": 999}, {51: 1.25}),
+    ({"id": "current-id", "intelligenceIndex": 51}, {51: 1.25}),
+    ({"id": "current-id", "intelligenceIndex": 52}, {52: 1.25}),
+    ({"id": "current-id", "price1mInputTokens": 1}, {51: 1.25, 52: 1.25}),
+    ({"id": "current-id", "intelligenceIndex": 53}, {}),
+    ({"id": "current-id", "intelligenceIndex": 51, "medianOutputTokensPerSecond": 999}, {51: 1.25}),
 ], ids=["match-first", "match-second", "match-both", "match-neither", "never-red"])
 def test_evaluation_cost_joins_only_matching_in_run_generations(tmp_path, monkeypatch, observed, expected):
     first, second = leaderboard(51), leaderboard(52)
     detail = [detail_record(ii=51)]
     baseline = _capture(tmp_path, monkeypatch, first, second, detail, {}, evaluated=[observed])
-    captured = _capture(tmp_path, monkeypatch, first, second, detail, {"current": 1.25}, evaluated=[observed])
+    captured = _capture(tmp_path, monkeypatch, first, second, detail, {"current-id": 1.25}, evaluated=[observed])
     assert captured.disputed == baseline.disputed
     current = next(row for row in captured.models if row["slug"] == "current")
     without_cost = next(row for row in baseline.models if row["slug"] == "current")
@@ -68,28 +68,34 @@ def test_evaluation_cost_joins_only_matching_in_run_generations(tmp_path, monkey
 def test_evaluation_cost_does_not_change_canonical_generation_order(tmp_path, monkeypatch):
     first, second = leaderboard(51), leaderboard(52)
     detail = [detail_record(ii=51)]
-    observed = [{"slug": "current", "intelligenceIndex": 51}]
+    observed = [{"id": "current-id", "intelligenceIndex": 51}]
     baseline = _capture(tmp_path, monkeypatch, first, second, detail, {}, evaluated=observed)
-    captured = _capture(tmp_path, monkeypatch, first, second, detail, {"current": 0.01}, evaluated=observed)
+    captured = _capture(tmp_path, monkeypatch, first, second, detail, {"current-id": 0.01}, evaluated=observed)
     rows = [next(r for r in result.models if r["slug"] == "current") for result in (baseline, captured)]
-    assert [[v["ii"] for v in row["genVariants"]] for row in rows] == [[52, 51], [52, 51]]
+    assert [[v["ii"] for v in row["genVariants"]] for row in rows] == [[51, 52], [51, 52]]
 
 
 def test_evaluation_does_not_assign_a_cost_to_an_absent_model_variant(tmp_path, monkeypatch):
     first = leaderboard(51)
-    second = [first[0], dict(first[1], slug="other")]
-    evaluated = [{"slug": "current", "intelligenceIndex": 51}, {"slug": "other", "intelligenceIndex": 51}]
-    captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current": 1.25, "other": 2.5}, evaluated=evaluated)
+    second = [first[0], dict(first[1], slug="other", id="other-id")]
+    evaluated = [{"id": "current-id", "intelligenceIndex": 51}, {"id": "other-id", "intelligenceIndex": 51}]
+    captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current-id": 1.25, "other-id": 2.5}, evaluated=evaluated)
     current = next(row for row in captured.models if row["slug"] == "current")
     assert len(current["genVariants"]) == 2
     assert sum(not variant for variant in current["genVariants"]) == 1
     assert [v["gdpvalCost"] for v in current["genVariants"] if v] == [1.25]
 
 
-def test_comparison_fields_include_fields_found_only_in_later_evaluation_records(tmp_path, monkeypatch):
+@pytest.mark.parametrize("evaluated", [
+    [{"id": "unshared-id", "price1mInputTokens": 1}, {"id": "current-id", "price1mInputTokens": 1, "intelligenceIndex": 51}],
+    [{"id": "current-id", "slug": "current", "intelligenceIndex": 51}, {"id": "current-max-id", "slug": "current", "intelligenceIndex": 64}],
+    [{"id": "current-id", "slug": "a-renamed", "intelligenceIndex": 51}, {"id": "b-id", "slug": "b", "intelligenceIndex": 60}],
+], ids=["fields-found-only-in-later-records", "another-variant-under-the-slug", "slug-differs-and-sorts-first"])
+def test_a_disputed_run_matches_the_evaluation_on_shared_record_ids(tmp_path, monkeypatch, evaluated):
     first, second = leaderboard(51), leaderboard(52)
-    evaluated = [{"slug": "unshared", "price1mInputTokens": 1}, {"slug": "current", "price1mInputTokens": 1, "intelligenceIndex": 51}]
-    captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current": 1.25}, evaluated=evaluated)
+    for look in (first, second):
+        look.append(dict(look[1], id="b-id", slug="b", name="B", shortName="B", releaseSlug="b", intelligenceIndex=60))
+    captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current-id": 1.25, "current-max-id": 9.0}, evaluated=evaluated)
     current = next(row for row in captured.models if row["slug"] == "current")
     assert {v["ii"]: v["gdpvalCost"] for v in current["genVariants"] if "gdpvalCost" in v} == {51: 1.25}
 
@@ -97,10 +103,9 @@ def test_comparison_fields_include_fields_found_only_in_later_evaluation_records
 @pytest.mark.parametrize("observed,expected", [(51, 2.5), (53, None)])
 def test_disputed_detail_only_cost_requires_a_matching_look(tmp_path, monkeypatch, observed, expected):
     first, second = leaderboard(51), leaderboard(52)
-    evaluated = [{"slug": "current", "intelligenceIndex": observed}, {"slug": "retired", "intelligenceIndex": observed}]
-    captured = _capture(tmp_path, monkeypatch, first, second,
-                        [detail_record(ii=51), detail_record("retired", ii=51)],
-                        {"current": 1.25, "retired": 2.5}, evaluated=evaluated)
+    evaluated = [{"id": "current-id", "intelligenceIndex": observed}, {"id": "retired-id", "intelligenceIndex": observed}]
+    detail = [detail_record(ii=51), detail_record("retired", ii=51)]
+    captured = _capture(tmp_path, monkeypatch, first, second, detail, {"current-id": 1.25, "retired-id": 2.5}, evaluated=evaluated)
     retired = next(row for row in captured.models if row["slug"] == "retired")
     assert retired.get("gdpvalCostPerTask") == expected
 
@@ -117,15 +122,13 @@ def test_cross_run_layer_receives_only_matching_corpora(tmp_path, monkeypatch, o
         return models, inputs, False, None
 
     monkeypatch.setattr(fetch_aa, "revisit_merge", remember)
-    _capture(tmp_path, monkeypatch, leaderboard(51), leaderboard(52), [detail_record(ii=51)],
-             {"current": 1.25}, state={}, evaluated=[dict(observed, slug="current")])
+    _capture(tmp_path, monkeypatch, leaderboard(51), leaderboard(52), [detail_record(ii=51)], {"current-id": 1.25}, state={}, evaluated=[dict(observed, id="current-id")])
     assert [next(r for r in corpus if r["slug"] == "current").get("gdpvalCostPerTask") for corpus in corpora] == expected
 
 
 def test_quiet_capture_uses_evaluation_cost_even_if_generations_differ(tmp_path, monkeypatch):
     first = leaderboard(51)
-    captured = _capture(tmp_path, monkeypatch, first, first, [detail_record(ii=51)],
-                        {"current": 1.25}, evaluated=[{"slug": "current", "intelligenceIndex": 99}])
+    captured = _capture(tmp_path, monkeypatch, first, first, [detail_record(ii=51)], {"current-id": 1.25}, evaluated=[{"id": "current-id", "intelligenceIndex": 99}])
     current = next(row for row in captured.models if row["slug"] == "current")
     assert not captured.disputed
     assert current["gdpvalCostPerTask"] == 1.25
@@ -139,14 +142,14 @@ def test_no_shared_comparison_fields_refuses_and_names_the_data_file(tmp_path, m
 
 
 @pytest.mark.parametrize("evaluated", [
-    [{"slug": "current", "renamedIntelligenceIndex": 51, "creator": {"name": "Lab"}}],
-    [{"slug": "current", "id": "model-id", "gdpvalCostPerTask": 1.25}],
+    [{"id": "current-id", "renamedIntelligenceIndex": 51, "creator": {"name": "Lab"}}],
+    [{"slug": "current", "id": "current-id", "gdpvalCostPerTask": 1.25}],
 ], ids=["renamed-fields", "identity-and-cost-only"])
 def test_records_without_dispute_capable_fields_refuse(tmp_path, monkeypatch, evaluated):
     first = leaderboard()
     first[1]["gdpvalCostPerTask"] = 1.25  # the cost field never pairs, even when both routes carry it
     with pytest.raises(SystemExit, match="/data/example.txt"):
-        _capture(tmp_path, monkeypatch, first, first, [detail_record()], {"current": 1.25}, evaluated=evaluated)
+        _capture(tmp_path, monkeypatch, first, first, [detail_record()], {"current-id": 1.25}, evaluated=evaluated)
 
 
 def test_real_record_shape_noise_outside_dispute_fields_still_matches(tmp_path, monkeypatch):
@@ -155,11 +158,11 @@ def test_real_record_shape_noise_outside_dispute_fields_still_matches(tmp_path, 
         look[1].update(creator={"id": "lab", "slug": "lab", "name": "Lab", "color": "gray"},
                        release={"date": "2026-01-01", "deprecatedTo": None},
                        omniscience=18.633333333333333)
-    evaluated = [{"slug": "current", "id": "model-id", "intelligenceIndex": 51,
+    evaluated = [{"slug": "current", "id": "current-id", "intelligenceIndex": 51,
                   "price1mInputTokens": 1, "price1mOutputTokens": 3, "gdpval": 1200.5,
                   "creator": {"name": "Lab"}, "release": {"date": "2026-01-01"},
                   "omniscience": 18.6333333333333}]
-    captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current": 1.25}, evaluated=evaluated)
+    captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current-id": 1.25}, evaluated=evaluated)
     current = next(row for row in captured.models if row["slug"] == "current")
     assert {v["ii"]: v["gdpvalCost"] for v in current["genVariants"] if "gdpvalCost" in v} == {51: 1.25}
 
@@ -169,16 +172,16 @@ def test_comparable_field_absent_from_both_looks_does_not_block_the_match(tmp_pa
     for look in (first, second):
         del look[1]["price1mOutputTokens"]
         look[1]["omniscience"] = 18.6  # the parser's field-count floor; not comparable
-    evaluated = [{"slug": "current", "intelligenceIndex": 51, "price1mOutputTokens": 3}]
-    captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current": 1.25}, evaluated=evaluated)
+    evaluated = [{"id": "current-id", "intelligenceIndex": 51, "price1mOutputTokens": 3}]
+    captured = _capture(tmp_path, monkeypatch, first, second, [detail_record(ii=51)], {"current-id": 1.25}, evaluated=evaluated)
     current = next(row for row in captured.models if row["slug"] == "current")
     assert {v["ii"]: v["gdpvalCost"] for v in current["genVariants"] if "gdpvalCost" in v} == {51: 1.25}
 
 
 @pytest.mark.parametrize("observed,generations", [(51, 2), (52, 2), (53, 3)])
 def test_unmatched_evaluation_counts_as_an_in_run_generation(tmp_path, monkeypatch, observed, generations):
-    captured = _capture(tmp_path, monkeypatch, leaderboard(51), leaderboard(52), [detail_record(ii=51)], {"current": 1.25},
-                        evaluated=[{"slug": "current", "intelligenceIndex": observed}])
+    evaluated = [{"id": "current-id", "intelligenceIndex": observed}]
+    captured = _capture(tmp_path, monkeypatch, leaderboard(51), leaderboard(52), [detail_record(ii=51)], {"current-id": 1.25}, evaluated=evaluated)
     assert captured.disputed and captured.generations == generations
 
 
@@ -213,12 +216,12 @@ def test_revisit_holds_each_generations_cost():
 
 def _main_files(tmp_path, monkeypatch, content=None):
     base, detail, agents, method = [tmp_path / name for name in ("base.html", "detail.html", "agents.html", "method.html")]
-    base.write_text(flight_html(leaderboard_payload()), encoding="utf-8")
-    detail.write_text(flight_html(detail_payload()), encoding="utf-8")
+    base.write_text(flight_html(look_payload(51, id="fixture-model-id")), encoding="utf-8")
+    detail.write_text(flight_html(detail_payload(id="fixture-model-id")), encoding="utf-8")
     agents.write_text(flight_html(agent_payload([agent_row(f"Agent {i}") for i in range(5)])), encoding="utf-8")
     method.write_text(methodology_html(), encoding="utf-8")
     if content is None:
-        record = model(slug="fixture-model", intelligenceIndex=51)
+        record = model(id="fixture-model-id", slug="fixture-model", intelligenceIndex=51)
         content = gzip.compress(json.dumps(payload(record)).encode("utf-8"))
     evaluation, data = fixture_files(tmp_path, content=content)
     paths = {"ROOT": tmp_path, "OUT": tmp_path / "models.json", "AGENTS_OUT": tmp_path / "agents.json", "STAMP": tmp_path / "stamp.txt"}
@@ -244,7 +247,7 @@ def test_main_writes_joined_cost_without_manifest(tmp_path, monkeypatch):
 
 
 def test_main_uses_decrypted_records_to_match_a_disputed_generation(tmp_path, monkeypatch):
-    evaluation = model(slug="current", intelligenceIndex=51)
+    evaluation = model(id="current-id", slug="current", intelligenceIndex=51)
     content = gzip.compress(json.dumps(payload(evaluation)).encode("utf-8"))
     paths, _, _, _ = _main_files(tmp_path, monkeypatch, content)
     first, second = leaderboard(51), leaderboard(52)

@@ -38,7 +38,7 @@ def legacy_main(evaluation=None):
 def fixture_gdpval(cost=2.0):
     """The GDPval route's read for fixture-model: one own-priced cost."""
     return fetch_aa.fetch_gdpval.Evaluation(
-        [{"slug": "fixture-model", "intelligenceIndex": 51}], {"fixture-model": cost}, "/data/fixture.txt")
+        [{"id": "fixture-model-id", "intelligenceIndex": 51}], {"fixture-model-id": cost}, "/data/fixture.txt")
 
 
 def flight_html(*payloads: str) -> str:
