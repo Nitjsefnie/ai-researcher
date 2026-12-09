@@ -116,18 +116,21 @@ comparison, so they cannot alter its dispute or canonical order.
 
 ### Third route: the GDPval-AA evaluation page
 
-`scripts/fetch_gdpval.py` reads `/evaluations/gdpval-aa` and takes its
-records from one of two locations in the page's flight payload. A page with
-exactly one flight `manifest` names an encrypted data file: the reader takes
-its path and key, authenticates and decrypts the file (AES-256-GCM) and
-computes each model's cost from its records. A page with no manifest and
-exactly one inline `initialModels` list carries the records itself, each with
-its own `evalCost`, and no data file is read, a cached `--gdpval-data` copy
-included. Any other shape refuses (Pipeline). Of all that, only
-`gdpvalCostPerTask` enters the capture. A read that fails in any way is
-re-read, the page together with any data file it names, `AUTH_REREAD_SECONDS`
-(180 s) apart, up to `AUTH_ATTEMPTS` (2) attempts in all, never pairing one
-attempt's key with another's data; a cached input is read once, not re-read.
+`scripts/fetch_gdpval.py` reads `/evaluations/gdpval-aa` and takes its records
+from the page's flight payload in one of two ways. A page with exactly one
+flight `manifest` names an encrypted data file: the reader takes its path and
+key, authenticates and decrypts the file (AES-256-GCM) and computes each
+model's cost from its records. A page with no manifest carries the records
+itself: every object in the payload carrying `slug`, `score` and `evalCost` is
+one, wherever it sits and whatever key holds it, found the way the coding rows
+are (Rows). Identical copies collapse to one, two different records with one
+slug refuse, and no data file is read, a cached `--gdpval-data` copy included.
+A page with neither, or with several manifests or an invalid one, refuses
+(Pipeline). Of all that, only `gdpvalCostPerTask` enters the capture. A read
+that fails in any way is re-read, the page together with any data file it
+names, `AUTH_REREAD_SECONDS` (180 s) apart, up to `AUTH_ATTEMPTS` (2) attempts
+in all, never pairing one attempt's key with another's data; a cached input is
+read once, not re-read.
 - The Elo comes from the leaderboard's `scores["gdpval-aa-normalized"]`; the
   detail route's top-level `gdpval` is read only for a record with no `scores`
   mapping (a detail-only model).
@@ -142,9 +145,12 @@ attempt's key with another's data; a cached input is read once, not re-read.
   slugs it differs from the leaderboard's, because AA reuses one slug across a
   model's effort variants and the two routes can list different variants under
   it. While any shared slug differs, a disputed run's inline read matches
-  neither look: its costs are withheld and the emptied agentic axis holds the
-  last good page, so the hour is never red on this account and never joins a
-  cost to the wrong look, while a quiet run still joins by slug.
+  neither look and its costs are withheld, so the hour never joins a cost to
+  the wrong look; a quiet run still joins by slug. The agentic axis then
+  carries only the GDPval-AA costs that the cross-run presence merge brings
+  back with models this fetch dropped (CONTRIBUTING.md "Capture dispute
+  layers"): with none, the axis is empty and the last good page holds instead
+  of going red; with some, an agentic chart of only those models publishes.
 - The Elo and the cost are dispute-capable, so every dispute layer holds them
   like any other disputed value, and the look-back never fills a missing cost
   from the previous capture (CONTRIBUTING.md "Capture dispute layers").
@@ -261,13 +267,14 @@ or hand-fix JSON — when:
   `GDPVAL_TASK_COUNT` (220), which is never read from the page: a task-count
   change under the same v2.1 title would rescale every cost unnoticed, a known
   limitation that no check guards;
-- the evaluation page is missing, carries neither one flight `manifest` nor,
-  without one, one inline `initialModels` list, or carries an invalid one; or
-  the data file a manifest names is unreadable or fails authentication or
-  decryption — each on every read given (`AUTH_ATTEMPTS` live, one with a
-  cached input) — or fails to decompress or parse; or the records change schema
-  or share no dispute-capable field with the leaderboard — each message naming
-  the page URL, or the data file's path where one was read;
+- the evaluation page is missing, carries neither one flight `manifest` nor
+  any object carrying `slug`, `score` and `evalCost`, or carries several
+  manifests or an invalid one; or the data file a manifest names is unreadable
+  or fails authentication or decryption — each on every read given
+  (`AUTH_ATTEMPTS` live, one with a cached input) — or fails to decompress or
+  parse; or the records change schema or share no dispute-capable field with
+  the leaderboard — each message naming the page URL, or the data file's path
+  where one was read;
 - the Coding Agent Index falls below `CODING_ROW_FLOOR` paired rows.
 
 A model value the leaderboard and detail routes disagree on is never one of
