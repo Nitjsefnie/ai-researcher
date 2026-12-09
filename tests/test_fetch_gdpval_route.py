@@ -297,8 +297,7 @@ def test_failed_authentication_with_a_cached_input_refuses_without_a_re_read(tmp
         responses[DATA_HOST + "/data/example.txt"] = [bytes(body)]
     calls, waits = _serve(monkeypatch, responses), []
     with pytest.raises(SystemExit, match="/data/example.txt: data authentication"):
-        fetch_gdpval.fetch(str(page) if cached_page else None, str(data) if cached_data else None, fetch_aa.fetch_html, fetch_aa.flight_payload,
-                           fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
+        fetch_gdpval.fetch(str(page) if cached_page else None, str(data) if cached_data else None, fetch_aa.fetch_html, fetch_aa.flight_payload, fetch_aa.UA, fetch_aa.FETCH_TIMEOUT_SECONDS, waits.append)
     assert not waits
     assert len(calls) == (not cached_page) + (not cached_data)
 

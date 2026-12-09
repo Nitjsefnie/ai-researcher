@@ -104,10 +104,7 @@ def test_disputed_detail_only_cost_requires_a_matching_look(tmp_path, monkeypatc
     assert retired.get("gdpvalCostPerTask") == expected
 
 
-@pytest.mark.parametrize("observed,expected", [
-    ({"intelligenceIndex": 51}, [1.25, None]), ({"intelligenceIndex": 52}, [None, 1.25]),
-    ({"price1mInputTokens": 1}, [1.25, 1.25]), ({"intelligenceIndex": 53}, [None, None]),
-])
+@pytest.mark.parametrize("observed,expected", [({"intelligenceIndex": 51}, [1.25, None]), ({"intelligenceIndex": 52}, [None, 1.25]), ({"price1mInputTokens": 1}, [1.25, 1.25]), ({"intelligenceIndex": 53}, [None, None])])
 def test_cross_run_layer_receives_only_matching_corpora(tmp_path, monkeypatch, observed, expected):
     corpora = []
 

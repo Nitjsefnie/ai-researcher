@@ -71,8 +71,7 @@ class AgenticPairTests(unittest.TestCase):
         rows = build.build_rows([model_fixture(), weak])
         frontier, main = build.render_static_tbodies(rows)
 
-        self.assertEqual([r["name"] for r in build.frontier_layer(rows, "agentic")],
-                         ["Weak", "Fixture Model (high)"])
+        self.assertEqual([r["name"] for r in build.frontier_layer(rows, "agentic")], ["Weak", "Fixture Model (high)"])
         self.assertIn('<td class="n">-401.8 <span class="tag f">frontier</span></td>', main)
         self.assertIn('<td class="n">-401.8</td><td class="n">$0.500</td>'
                       '<td class="n">—</td>', frontier)
@@ -262,8 +261,7 @@ class AgenticDiffTests(unittest.TestCase):
         return buffer.getvalue()
 
     def test_score_and_cost_moves_report_with_their_deltas(self):
-        report = self.render([scored("A", 1000.0, 2.0, gdpval=900.0)],
-                             [scored("A", 1100.0, 2.5, gdpval=950.0)])
+        report = self.render([scored("A", 1000.0, 2.0, gdpval=900.0)], [scored("A", 1100.0, 2.5, gdpval=950.0)])
 
         self.assertIn("scores.gdpval-aa-normalized: 1000 -> 1100  (+100, +10.00%)", report)
         self.assertIn("    gdpval: 900 -> 950  (+50, +5.56%)", report)
@@ -288,16 +286,14 @@ class AgenticDiffTests(unittest.TestCase):
     def test_the_gdpval_frontier_section_names_who_moved(self):
         old = [scored("A", 1000.0, 2.0), scored("B", 900.0, 3.0)]
         # C is new and cheapest on GDPval-AA, dominated on the other charts.
-        new = [scored("A", 1000.0, 2.0), scored("B", 1200.0, 3.0),
-               scored("C", -50.0, 0.5, intelligence=10, cost=5.0, params=1000)]
+        new = [scored("A", 1000.0, 2.0), scored("B", 1200.0, 3.0), scored("C", -50.0, 0.5, intelligence=10, cost=5.0, params=1000)]
         report = self.render(old, new)
         section = report[report.index("== GDPval-AA frontier"):]
 
         self.assertTrue(section.startswith("== GDPval-AA frontier: 1 -> 3 of 2 -> 3 plotted\n"))
         self.assertIn("  + B  1200.0  $3.00/task\n", section)
         self.assertIn("  + C  -50.0  $0.50/task\n", section)
-        self.assertEqual(diff_aa.frontier_moves(report.splitlines()),
-                         [("GDPval-AA", ["B", "C"], [])])
+        self.assertEqual(diff_aa.frontier_moves(report.splitlines()), [("GDPval-AA", ["B", "C"], [])])
         self.assertEqual(diff_aa.as_commit_message(report).splitlines()[0],
                          "chore(capture): 3 models, GDPval-AA frontier: B in, C in, +1/-0")
 
@@ -345,8 +341,7 @@ class FrontierZeroScoreTests(unittest.TestCase):
     def test_zero_score_capture_builds_through_main(self):
         # One fixture model zeroed and priced below every other, so it lands
         # on the intelligence frontier with a zero score.
-        models = json.loads(
-            (PIPELINE_FIXTURES / "aa-raw-models.json").read_bytes())
+        models = json.loads((PIPELINE_FIXTURES / "aa-raw-models.json").read_bytes())
         floor = None
         target = None
         for m in models:
@@ -370,10 +365,8 @@ class FrontierZeroScoreTests(unittest.TestCase):
             raw = pathlib.Path(tmp) / "models.json"
             agents_raw = pathlib.Path(tmp) / "coding-agents.json"
             page_path = pathlib.Path(tmp) / "frontier-models.html"
-            raw.write_bytes(
-                json.dumps(models, indent=1).encode("utf-8"))
-            agents_raw.write_bytes(
-                (PIPELINE_FIXTURES / "aa-raw-coding-agents.json").read_bytes())
+            raw.write_bytes(json.dumps(models, indent=1).encode("utf-8"))
+            agents_raw.write_bytes((PIPELINE_FIXTURES / "aa-raw-coding-agents.json").read_bytes())
             saved = (build.RAW, build.AGENTS_RAW, build.OUT)
             build.RAW, build.AGENTS_RAW, build.OUT = raw, agents_raw, page_path
             try:
@@ -388,8 +381,7 @@ class FrontierZeroScoreTests(unittest.TestCase):
             r'<tr><td>Intelligence Index</td><td class="name">'
             + re.escape(html_escape(name)) + r"</td>(.*?)</tr>")
         match = row_re.search(ftable)
-        self.assertIsNotNone(
-            match, f"no intelligence frontier row for the mutated model {name}")
+        self.assertIsNotNone(match, f"no intelligence frontier row for the mutated model {name}")
         assert match is not None
         self.assertIn('<td class="n">0.0</td>', match.group(1))
         self.assertIn('<td class="n">—</td>', match.group(1))
