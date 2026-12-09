@@ -191,11 +191,15 @@ capture's merge, dispute or look-back code, and whenever a page shows "held
 since" or the run prints the 7-day hold warning. In short:
 - **In-run**: the run's two leaderboard looks, 180 s apart, are fingerprinted
   (`generation_key`); two fingerprints, or one on different slug sets, hold both
-  generations in `genVariants`. Neither the detail route nor the GDPval-AA
-  evaluation route raises a dispute by itself, but a detail or evaluation read
-  matching neither disputed look joins no generation: it is withheld, and an
-  axis it leaves empty (parameters, agentic) holds the page until AA's routes
-  converge, unless another empty axis is unexplained (route evidence, below).
+  generations in `genVariants`. The detail and GDPval-AA evaluation reads each
+  match a look on the record ids both carry, never on the slug (the routes can
+  list different effort variants under one slug), and on the dispute-capable
+  fields both routes carry; no shared id is no match. Neither route raises a
+  dispute by itself, but a read matching neither disputed look joins no
+  generation: it is withheld, and an axis it leaves empty (parameters, agentic)
+  holds the page until AA's routes converge, unless another empty axis is
+  unexplained (route evidence, below). A quiet run joins both reads whatever
+  they match, and a detail read matching no look counts one more generation.
 - **Cross-run generation** (`--cross-run-lookback`, the refresh workflow's flag only: a hand run does not
   pass it; state in
   `data/aa-generation-state.json`): a remembered revisit holds both generations
@@ -259,7 +263,8 @@ workstation use the canonical CLI.
 
 `fetch_aa.py` exits nonzero — the signal to re-read AA by hand, never to retry
 or hand-fix JSON — when:
-- the flight payload or model schema changes shape, or the transport fails;
+- the flight payload or model schema changes shape (detail records sharing no
+  dispute-capable field with the leaderboard included), or the transport fails;
 - the methodology page's index composition cannot be read (`index_composition`):
   it needs an index-flagged catalog entry, one name, slug and positive
   percentage per evaluation, no duplicate slug or name, and weights summing to
