@@ -228,17 +228,17 @@ def _pair(cached_page, cached_data, fetch_html, flight_payload, user_agent, time
         page = fetch_html(cached_page, GDPVAL_URL)
     except OSError as exc:
         sys.exit(f"{GDPVAL_URL}: page read failed: {exc}")
-    manifest = _location(page, flight_payload)
-    if isinstance(manifest, list):  # the inline route reads no data file
-        return GDPVAL_URL, manifest
-    path = manifest["path"]
+    location = _location(page, flight_payload)
+    if isinstance(location, list):  # inline records: no data file to read
+        return GDPVAL_URL, location
+    path = location["path"]
     try:
         body = (pathlib.Path(cached_data).read_bytes() if cached_data else
                 fetch_http.fetch_bytes("https://artificialanalysis.ai" + path,
                                        {"User-Agent": user_agent}, timeout, sleep=sleep, window=window))
     except OSError as exc:
         sys.exit(f"{path}: data read failed: {exc}")
-    key = bytes.fromhex(manifest["key"])
+    key = bytes.fromhex(location["key"])
     nonce = hashlib.sha256(key).digest()[:12]
     try:
         return path, aa_aes_gcm.decrypt(key, nonce, body)
@@ -263,12 +263,12 @@ def _authenticated(cached_page, cached_data, fetch_html, flight_payload, user_ag
 
 def fetch(cached_page, cached_data, fetch_html, flight_payload, user_agent, timeout, sleep, window=None):
     """Read the evaluation records and their per-slug costs, decrypting a manifest's data file."""
-    path, compressed = _authenticated(cached_page, cached_data, fetch_html, flight_payload,
-                                      user_agent, timeout, sleep, window)
-    if isinstance(compressed, list):  # inline records, not a data file
-        return Evaluation(compressed, inline_costs(compressed, path), path)
+    path, content = _authenticated(cached_page, cached_data, fetch_html, flight_payload,
+                                   user_agent, timeout, sleep, window)
+    if isinstance(content, list):  # inline records, not compressed bytes
+        return Evaluation(content, inline_costs(content, path), path)
     try:
-        decoded = gzip.decompress(compressed)
+        decoded = gzip.decompress(content)
     except (OSError, EOFError, zlib.error) as exc:
         sys.exit(f"{path}: gzip decompression failed: {exc}")
     try:
