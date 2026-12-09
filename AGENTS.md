@@ -151,8 +151,10 @@ read once, not re-read.
   models than the page prices; a data-file row without an `id` prices nothing.
 - A quiet run joins the costs whatever generation the evaluation read is. A
   disputed run joins them only to each look whose generation the evaluation
-  records match, on the ids and the dispute-capable fields both routes carry;
-  matching neither look joins no cost and counts one more in-run generation.
+  records match, on the ids and the dispute-capable fields both routes carry
+  (a look sharing no id with them, one whose records carry none included,
+  matches nothing); matching neither look joins no cost and counts one more
+  in-run generation.
   The inline records carry one dispute-capable field, `intelligenceIndex`, so
   a look whose generation differs from theirs only in other fields matches
   them too. When a disputed run's read matches neither look, the agentic axis
