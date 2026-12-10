@@ -156,23 +156,26 @@ read once, not re-read.
   under one slug, and the evaluation page can carry a different variant than
   the leaderboard or detail record with that slug, so only the id pairs a cost
   with the variant whose Elo it is plotted against. A model whose own variant
-  the page gives no cost has none, even when another variant under its slug
-  has one, and stays off the agentic axis, which can therefore carry fewer
-  models than the page prices; a data-file row without an `id` prices nothing,
-  and one whose `id` is neither a string nor null refuses. The join, the
-  uniqueness check, the generation match, the detail fill and the look-back
-  carry read `id` alike (`build.record_id`): AA's `""` and `"$undefined"`
-  markers are no `id`, so two records AA served without one never pair. The
-  carry also skips a record whose slug this run's detail read lists under
-  another `id` or none, and one whose name names an effort word
-  (`build.split_effort`) that the previous record's `effort` contradicts by
-  being present and anything but a mapping whose `slug` is that word (an
-  absent `effort` is no evidence): in both, the old slug pairing wrote another
-  variant's values into the committed capture under the record's own `id`.
-  A leaderboard record takes a cost only by the `id` it carries itself, so a
-  record the leaderboard serves without an `id` gets no cost; the detail fill
-  pairs by that same `id` and never supplies one. A detail-only record joins
-  by its own detail `id`.
+  the page gives no cost has none, even when another variant under its slug has
+  one, and stays off the agentic axis, which can therefore carry fewer models
+  than the page prices; a data-file row without an `id` prices nothing, and one
+  whose `id` is neither a string nor null refuses. The join, the uniqueness
+  check, the generation match, the detail fill and the look-back carry read
+  `id` alike (`build.record_id`): AA's `""` and `"$undefined"` markers are no
+  `id`, so two records AA served without one never pair. The carry also skips a
+  record whose slug this run's detail read lists under another `id` or none,
+  since the old slug pairing wrote that variant's values into the committed
+  capture under the record's own `id`. It also skips a record whose name, or
+  `shortName` without one, names an effort word (`build.split_effort`) while
+  the previous record's `effort` is present and not a mapping whose `slug` is
+  that word. A mapping with another `slug` marks that record's values as
+  another variant's (AA served each effort-named record with its own word's
+  mapping, 42 of 42 when measured); any other shape (null, a string, a mapping
+  without `slug`) is refused fail-closed by choice, not as proof. An absent
+  `effort` is no evidence and takes the carry. A leaderboard record takes a
+  cost only by the `id` it carries itself, so a record the leaderboard serves
+  without an `id` gets no cost; the detail fill pairs by that same `id` and
+  never supplies one. A detail-only record joins by its own detail `id`.
 - A quiet run joins the costs whatever generation the evaluation read is. A
   disputed run joins them only to each look whose generation the evaluation
   records match, on the ids and the dispute-capable fields both routes carry

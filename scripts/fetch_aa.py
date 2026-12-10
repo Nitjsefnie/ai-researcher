@@ -825,8 +825,8 @@ def carry_detail_fills(models, prev_records, universe, detail=()):
     """Fill withheld detail keys after every generation/presence decision,
     from the previous record with the same record_id (issue #520), never into
     one whose slug `detail` lists under another id or none, or whose name's
-    effort word the previous `effort` contradicts: slug pairing wrote other
-    variants' values there.
+    effort word the previous `effort` contradicts (a malformed one too, by
+    choice): slug pairing may have written other variants' values there.
 
     Current values win via merge_captures and its SUM_TOLERANCE guard on a
     carried breakdown under the current total (issue #303). A leaderboard
@@ -846,8 +846,8 @@ def carry_detail_fills(models, prev_records, universe, detail=()):
         extra = {k: v for k, v in previous[ident].items()
                  if k not in SYNTHETIC_FIELDS and (k not in universe or (
                      k == "intelligenceIndexCostPerTask" and k in record))}
-        # The cost key may already carry a total; its missing nested parts
-        # fill too, under merge_captures' breakdown-vs-total guard.
+        # A current total takes its missing breakdown too, under
+        # merge_captures' sum guard.
         extra["id"] = ident
         merged = merge_captures([record], [extra])[0]
         carried = sorted(k for k in extra
