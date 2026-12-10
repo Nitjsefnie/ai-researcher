@@ -1097,8 +1097,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
 
     cross_run = CrossRun([], [])
     if prev_records:
-        models, cross_run = cross_run_presence_merge(models, prev_records,
-                                                     run_corpora)
+        models, cross_run = cross_run_presence_merge(models, prev_records, run_corpora)
         disputed = disputed or bool(cross_run.dropped or cross_run.readded)
     revisit_action = None
     rendering_hold = False
@@ -1111,13 +1110,10 @@ def capture(cached_base: str | None, cached_detail: str | None,
             disputed = True
     if prev_records is not None:
         # A hold freezes rendered speeds, including canonical absence.
-        models = carry_detail_fills(
-            models, prev_records,
-            universe | HELD_SPEED_FIELDS if rendering_hold else universe, detail)
+        models = carry_detail_fills(models, prev_records, universe | HELD_SPEED_FIELDS if rendering_hold else universe, detail)
     return Capture(models, host, index.version, generations, disputed, cross_run,
                    revisit_action,
-                   detail_withheld=withheld[0],
-                   evaluation_withheld=withheld[1],
+                   detail_withheld=withheld[0], evaluation_withheld=withheld[1],
                    fetched=fetched, composition=tuple(index.composition), cited=tuple(cited))
 
 
