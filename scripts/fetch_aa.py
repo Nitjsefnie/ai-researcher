@@ -825,19 +825,19 @@ def carry_detail_fills(models, prev_records, universe, detail=()):
     """Fill withheld detail keys after every generation/presence decision,
     from the previous record with the same record_id (issue #520), never into
     one whose slug `detail` lists under another id or none, or whose name's
-    effort word that record's `effort` contradicts: slug pairing wrote other
+    effort word the previous `effort` contradicts: slug pairing wrote other
     variants' values there.
 
-    Current values win via merge_captures, with its SUM_TOLERANCE guard on a
-    carried breakdown under the current total (issue #303). Leaderboard-key
-    absences stay serving movement, never old fills.
+    Current values win via merge_captures and its SUM_TOLERANCE guard on a
+    carried breakdown under the current total (issue #303). A leaderboard
+    key's absence stays serving movement.
     """
     previous = {record_id(r): r for r in prev_records if isinstance(r, dict)}
     listed = [(d.get("slug"), record_id(d)) for d in detail]
     out = []
     for record in models:
-        ident, word = record_id(record), split_effort(record.get("name") or "")[1]
-        effort = previous.get(ident, {}).get("effort", {"slug": word})
+        ident, word = record_id(record), split_effort(record.get("name") or record.get("shortName") or "")[1]
+        effort = previous.get(ident, {}).get("effort", {"slug": word})  # absent: no evidence
         if ident is None or ident not in previous or any(
                 slug == record.get("slug") and other != ident for slug, other in listed) or (
                 word and not (isinstance(effort, dict) and effort.get("slug") == word)):
@@ -847,7 +847,7 @@ def carry_detail_fills(models, prev_records, universe, detail=()):
                  if k not in SYNTHETIC_FIELDS and (k not in universe or (
                      k == "intelligenceIndexCostPerTask" and k in record))}
         # The cost key may already carry a total; its missing nested parts
-        # are fills too, under merge_captures' breakdown-vs-total guard.
+        # fill too, under merge_captures' breakdown-vs-total guard.
         extra["id"] = ident
         merged = merge_captures([record], [extra])[0]
         carried = sorted(k for k in extra
