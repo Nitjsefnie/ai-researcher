@@ -164,8 +164,11 @@ read once, not re-read.
   carry read `id` alike (`build.record_id`): AA's `""` and `"$undefined"`
   markers are no `id`, so two records AA served without one never pair. The
   carry also skips a record whose slug this run's detail read lists under
-  another `id` or none: the old slug pairing wrote that variant's values into
-  the committed capture under the record's own `id`.
+  another `id` or none, and one whose name names an effort word
+  (`build.split_effort`) that the previous record's `effort` contradicts, by
+  being anything but a mapping whose `slug` is that word: in both, the old slug
+  pairing wrote another variant's values into the committed capture under the
+  record's own `id`.
   A leaderboard record takes a cost only by the `id` it carries itself, so a
   record the leaderboard serves without an `id` gets no cost; the detail fill
   pairs by that same `id` and never supplies one. A detail-only record joins
