@@ -181,6 +181,19 @@ def test_a_slug_the_detail_read_lists_under_another_id_takes_no_carry(previous_s
     assert got == [id_variant("a-low", parameters=27, carriedDetailFills=["parameters"]) if carried else id_variant("a-low")]
 
 
+@pytest.mark.parametrize("name,previous,carried", [
+    ("X (Low)", {"effort": {"slug": "high"}}, False), ("X (Low)", {"effort": {"slug": "low"}}, True), ("X (Low)", {"effort": {"slug": "high"}, "name": "X (High)"}, False),
+    ("X (Low)", {"name": "X (High)"}, True), ("X (Low)", {}, True), ("X", {"effort": {"slug": "high"}}, True), (None, {"effort": {"slug": "high"}}, True),
+    ("X (Low)", {"effort": None}, False), ("X (Low)", {"effort": "low"}, False), ("X (Low)", {"effort": {"label": "low", "level": 10}}, False),
+    ("X (Low)", {"effort": {"slug": "low", "label": "high", "level": 40}}, True)])
+def test_a_previous_effort_contradicting_the_name_takes_no_carry(name, previous, carried):
+    """The slug pairing (#520) also wrote another variant's `effort`; one that is not a mapping whose slug is the name's effort word is that variant's."""
+    record = id_variant("a-low", **({} if name is None else {"name": name}))
+    fills = {k: v for k, v in previous.items() if k != "name"} | {"licenseName": "MIT"}
+    got = fetch_aa.carry_detail_fills([record], [id_variant("a-low", licenseName="MIT", **previous)], {"slug", "id", "name"})
+    assert got == [dict(record, **fills, carriedDetailFills=sorted(fills)) if carried else record]
+
+
 @pytest.mark.parametrize("detail_id,carried", [("current-max-id", False), ("current-id", True)])
 def test_capture_hands_the_carry_its_detail_read(tmp_path, monkeypatch, detail_id, carried):
     """The previous capture's current-id record holds sizeClass; the detail read lists "current" under detail_id."""
