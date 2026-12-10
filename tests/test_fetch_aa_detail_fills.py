@@ -249,8 +249,7 @@ def test_fill_runs_after_decisions_without_mutating_their_corpora(tmp_path, monk
         other[1]["intelligenceIndex"] = 52
         state["remembered"].append(fetch_aa.revisit_key(other))
         state["held"] = {"since": fetch_aa._today().isoformat(), "generations": {  # pylint: disable=protected-access
-            fetch_aa.revisit_key(sparse): fetch_aa.held_records(sparse),
-            fetch_aa.revisit_key(other): fetch_aa.held_records(other)}}
+            fetch_aa.revisit_key(sparse): fetch_aa.held_records(sparse), fetch_aa.revisit_key(other): fetch_aa.held_records(other)}}
     before_state = copy.deepcopy(state)
     observed = []
     presence = fetch_aa.cross_run_presence_merge
@@ -283,14 +282,10 @@ def test_historical_parameter_time_and_frontier_loss_is_restored():
     previous = {"slug": "glm-5-3-flash", "id": "glm-5-3-flash-id", "name": "GLM-5.3-Flash", "intelligenceIndex": 41.807466113455,
                 "intelligenceIndexCostPerTask": {
                     "cost": {"total": 0.2835948232103717}, "evaluations": [
-                        {"slug": "aa-briefcase", "weightedCostPerTask": 0.14759783137736707},
-                        {"slug": "gdpval-aa", "weightedCostPerTask": 0.0335808784225709},
-                        {"slug": "automationbench-aa", "weightedCostPerTask": 0.0016171765955884324},
-                        {"slug": "terminalbench-4-1", "weightedCostPerTask": 0.08891509918482425},
-                        {"slug": "scicode", "weightedCostPerTask": 0.0013985710069444445},
-                        {"slug": "humanitys-last-exam", "weightedCostPerTask": 0.002165517108433735},
-                        {"slug": "gdp-pdf", "weightedCostPerTask": 0.0031873035500000002},
-                        {"slug": "critpt", "weightedCostPerTask": 0.004199942857142857},
+                        {"slug": "aa-briefcase", "weightedCostPerTask": 0.14759783137736707}, {"slug": "gdpval-aa", "weightedCostPerTask": 0.0335808784225709},
+                        {"slug": "automationbench-aa", "weightedCostPerTask": 0.0016171765955884324}, {"slug": "terminalbench-4-1", "weightedCostPerTask": 0.08891509918482425},
+                        {"slug": "scicode", "weightedCostPerTask": 0.0013985710069444445}, {"slug": "humanitys-last-exam", "weightedCostPerTask": 0.002165517108433735},
+                        {"slug": "gdp-pdf", "weightedCostPerTask": 0.0031873035500000002}, {"slug": "critpt", "weightedCostPerTask": 0.004199942857142857},
                         {"slug": "omniscience", "weightedCostPerTask": 8.973728249999998e-05},
                         {"slug": "artificial-analysis-long-context-reasoning", "weightedCostPerTask": 0.0008427658249999999}]},
                 "price1mInputTokens": 0.15, "price1mOutputTokens": 0.5, "contextWindowTokens": 1000000, "parameters": 320,
