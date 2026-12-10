@@ -275,11 +275,9 @@ def test_fill_runs_after_decisions_without_mutating_their_corpora(tmp_path, monk
 def test_historical_parameter_time_and_frontier_loss_is_restored():
     # GLM-5.3-Flash's recorded projection, 12b3827 -> da86f07. Keep both
     # sides inline so CI needs neither historical git objects nor AA access.
-    previous = {"slug": "glm-5-3-flash", "id": "glm-5-3-flash-id", "name": "GLM-5.3-Flash",
-                "intelligenceIndex": 41.807466113455,
+    previous = {"slug": "glm-5-3-flash", "id": "glm-5-3-flash-id", "name": "GLM-5.3-Flash", "intelligenceIndex": 41.807466113455,
                 "intelligenceIndexCostPerTask": {
-                    "cost": {"total": 0.2835948232103717},
-                    "evaluations": [
+                    "cost": {"total": 0.2835948232103717}, "evaluations": [
                         {"slug": "aa-briefcase", "weightedCostPerTask": 0.14759783137736707},
                         {"slug": "gdpval-aa", "weightedCostPerTask": 0.0335808784225709},
                         {"slug": "automationbench-aa", "weightedCostPerTask": 0.0016171765955884324},
@@ -290,16 +288,10 @@ def test_historical_parameter_time_and_frontier_loss_is_restored():
                         {"slug": "critpt", "weightedCostPerTask": 0.004199942857142857},
                         {"slug": "omniscience", "weightedCostPerTask": 8.973728249999998e-05},
                         {"slug": "artificial-analysis-long-context-reasoning", "weightedCostPerTask": 0.0008427658249999999}]},
-                "price1mInputTokens": 0.15, "price1mOutputTokens": 0.5,
-                "contextWindowTokens": 1000000, "parameters": 320,
-                "sizeClass": "large", "licenseName": "MIT",
-                "releaseDate": "2026-08-26",
-                "intelligenceIndexTimePerTask": 682.013767232941}
-    degraded = {"slug": "glm-5-3-flash", "id": "glm-5-3-flash-id", "name": "GLM-5.3-Flash",
-                "intelligenceIndex": 41.807466113455,
-                "intelligenceIndexCostPerTask": 0.2835948232103717,
-                "price1mInputTokens": 0.15, "price1mOutputTokens": 0.5,
-                "contextWindowTokens": 1000000}
+                "price1mInputTokens": 0.15, "price1mOutputTokens": 0.5, "contextWindowTokens": 1000000, "parameters": 320,
+                "sizeClass": "large", "licenseName": "MIT", "releaseDate": "2026-08-26", "intelligenceIndexTimePerTask": 682.013767232941}
+    degraded = {"slug": "glm-5-3-flash", "id": "glm-5-3-flash-id", "name": "GLM-5.3-Flash", "intelligenceIndex": 41.807466113455,
+                "intelligenceIndexCostPerTask": 0.2835948232103717, "price1mInputTokens": 0.15, "price1mOutputTokens": 0.5, "contextWindowTokens": 1000000}
     assert build.metric_of(build.build_rows([degraded])[0], "parameters") is None
     restored = fetch_aa.carry_detail_fills([degraded], [previous], set(degraded))
     assert {k: v for k, v in restored[0].items() if k != "carriedDetailFills"} == previous
@@ -320,10 +312,8 @@ class CarriedBreakdownSlugTests(unittest.TestCase):
         # what this run fetched, so the carried record cannot red the hour.
         host = {"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}
         departed = {"slug": "departed-model", "intelligenceIndex": 40,
-                    "intelligenceIndexCostPerTask": {
-                        "cost": {"total": 1.0}, "evaluations": [
-                            {"slug": "scicode", "weightedCostPerTask": 0.6},
-                            {"slug": "humanitys-last-exam", "weightedCostPerTask": 0.4}]}}
+                    "intelligenceIndexCostPerTask": {"cost": {"total": 1.0}, "evaluations": [
+                        {"slug": "scicode", "weightedCostPerTask": 0.6}, {"slug": "humanitys-last-exam", "weightedCostPerTask": 0.4}]}}
         prev = json.dumps([host, detail_record(), departed], indent=1)
 
         _stdout, out_text, exit_exc = self.run_main(["fetch_aa.py", "--cross-run-lookback"], prev_text=prev)
@@ -347,8 +337,7 @@ class CarriedBreakdownSlugTests(unittest.TestCase):
     def test_a_detail_only_breakdown_off_the_composition_still_exits(self):
         # A model only the detail route lists is part of this run's fetch.
         stale = {"slug": "detail-only-model", "intelligenceIndex": 40,
-                 "intelligenceIndexCostPerTask": {"cost": {"total": 0.75}, "evaluations": [
-                     {"slug": "scicode", "weightedCostPerTask": 0.75}]}}
+                 "intelligenceIndexCostPerTask": {"cost": {"total": 0.75}, "evaluations": [{"slug": "scicode", "weightedCostPerTask": 0.75}]}}
         prev = json.dumps([{"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}, detail_record()], indent=1)
 
         _stdout, out_text, exit_exc = self.run_main(["fetch_aa.py", "--cross-run-lookback"], prev_text=prev, detail_extra=[stale])
@@ -424,10 +413,8 @@ class TestGenerationRevisitSpeeds(unittest.TestCase):
             # speeds from its predecessor; the hold freezes that result.
             expected = first if record["intelligenceIndex"] == self.FIRST else {**first, **second}
             self.assertEqual({k: v for k, v in record.items() if k in fetch_aa.NEVER_RED_FIELDS}, expected)
-        captured = fetch_aa.capture(str(self.harness.root / "base.html"),
-                                    str(self.harness.root / "detail.html"),
-                                    str(self.harness.root / "methodology.html"),
-                                    current, self.harness.state())
+        captured = fetch_aa.capture(str(self.harness.root / "base.html"), str(self.harness.root / "detail.html"),
+                                    str(self.harness.root / "methodology.html"), current, self.harness.state())
         self.assertEqual(captured.generations, 1)
         self.assertTrue(captured.disputed)
 
