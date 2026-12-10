@@ -182,19 +182,19 @@ def test_a_slug_the_detail_read_lists_under_another_id_takes_no_carry(previous_s
 
 
 @pytest.mark.parametrize("current,previous,carried", [
-    ({"name": "X (Low)"}, {"effort": {"slug": "high"}}, False), ({"name": "X (Low)"}, {"effort": {"slug": "low"}}, True),
+    ({"name": "X (Low)"}, {"effort": {"slug": "high"}}, False), ({"name": "X (Low)"}, {"effort": {"slug": "low"}}, True), ({"name": None}, {"effort": {"slug": "high"}}, True),
     ({"name": "X (Low)"}, {"effort": {"slug": "high"}, "name": "X (High)"}, False), ({"name": "X (Low)"}, {"name": "X (High)"}, True), ({"name": "X (Low)"}, {}, True),
     ({"name": "X"}, {"effort": {"slug": "high"}}, True), ({}, {"effort": {"slug": "high"}}, True), ({"name": "X (Low)"}, {"effort": None}, False),
     ({"name": "X (Low)"}, {"effort": "low"}, False), ({"name": "X (Low)"}, {"effort": {"label": "low", "level": 10}}, False),
     ({"name": "X (Low)"}, {"effort": {"slug": "low", "label": "high", "level": 40}}, True), ({"name": "X (Low)", "effort": {"slug": "low"}}, {"effort": {"slug": "high"}}, False),
-    ({"name": "X (Xhigh)"}, {"effort": {"slug": "high"}}, False), ({"name": None}, {"effort": {"slug": "high"}}, True),
+    ({"name": "X (Xhigh)"}, {"effort": {"slug": "high"}}, False), ({"name": "X", "shortName": "X (Low)"}, {"effort": {"slug": "high"}}, True),
     ({"name": None, "shortName": "X (Low)"}, {"effort": {"slug": "high"}}, False), ({"name": "X (Low)", "shortName": "X (High)"}, {"effort": {"slug": "low"}}, True)])
 def test_a_previous_effort_contradicting_the_name_takes_no_carry(current, previous, carried):
     """The slug pairing (#520) also wrote another variant's `effort`: the previous record's, unless a mapping whose slug is the effort word of
-    the current name (or shortName). A sibling variant under the slug comes first, so only the id finds that record."""
+    the current name (or shortName). Sibling variants under the slug come first and last, so only the id finds that record."""
     record = id_variant("a-low", **current)
     fills = {k: v for k, v in previous.items() if k != "name"} | {"licenseName": "MIT"}
-    prior = [id_variant("a-max", effort={"slug": "max"}, licenseName="Other"), id_variant("a-low", licenseName="MIT", **previous)]
+    prior = [id_variant("a-max", effort={"slug": "max"}), id_variant("a-low", licenseName="MIT", **previous), id_variant("a-high", effort={"slug": "high"})]
     got = fetch_aa.carry_detail_fills([record], prior, {"slug", "id", "name"})
     assert got == [dict(record, **fills, carriedDetailFills=sorted(fills)) if carried else record]
 
