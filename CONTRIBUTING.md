@@ -443,22 +443,25 @@ route; nothing rendered it.
 run's detail route > the previous committed capture's carried detail fill.
 - A final pass, after every in-run, presence and revisit decision, fills absent
   detail keys from the previous record with the same record `id`, never the
-  slug, which can name another variant there. A record with no `id` takes
-  none. Neither does one whose slug this run's detail read lists under another
-  `id` or none: the slug pairing wrote that variant's values into the previous
+  slug, which can name another variant there. A record with no `id` takes none.
+  Neither does one whose slug this run's detail read lists under another `id`
+  or none: the slug pairing wrote that variant's values into the previous
   capture under this record's `id` (issue #520). Nor does one whose name, or
   `shortName` without one, names an effort word (`build.split_effort`) while
   the previous record has an `effort` that is not a mapping whose `slug` is
-  that word: the leaderboard serves no `effort`, and AA's detail route served
-  every effort-named record with that mapping when measured (42 of 42), so
-  such an `effort`, and the values the slug pairing wrote beside it, came from
-  another variant. A name naming no effort, or a previous record without
-  `effort`, is no evidence and takes the carry. Known limitation: a matching
-  `effort` proves only the effort word, not the variant, and a missing one
-  proves nothing, so values from a variant that shares the word and differs in
-  another name component (such as `Default Fallback`), or from any variant
-  where `effort` is missing, still carry. The pass changes neither decision
-  inputs nor `run_corpora`.
+  that word. A mapping with another `slug` is measured evidence: the
+  leaderboard serves no `effort`, and AA's detail route served every
+  effort-named record with a mapping whose `slug` is its own word when measured
+  (42 of 42), so that `effort`, and the values the slug pairing wrote beside
+  it, came from another variant. Any other present shape (null, a string, a
+  mapping without `slug`) was never measured; it is refused fail-closed by
+  choice, not as proof of another variant. A name naming no effort, or a
+  previous record without `effort`, is no evidence and takes the carry. Known
+  limitation: a matching `effort` proves only the effort word, not the variant,
+  and a missing one proves nothing, so values from a variant that shares the
+  word and differs in another name component (such as `Default Fallback`), or
+  from any variant where `effort` is missing, still carry. The pass changes
+  neither decision inputs nor `run_corpora`.
 - A key in this run's leaderboard universe stays absent when the current record
   lacks it (serving movement, owned by the dispute layers). Present values,
   including null and `$undefined`, keep precedence.
