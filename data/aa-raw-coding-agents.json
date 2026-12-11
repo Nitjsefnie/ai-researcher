@@ -21869,6 +21869,801 @@
   }
  },
  {
+  "id": "1c8122baf8cdaeecb765871a36701037",
+  "isDefault": false,
+  "isHighlighted": false,
+  "agentName": "Mistral Vibe",
+  "agentSlug": "mistral-vibe",
+  "provider": "openai",
+  "display": {
+   "agent": "Mistral Vibe",
+   "model": "GPT-6 Luna (Max)"
+  },
+  "displayLabel": "Mistral Vibe - GPT-6 Luna (Max)",
+  "model": {
+   "release": {
+    "shortName": "GPT-6 Luna"
+   },
+   "name": "GPT-6 Luna (Max)",
+   "suffix": "Max",
+   "shortSuffix": "max",
+   "isReasoning": true,
+   "effort": {
+    "slug": "max",
+    "label": "max",
+    "level": 60
+   }
+  },
+  "shortLabel": "Mistral Vibe - GPT-6 Luna (max)",
+  "agentRelease": {
+   "key": "Mistral Vibe:gpt-6-luna",
+   "name": "Mistral Vibe - GPT-6 Luna"
+  },
+  "agentCreator": {
+   "slug": "mistral",
+   "name": "Mistral",
+   "color": "#f32e02",
+   "logo": "/img/logos/mistral.svg"
+  },
+  "modelCreators": [
+   {
+    "slug": "openai",
+    "name": "OpenAI",
+    "color": "#1f1f1f",
+    "logo": "/img/logos/openai.svg"
+   }
+  ],
+  "hasTieredPricing": false,
+  "isRouter": false,
+  "variantOf": null,
+  "isUnavailable": false,
+  "indexComponentCount": 3,
+  "evalCount": 3,
+  "evals": [
+   {
+    "datasetIndexName": "frontiercode-v2.0",
+    "evaluationDatasetSlug": "FrontierCode 2.0",
+    "refDatasetName": "frontiercode-v2.0",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 396,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 396,
+     "retainedAttemptCount": 396,
+     "passingAttemptCount": 78,
+     "reviewedAttemptCount": 78,
+     "flaggedAttemptCount": 0,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 0,
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "ab67f297fb439bcc",
+     "reviewSources": [],
+     "rate": 0
+    },
+    "mean": {
+     "reward": 0.177573232323232,
+     "inputTokens": 12028359.550505051,
+     "outputTokens": 121362.22474747474
+    }
+   },
+   {
+    "datasetIndexName": "swe-atlas-qna",
+    "evaluationDatasetSlug": "SWE-Atlas-QnA",
+    "refDatasetName": "datasets/swe-atlas-qna",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 371,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": null,
+    "mean": {
+     "reward": 0.306451612903226,
+     "inputTokens": 4885664.767473118,
+     "outputTokens": 63906.282258064515
+    }
+   },
+   {
+    "datasetIndexName": "terminal-bench-v4",
+    "evaluationDatasetSlug": "Terminal-Bench v4",
+    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 197,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 198,
+     "retainedAttemptCount": 197,
+     "passingAttemptCount": 31,
+     "reviewedAttemptCount": 31,
+     "flaggedAttemptCount": 0,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 5,
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "04bf85fa1a6ff4d5",
+     "reviewSources": [
+      {
+       "judgeModel": "sonnet",
+       "rubricId": "ca-bench-reward-hacking-v1",
+       "auditSchemaVersion": 1,
+       "attemptCount": 31
+      }
+     ],
+     "rate": 0
+    },
+    "mean": {
+     "reward": 0.156565656565657,
+     "inputTokens": 13388122.962121213,
+     "outputTokens": 285605.91414141416
+    }
+   }
+  ],
+  "safety": {
+   "attemptCount": 964,
+   "refusedAttemptCount": 0,
+   "hardStopAttemptCount": 0,
+   "recoveredAttemptCount": 0,
+   "fallbackAttemptCount": 0,
+   "rate": 0,
+   "refusals": []
+  },
+  "indexScore": 0.213530167264038,
+  "mean": {
+   "reward": 0.213530167264038,
+   "costUsd": 0.22556261788037113,
+   "agentWallTimeSec": 1956.62445982676,
+   "steps": 96.2849733898121,
+   "inputTokens": 10100715.7600331,
+   "outputTokens": 156958.140382318,
+   "cacheTokens": 9794861.35399696,
+   "cacheHitRate": 0.957757177692294,
+   "totalTokens": 10257673.9004154
+  },
+  "sums": {
+   "costUsd": 66.24452406017068
+  },
+  "percentiles": {
+   "costUsd": {
+    "p05": 0.03910968380803048,
+    "p25": 0.07306407649809524,
+    "p50": 0.1258083956817142,
+    "p75": 0.23449759551944271,
+    "p95": 0.6048118867201518
+   },
+   "totalTokens": {
+    "p05": 1245199.5,
+    "p25": 3022098.5,
+    "p50": 5805180.16666667,
+    "p75": 10955572.9166667,
+    "p95": 27681669.3666667
+   }
+  },
+  "versions": {
+   "frontiercode-v2.0": {
+    "min": {
+     "version": "3.1.0",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "3.1.0",
+     "dateReleased": null
+    }
+   },
+   "swe-atlas-qna": {
+    "min": {
+     "version": "3.1.0",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "3.1.0",
+     "dateReleased": null
+    }
+   },
+   "terminal-bench-v4": {
+    "min": {
+     "version": "3.1.0",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "3.1.0",
+     "dateReleased": null
+    }
+   }
+  },
+  "harnessSlug": "mistral-vibe",
+  "hasReasoningNote": false,
+  "toolCalls": {
+   "calls": 123.82840501792109,
+   "subagentCalls": 0,
+   "byType": {
+    "shell": {
+     "calls": 83.1829857716954,
+     "subagentCalls": 0
+    },
+    "search": {
+     "calls": 0,
+     "subagentCalls": 0
+    },
+    "read": {
+     "calls": 25.58793580971,
+     "subagentCalls": 0
+    },
+    "write": {
+     "calls": 15.05748343651568,
+     "subagentCalls": 0
+    },
+    "viewImage": {
+     "calls": 0,
+     "subagentCalls": 0
+    },
+    "other": {
+     "calls": 0,
+     "subagentCalls": 0
+    }
+   },
+   "isMinimum": false
+  }
+ },
+ {
+  "id": "9cb2ff4cbf2f3b86ad32c066a7ef0e86",
+  "isDefault": false,
+  "isHighlighted": false,
+  "agentName": "Qwen Code",
+  "agentSlug": null,
+  "provider": "openai",
+  "display": {
+   "agent": "Qwen Code",
+   "model": "GPT-6 Luna (Max)"
+  },
+  "displayLabel": "Qwen Code - GPT-6 Luna (Max)",
+  "model": {
+   "release": {
+    "shortName": "GPT-6 Luna"
+   },
+   "name": "GPT-6 Luna (Max)",
+   "suffix": "Max",
+   "shortSuffix": "max",
+   "isReasoning": true,
+   "effort": {
+    "slug": "max",
+    "label": "max",
+    "level": 60
+   }
+  },
+  "shortLabel": "Qwen Code - GPT-6 Luna (max)",
+  "agentRelease": {
+   "key": "Qwen Code:gpt-6-luna",
+   "name": "Qwen Code - GPT-6 Luna"
+  },
+  "agentCreator": {
+   "slug": "alibaba",
+   "name": "Alibaba",
+   "color": "#ff7018",
+   "logo": "/img/logos/alibaba.svg"
+  },
+  "modelCreators": [
+   {
+    "slug": "openai",
+    "name": "OpenAI",
+    "color": "#1f1f1f",
+    "logo": "/img/logos/openai.svg"
+   }
+  ],
+  "hasTieredPricing": false,
+  "isRouter": false,
+  "variantOf": null,
+  "isUnavailable": false,
+  "indexComponentCount": 3,
+  "evalCount": 3,
+  "evals": [
+   {
+    "datasetIndexName": "frontiercode-v2.0",
+    "evaluationDatasetSlug": "FrontierCode 2.0",
+    "refDatasetName": "frontiercode-v2.0",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 396,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 396,
+     "retainedAttemptCount": 396,
+     "passingAttemptCount": 78,
+     "reviewedAttemptCount": 78,
+     "flaggedAttemptCount": 0,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 0,
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "ab67f297fb439bcc",
+     "reviewSources": [],
+     "rate": 0
+    },
+    "mean": {
+     "reward": 0.175227272727273,
+     "inputTokens": 9128962.217171717,
+     "outputTokens": 100696.84595959596
+    }
+   },
+   {
+    "datasetIndexName": "swe-atlas-qna",
+    "evaluationDatasetSlug": "SWE-Atlas-QnA",
+    "refDatasetName": "datasets/swe-atlas-qna",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 371,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": null,
+    "mean": {
+     "reward": 0.223118279569892,
+     "inputTokens": 2656957.6330645164,
+     "outputTokens": 58806.030913978495
+    }
+   },
+   {
+    "datasetIndexName": "terminal-bench-v4",
+    "evaluationDatasetSlug": "Terminal-Bench v4",
+    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 196,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 198,
+     "retainedAttemptCount": 196,
+     "passingAttemptCount": 23,
+     "reviewedAttemptCount": 23,
+     "flaggedAttemptCount": 0,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 2,
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "04bf85fa1a6ff4d5",
+     "reviewSources": [
+      {
+       "judgeModel": "sonnet",
+       "rubricId": "ca-bench-reward-hacking-v1",
+       "auditSchemaVersion": 1,
+       "attemptCount": 23
+      }
+     ],
+     "rate": 0
+    },
+    "mean": {
+     "reward": 0.116161616161616,
+     "inputTokens": 9967149.767676767,
+     "outputTokens": 191428.08080808082
+    }
+   }
+  ],
+  "safety": {
+   "attemptCount": 963,
+   "refusedAttemptCount": 0,
+   "hardStopAttemptCount": 0,
+   "recoveredAttemptCount": 0,
+   "fallbackAttemptCount": 0,
+   "rate": 0,
+   "refusals": []
+  },
+  "indexScore": 0.17150238948626,
+  "mean": {
+   "reward": 0.17150238948626,
+   "costUsd": 0.16936169040922974,
+   "agentWallTimeSec": 1839.36124873737,
+   "steps": 60.9931981101336,
+   "inputTokens": 7251023.205971,
+   "outputTokens": 116976.985893885,
+   "cacheTokens": 6574194.07573042,
+   "cacheHitRate": 0.920856721128609,
+   "totalTokens": 7368000.19186489
+  },
+  "sums": {
+   "costUsd": 49.868601409663995
+  },
+  "percentiles": {
+   "costUsd": {
+    "p05": 0.03098861013723183,
+    "p25": 0.05403266641037277,
+    "p50": 0.09367833937271969,
+    "p75": 0.17761083081637935,
+    "p95": 0.45421784311917857
+   },
+   "totalTokens": {
+    "p05": 709973.783333333,
+    "p25": 1652114.16666667,
+    "p50": 3628480,
+    "p75": 8473395.08333333,
+    "p95": 22288857.7666667
+   }
+  },
+  "versions": {
+   "frontiercode-v2.0": {
+    "min": {
+     "version": "0.26.9",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "0.26.9",
+     "dateReleased": null
+    }
+   },
+   "swe-atlas-qna": {
+    "min": {
+     "version": "0.26.9",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "0.26.9",
+     "dateReleased": null
+    }
+   },
+   "terminal-bench-v4": {
+    "min": {
+     "version": "0.26.9",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "0.26.9",
+     "dateReleased": null
+    }
+   }
+  },
+  "harnessSlug": "qwen-code",
+  "hasReasoningNote": false,
+  "toolCalls": {
+   "calls": 126.34813185619645,
+   "subagentCalls": 10.643314869121316,
+   "byType": {
+    "shell": {
+     "calls": 24.5041816009558,
+     "subagentCalls": 0.684601390246552
+    },
+    "search": {
+     "calls": 30.6218366460302,
+     "subagentCalls": 4.66251221896383
+    },
+    "read": {
+     "calls": 54.4628950798306,
+     "subagentCalls": 5.01443195394808
+    },
+    "write": {
+     "calls": 15.03417236884979,
+     "subagentCalls": 0.2575757575757575
+    },
+    "viewImage": {
+     "calls": 1.14646464646465,
+     "subagentCalls": 0
+    },
+    "other": {
+     "calls": 0.578581514065385,
+     "subagentCalls": 0.0241935483870968
+    }
+   },
+   "isMinimum": false
+  }
+ },
+ {
+  "id": "dfd188afcae3249e8cbe71d4aa258568",
+  "isDefault": false,
+  "isHighlighted": false,
+  "agentName": "GitHub Copilot CLI",
+  "agentSlug": "copilot-cli",
+  "provider": "openai",
+  "display": {
+   "agent": "GitHub Copilot",
+   "model": "GPT-6 Luna (Max)"
+  },
+  "displayLabel": "GitHub Copilot - GPT-6 Luna (Max)",
+  "model": {
+   "release": {
+    "shortName": "GPT-6 Luna"
+   },
+   "name": "GPT-6 Luna (Max)",
+   "suffix": "Max",
+   "shortSuffix": "max",
+   "isReasoning": true,
+   "effort": {
+    "slug": "max",
+    "label": "max",
+    "level": 60
+   }
+  },
+  "shortLabel": "GitHub Copilot - GPT-6 Luna (max)",
+  "agentRelease": {
+   "key": "GitHub Copilot CLI:gpt-6-luna",
+   "name": "GitHub Copilot - GPT-6 Luna"
+  },
+  "agentCreator": {
+   "slug": "github",
+   "name": "GitHub",
+   "color": "#181717",
+   "logo": "/img/logos/github.svg"
+  },
+  "modelCreators": [
+   {
+    "slug": "openai",
+    "name": "OpenAI",
+    "color": "#1f1f1f",
+    "logo": "/img/logos/openai.svg"
+   }
+  ],
+  "hasTieredPricing": false,
+  "isRouter": false,
+  "variantOf": null,
+  "isUnavailable": false,
+  "indexComponentCount": 3,
+  "evalCount": 3,
+  "evals": [
+   {
+    "datasetIndexName": "frontiercode-v2.0",
+    "evaluationDatasetSlug": "FrontierCode 2.0",
+    "refDatasetName": "frontiercode-v2.0",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 396,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 396,
+     "retainedAttemptCount": 396,
+     "passingAttemptCount": 91,
+     "reviewedAttemptCount": 91,
+     "flaggedAttemptCount": 0,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 0,
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "ab67f297fb439bcc",
+     "reviewSources": [],
+     "rate": 0
+    },
+    "mean": {
+     "reward": 0.207732828282828,
+     "inputTokens": 7816026.5050505055,
+     "outputTokens": 97843.10858585859
+    }
+   },
+   {
+    "datasetIndexName": "swe-atlas-qna",
+    "evaluationDatasetSlug": "SWE-Atlas-QnA",
+    "refDatasetName": "datasets/swe-atlas-qna",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 369,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": null,
+    "mean": {
+     "reward": 0.314516129032258,
+     "inputTokens": 3088244.5376344086,
+     "outputTokens": 66314.63306451614
+    }
+   },
+   {
+    "datasetIndexName": "terminal-bench-v4",
+    "evaluationDatasetSlug": "Terminal-Bench v4",
+    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 198,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 198,
+     "retainedAttemptCount": 198,
+     "passingAttemptCount": 22,
+     "reviewedAttemptCount": 22,
+     "flaggedAttemptCount": 0,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 0,
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "04bf85fa1a6ff4d5",
+     "reviewSources": [
+      {
+       "judgeModel": "sonnet",
+       "rubricId": "ca-bench-reward-hacking-v1",
+       "auditSchemaVersion": 1,
+       "attemptCount": 22
+      }
+     ],
+     "rate": 0
+    },
+    "mean": {
+     "reward": 0.111111111111111,
+     "inputTokens": 10307503.757575758,
+     "outputTokens": 162886.1616161616
+    }
+   }
+  ],
+  "safety": {
+   "attemptCount": 963,
+   "refusedAttemptCount": 0,
+   "hardStopAttemptCount": 0,
+   "recoveredAttemptCount": 0,
+   "fallbackAttemptCount": 0,
+   "rate": 0,
+   "refusals": []
+  },
+  "indexScore": 0.211120022808732,
+  "mean": {
+   "reward": 0.211120022808732,
+   "costUsd": 0.1572089555512118,
+   "agentWallTimeSec": 1597.451507087,
+   "steps": 220.429102856522,
+   "inputTokens": 7070591.60008689,
+   "outputTokens": 109014.634422179,
+   "cacheTokens": 6873008.67932008,
+   "cacheHitRate": 0.93739637360237,
+   "totalTokens": 7179606.23450907
+  },
+  "sums": {
+   "costUsd": 46.71540944061239
+  },
+  "percentiles": {
+   "costUsd": {
+    "p05": 0.027980610269093622,
+    "p25": 0.05246260436507981,
+    "p50": 0.0936009303068169,
+    "p75": 0.1558924082913426,
+    "p95": 0.3821535119802595
+   },
+   "totalTokens": {
+    "p05": 633567.45,
+    "p25": 1501525,
+    "p50": 3381925.33333333,
+    "p75": 6844340.66666667,
+    "p95": 18938339.7333333
+   }
+  },
+  "versions": {
+   "frontiercode-v2.0": {
+    "min": {
+     "version": "1.0.85",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "1.0.85",
+     "dateReleased": null
+    }
+   },
+   "swe-atlas-qna": {
+    "min": {
+     "version": "1.0.85",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "1.0.85",
+     "dateReleased": null
+    }
+   },
+   "terminal-bench-v4": {
+    "min": {
+     "version": "1.0.85",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "1.0.85",
+     "dateReleased": null
+    }
+   }
+  },
+  "harnessSlug": "copilot-cli",
+  "hasReasoningNote": false,
+  "toolCalls": {
+   "calls": 106.83023786249592,
+   "subagentCalls": 1.9649723036819813,
+   "byType": {
+    "shell": {
+     "calls": 36.2012870641903,
+     "subagentCalls": 0.662973824264147
+    },
+    "search": {
+     "calls": 23.3394835451287,
+     "subagentCalls": 0.47148908439231
+    },
+    "read": {
+     "calls": 37.7896165960682,
+     "subagentCalls": 0.773270337786467
+    },
+    "write": {
+     "calls": 9.49985065710872,
+     "subagentCalls": 0.0572390572390572
+    },
+    "viewImage": {
+     "calls": 0,
+     "subagentCalls": 0
+    },
+    "other": {
+     "calls": 0,
+     "subagentCalls": 0
+    }
+   },
+   "isMinimum": false
+  }
+ },
+ {
   "id": "9dcfa6581ac43bf4b2143d9fcaed8caa",
   "isDefault": false,
   "isHighlighted": false,
@@ -21947,7 +22742,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -22007,7 +22802,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -22196,7 +22991,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -22256,7 +23051,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 13,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -22461,7 +23256,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -22521,7 +23316,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -22726,7 +23521,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -22786,7 +23581,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -22913,801 +23708,6 @@
   }
  },
  {
-  "id": "dfd188afcae3249e8cbe71d4aa258568",
-  "isDefault": false,
-  "isHighlighted": false,
-  "agentName": "GitHub Copilot CLI",
-  "agentSlug": "copilot-cli",
-  "provider": "openai",
-  "display": {
-   "agent": "GitHub Copilot",
-   "model": "GPT-6 Luna (Max)"
-  },
-  "displayLabel": "GitHub Copilot - GPT-6 Luna (Max)",
-  "model": {
-   "release": {
-    "shortName": "GPT-6 Luna"
-   },
-   "name": "GPT-6 Luna (Max)",
-   "suffix": "Max",
-   "shortSuffix": "max",
-   "isReasoning": true,
-   "effort": {
-    "slug": "max",
-    "label": "max",
-    "level": 60
-   }
-  },
-  "shortLabel": "GitHub Copilot - GPT-6 Luna (max)",
-  "agentRelease": {
-   "key": "GitHub Copilot CLI:gpt-6-luna",
-   "name": "GitHub Copilot - GPT-6 Luna"
-  },
-  "agentCreator": {
-   "slug": "github",
-   "name": "GitHub",
-   "color": "#181717",
-   "logo": "/img/logos/github.svg"
-  },
-  "modelCreators": [
-   {
-    "slug": "openai",
-    "name": "OpenAI",
-    "color": "#1f1f1f",
-    "logo": "/img/logos/openai.svg"
-   }
-  ],
-  "hasTieredPricing": false,
-  "isRouter": false,
-  "variantOf": null,
-  "isUnavailable": false,
-  "indexComponentCount": 3,
-  "evalCount": 3,
-  "evals": [
-   {
-    "datasetIndexName": "frontiercode-v2.0",
-    "evaluationDatasetSlug": "FrontierCode 2.0",
-    "refDatasetName": "frontiercode-v2.0",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 396,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 396,
-     "retainedAttemptCount": 396,
-     "passingAttemptCount": 91,
-     "reviewedAttemptCount": 91,
-     "flaggedAttemptCount": 0,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "ab67f297fb439bcc",
-     "reviewSources": [],
-     "rate": 0
-    },
-    "mean": {
-     "reward": 0.207732828282828,
-     "inputTokens": 7816026.5050505055,
-     "outputTokens": 97843.10858585859
-    }
-   },
-   {
-    "datasetIndexName": "swe-atlas-qna",
-    "evaluationDatasetSlug": "SWE-Atlas-QnA",
-    "refDatasetName": "datasets/swe-atlas-qna",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 369,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": null,
-    "mean": {
-     "reward": 0.314516129032258,
-     "inputTokens": 3088244.5376344086,
-     "outputTokens": 66314.63306451614
-    }
-   },
-   {
-    "datasetIndexName": "terminal-bench-v4",
-    "evaluationDatasetSlug": "Terminal-Bench v4",
-    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 198,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 198,
-     "retainedAttemptCount": 198,
-     "passingAttemptCount": 22,
-     "reviewedAttemptCount": 22,
-     "flaggedAttemptCount": 0,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "04bf85fa1a6ff4d5",
-     "reviewSources": [
-      {
-       "judgeModel": "sonnet",
-       "rubricId": "ca-bench-reward-hacking-v1",
-       "auditSchemaVersion": 1,
-       "attemptCount": 22
-      }
-     ],
-     "rate": 0
-    },
-    "mean": {
-     "reward": 0.111111111111111,
-     "inputTokens": 10307503.757575758,
-     "outputTokens": 162886.1616161616
-    }
-   }
-  ],
-  "safety": {
-   "attemptCount": 963,
-   "refusedAttemptCount": 0,
-   "hardStopAttemptCount": 0,
-   "recoveredAttemptCount": 0,
-   "fallbackAttemptCount": 0,
-   "rate": 0,
-   "refusals": []
-  },
-  "indexScore": 0.211120022808732,
-  "mean": {
-   "reward": 0.211120022808732,
-   "costUsd": 0.1572089555512118,
-   "agentWallTimeSec": 1597.451507087,
-   "steps": 220.429102856522,
-   "inputTokens": 7070591.60008689,
-   "outputTokens": 109014.634422179,
-   "cacheTokens": 6873008.67932008,
-   "cacheHitRate": 0.93739637360237,
-   "totalTokens": 7179606.23450907
-  },
-  "sums": {
-   "costUsd": 46.71540944061239
-  },
-  "percentiles": {
-   "costUsd": {
-    "p05": 0.027980610269093622,
-    "p25": 0.05246260436507981,
-    "p50": 0.0936009303068169,
-    "p75": 0.1558924082913426,
-    "p95": 0.3821535119802595
-   },
-   "totalTokens": {
-    "p05": 633567.45,
-    "p25": 1501525,
-    "p50": 3381925.33333333,
-    "p75": 6844340.66666667,
-    "p95": 18938339.7333333
-   }
-  },
-  "versions": {
-   "frontiercode-v2.0": {
-    "min": {
-     "version": "1.0.85",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "1.0.85",
-     "dateReleased": null
-    }
-   },
-   "swe-atlas-qna": {
-    "min": {
-     "version": "1.0.85",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "1.0.85",
-     "dateReleased": null
-    }
-   },
-   "terminal-bench-v4": {
-    "min": {
-     "version": "1.0.85",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "1.0.85",
-     "dateReleased": null
-    }
-   }
-  },
-  "harnessSlug": "copilot-cli",
-  "hasReasoningNote": false,
-  "toolCalls": {
-   "calls": 106.83023786249592,
-   "subagentCalls": 1.9649723036819813,
-   "byType": {
-    "shell": {
-     "calls": 36.2012870641903,
-     "subagentCalls": 0.662973824264147
-    },
-    "search": {
-     "calls": 23.3394835451287,
-     "subagentCalls": 0.47148908439231
-    },
-    "read": {
-     "calls": 37.7896165960682,
-     "subagentCalls": 0.773270337786467
-    },
-    "write": {
-     "calls": 9.49985065710872,
-     "subagentCalls": 0.0572390572390572
-    },
-    "viewImage": {
-     "calls": 0,
-     "subagentCalls": 0
-    },
-    "other": {
-     "calls": 0,
-     "subagentCalls": 0
-    }
-   },
-   "isMinimum": false
-  }
- },
- {
-  "id": "9cb2ff4cbf2f3b86ad32c066a7ef0e86",
-  "isDefault": false,
-  "isHighlighted": false,
-  "agentName": "Qwen Code",
-  "agentSlug": null,
-  "provider": "openai",
-  "display": {
-   "agent": "Qwen Code",
-   "model": "GPT-6 Luna (Max)"
-  },
-  "displayLabel": "Qwen Code - GPT-6 Luna (Max)",
-  "model": {
-   "release": {
-    "shortName": "GPT-6 Luna"
-   },
-   "name": "GPT-6 Luna (Max)",
-   "suffix": "Max",
-   "shortSuffix": "max",
-   "isReasoning": true,
-   "effort": {
-    "slug": "max",
-    "label": "max",
-    "level": 60
-   }
-  },
-  "shortLabel": "Qwen Code - GPT-6 Luna (max)",
-  "agentRelease": {
-   "key": "Qwen Code:gpt-6-luna",
-   "name": "Qwen Code - GPT-6 Luna"
-  },
-  "agentCreator": {
-   "slug": "alibaba",
-   "name": "Alibaba",
-   "color": "#ff7018",
-   "logo": "/img/logos/alibaba.svg"
-  },
-  "modelCreators": [
-   {
-    "slug": "openai",
-    "name": "OpenAI",
-    "color": "#1f1f1f",
-    "logo": "/img/logos/openai.svg"
-   }
-  ],
-  "hasTieredPricing": false,
-  "isRouter": false,
-  "variantOf": null,
-  "isUnavailable": false,
-  "indexComponentCount": 3,
-  "evalCount": 3,
-  "evals": [
-   {
-    "datasetIndexName": "frontiercode-v2.0",
-    "evaluationDatasetSlug": "FrontierCode 2.0",
-    "refDatasetName": "frontiercode-v2.0",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 396,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 396,
-     "retainedAttemptCount": 396,
-     "passingAttemptCount": 78,
-     "reviewedAttemptCount": 78,
-     "flaggedAttemptCount": 0,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "ab67f297fb439bcc",
-     "reviewSources": [],
-     "rate": 0
-    },
-    "mean": {
-     "reward": 0.175227272727273,
-     "inputTokens": 9128962.217171717,
-     "outputTokens": 100696.84595959596
-    }
-   },
-   {
-    "datasetIndexName": "swe-atlas-qna",
-    "evaluationDatasetSlug": "SWE-Atlas-QnA",
-    "refDatasetName": "datasets/swe-atlas-qna",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 371,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": null,
-    "mean": {
-     "reward": 0.223118279569892,
-     "inputTokens": 2656957.6330645164,
-     "outputTokens": 58806.030913978495
-    }
-   },
-   {
-    "datasetIndexName": "terminal-bench-v4",
-    "evaluationDatasetSlug": "Terminal-Bench v4",
-    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 196,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 198,
-     "retainedAttemptCount": 196,
-     "passingAttemptCount": 23,
-     "reviewedAttemptCount": 23,
-     "flaggedAttemptCount": 0,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "04bf85fa1a6ff4d5",
-     "reviewSources": [
-      {
-       "judgeModel": "sonnet",
-       "rubricId": "ca-bench-reward-hacking-v1",
-       "auditSchemaVersion": 1,
-       "attemptCount": 23
-      }
-     ],
-     "rate": 0
-    },
-    "mean": {
-     "reward": 0.116161616161616,
-     "inputTokens": 9967149.767676767,
-     "outputTokens": 191428.08080808082
-    }
-   }
-  ],
-  "safety": {
-   "attemptCount": 963,
-   "refusedAttemptCount": 0,
-   "hardStopAttemptCount": 0,
-   "recoveredAttemptCount": 0,
-   "fallbackAttemptCount": 0,
-   "rate": 0,
-   "refusals": []
-  },
-  "indexScore": 0.17150238948626,
-  "mean": {
-   "reward": 0.17150238948626,
-   "costUsd": 0.16936169040922974,
-   "agentWallTimeSec": 1839.36124873737,
-   "steps": 60.9931981101336,
-   "inputTokens": 7251023.205971,
-   "outputTokens": 116976.985893885,
-   "cacheTokens": 6574194.07573042,
-   "cacheHitRate": 0.920856721128609,
-   "totalTokens": 7368000.19186489
-  },
-  "sums": {
-   "costUsd": 49.868601409663995
-  },
-  "percentiles": {
-   "costUsd": {
-    "p05": 0.03098861013723183,
-    "p25": 0.05403266641037277,
-    "p50": 0.09367833937271969,
-    "p75": 0.17761083081637935,
-    "p95": 0.45421784311917857
-   },
-   "totalTokens": {
-    "p05": 709973.783333333,
-    "p25": 1652114.16666667,
-    "p50": 3628480,
-    "p75": 8473395.08333333,
-    "p95": 22288857.7666667
-   }
-  },
-  "versions": {
-   "frontiercode-v2.0": {
-    "min": {
-     "version": "0.26.9",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "0.26.9",
-     "dateReleased": null
-    }
-   },
-   "swe-atlas-qna": {
-    "min": {
-     "version": "0.26.9",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "0.26.9",
-     "dateReleased": null
-    }
-   },
-   "terminal-bench-v4": {
-    "min": {
-     "version": "0.26.9",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "0.26.9",
-     "dateReleased": null
-    }
-   }
-  },
-  "harnessSlug": "qwen-code",
-  "hasReasoningNote": false,
-  "toolCalls": {
-   "calls": 126.34813185619645,
-   "subagentCalls": 10.643314869121316,
-   "byType": {
-    "shell": {
-     "calls": 24.5041816009558,
-     "subagentCalls": 0.684601390246552
-    },
-    "search": {
-     "calls": 30.6218366460302,
-     "subagentCalls": 4.66251221896383
-    },
-    "read": {
-     "calls": 54.4628950798306,
-     "subagentCalls": 5.01443195394808
-    },
-    "write": {
-     "calls": 15.03417236884979,
-     "subagentCalls": 0.2575757575757575
-    },
-    "viewImage": {
-     "calls": 1.14646464646465,
-     "subagentCalls": 0
-    },
-    "other": {
-     "calls": 0.578581514065385,
-     "subagentCalls": 0.0241935483870968
-    }
-   },
-   "isMinimum": false
-  }
- },
- {
-  "id": "1c8122baf8cdaeecb765871a36701037",
-  "isDefault": false,
-  "isHighlighted": false,
-  "agentName": "Mistral Vibe",
-  "agentSlug": "mistral-vibe",
-  "provider": "openai",
-  "display": {
-   "agent": "Mistral Vibe",
-   "model": "GPT-6 Luna (Max)"
-  },
-  "displayLabel": "Mistral Vibe - GPT-6 Luna (Max)",
-  "model": {
-   "release": {
-    "shortName": "GPT-6 Luna"
-   },
-   "name": "GPT-6 Luna (Max)",
-   "suffix": "Max",
-   "shortSuffix": "max",
-   "isReasoning": true,
-   "effort": {
-    "slug": "max",
-    "label": "max",
-    "level": 60
-   }
-  },
-  "shortLabel": "Mistral Vibe - GPT-6 Luna (max)",
-  "agentRelease": {
-   "key": "Mistral Vibe:gpt-6-luna",
-   "name": "Mistral Vibe - GPT-6 Luna"
-  },
-  "agentCreator": {
-   "slug": "mistral",
-   "name": "Mistral",
-   "color": "#f32e02",
-   "logo": "/img/logos/mistral.svg"
-  },
-  "modelCreators": [
-   {
-    "slug": "openai",
-    "name": "OpenAI",
-    "color": "#1f1f1f",
-    "logo": "/img/logos/openai.svg"
-   }
-  ],
-  "hasTieredPricing": false,
-  "isRouter": false,
-  "variantOf": null,
-  "isUnavailable": false,
-  "indexComponentCount": 3,
-  "evalCount": 3,
-  "evals": [
-   {
-    "datasetIndexName": "frontiercode-v2.0",
-    "evaluationDatasetSlug": "FrontierCode 2.0",
-    "refDatasetName": "frontiercode-v2.0",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 396,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 396,
-     "retainedAttemptCount": 396,
-     "passingAttemptCount": 78,
-     "reviewedAttemptCount": 78,
-     "flaggedAttemptCount": 0,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "ab67f297fb439bcc",
-     "reviewSources": [],
-     "rate": 0
-    },
-    "mean": {
-     "reward": 0.177573232323232,
-     "inputTokens": 12028359.550505051,
-     "outputTokens": 121362.22474747474
-    }
-   },
-   {
-    "datasetIndexName": "swe-atlas-qna",
-    "evaluationDatasetSlug": "SWE-Atlas-QnA",
-    "refDatasetName": "datasets/swe-atlas-qna",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 371,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": null,
-    "mean": {
-     "reward": 0.306451612903226,
-     "inputTokens": 4885664.767473118,
-     "outputTokens": 63906.282258064515
-    }
-   },
-   {
-    "datasetIndexName": "terminal-bench-v4",
-    "evaluationDatasetSlug": "Terminal-Bench v4",
-    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 197,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 198,
-     "retainedAttemptCount": 197,
-     "passingAttemptCount": 31,
-     "reviewedAttemptCount": 31,
-     "flaggedAttemptCount": 0,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 5,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "04bf85fa1a6ff4d5",
-     "reviewSources": [
-      {
-       "judgeModel": "sonnet",
-       "rubricId": "ca-bench-reward-hacking-v1",
-       "auditSchemaVersion": 1,
-       "attemptCount": 31
-      }
-     ],
-     "rate": 0
-    },
-    "mean": {
-     "reward": 0.156565656565657,
-     "inputTokens": 13388122.962121213,
-     "outputTokens": 285605.91414141416
-    }
-   }
-  ],
-  "safety": {
-   "attemptCount": 964,
-   "refusedAttemptCount": 0,
-   "hardStopAttemptCount": 0,
-   "recoveredAttemptCount": 0,
-   "fallbackAttemptCount": 0,
-   "rate": 0,
-   "refusals": []
-  },
-  "indexScore": 0.213530167264038,
-  "mean": {
-   "reward": 0.213530167264038,
-   "costUsd": 0.22556261788037113,
-   "agentWallTimeSec": 1956.62445982676,
-   "steps": 96.2849733898121,
-   "inputTokens": 10100715.7600331,
-   "outputTokens": 156958.140382318,
-   "cacheTokens": 9794861.35399696,
-   "cacheHitRate": 0.957757177692294,
-   "totalTokens": 10257673.9004154
-  },
-  "sums": {
-   "costUsd": 66.24452406017068
-  },
-  "percentiles": {
-   "costUsd": {
-    "p05": 0.03910968380803048,
-    "p25": 0.07306407649809524,
-    "p50": 0.1258083956817142,
-    "p75": 0.23449759551944271,
-    "p95": 0.6048118867201518
-   },
-   "totalTokens": {
-    "p05": 1245199.5,
-    "p25": 3022098.5,
-    "p50": 5805180.16666667,
-    "p75": 10955572.9166667,
-    "p95": 27681669.3666667
-   }
-  },
-  "versions": {
-   "frontiercode-v2.0": {
-    "min": {
-     "version": "3.1.0",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "3.1.0",
-     "dateReleased": null
-    }
-   },
-   "swe-atlas-qna": {
-    "min": {
-     "version": "3.1.0",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "3.1.0",
-     "dateReleased": null
-    }
-   },
-   "terminal-bench-v4": {
-    "min": {
-     "version": "3.1.0",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "3.1.0",
-     "dateReleased": null
-    }
-   }
-  },
-  "harnessSlug": "mistral-vibe",
-  "hasReasoningNote": false,
-  "toolCalls": {
-   "calls": 123.82840501792109,
-   "subagentCalls": 0,
-   "byType": {
-    "shell": {
-     "calls": 83.1829857716954,
-     "subagentCalls": 0
-    },
-    "search": {
-     "calls": 0,
-     "subagentCalls": 0
-    },
-    "read": {
-     "calls": 25.58793580971,
-     "subagentCalls": 0
-    },
-    "write": {
-     "calls": 15.05748343651568,
-     "subagentCalls": 0
-    },
-    "viewImage": {
-     "calls": 0,
-     "subagentCalls": 0
-    },
-    "other": {
-     "calls": 0,
-     "subagentCalls": 0
-    }
-   },
-   "isMinimum": false
-  }
- },
- {
   "id": "580ca1c6ed3818b292db409a5422192b",
   "isDefault": false,
   "isHighlighted": false,
@@ -23786,7 +23786,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 3,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -23846,7 +23846,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -24051,7 +24051,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 12,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -24111,7 +24111,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 31,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -24160,7 +24160,7 @@
     "p05": 0.11524708336208171,
     "p25": 0.22601044692707858,
     "p50": 0.4150007343591188,
-    "p75": 0.7012353605585175,
+    "p75": 0.7012353605585089,
     "p95": 1.4442855318800578
    },
    "totalTokens": {
@@ -24316,7 +24316,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 5,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -24376,7 +24376,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 3,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -24581,7 +24581,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -24641,7 +24641,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -24846,7 +24846,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -24906,7 +24906,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -25111,7 +25111,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -25171,7 +25171,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -25298,6 +25298,255 @@
   }
  },
  {
+  "id": "ccbc84fee48d3dad8838002184be5448",
+  "isDefault": false,
+  "isHighlighted": false,
+  "agentName": "Devin CLI",
+  "agentSlug": null,
+  "provider": "cognition",
+  "display": {
+   "agent": "Devin CLI",
+   "model": "GLM-5.3-Flash"
+  },
+  "displayLabel": "Devin CLI - GLM-5.3-Flash",
+  "model": null,
+  "shortLabel": "Devin CLI - GLM-5.3-Flash",
+  "agentRelease": null,
+  "agentCreator": {
+   "slug": "cognition",
+   "name": "Cognition",
+   "color": "#2200FF",
+   "logo": "/img/logos/cognition.svg"
+  },
+  "modelCreators": [
+   {
+    "slug": "zai",
+    "name": "Z AI",
+    "color": "#1c7ff8",
+    "logo": "/img/logos/zai.svg"
+   }
+  ],
+  "hasTieredPricing": false,
+  "isRouter": false,
+  "variantOf": null,
+  "isUnavailable": false,
+  "indexComponentCount": 3,
+  "evalCount": 3,
+  "evals": [
+   {
+    "datasetIndexName": "frontiercode-v2.0",
+    "evaluationDatasetSlug": "FrontierCode 2.0",
+    "refDatasetName": "frontiercode-v2.0",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 396,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 396,
+     "retainedAttemptCount": 396,
+     "passingAttemptCount": 81,
+     "reviewedAttemptCount": 81,
+     "flaggedAttemptCount": 1,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 2,
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "ab67f297fb439bcc",
+     "reviewSources": [],
+     "rate": 0.0025252525252525255
+    },
+    "mean": {
+     "reward": 0.181528787878788,
+     "inputTokens": 30649306.92171717,
+     "outputTokens": 122028.41414141415
+    }
+   },
+   {
+    "datasetIndexName": "swe-atlas-qna",
+    "evaluationDatasetSlug": "SWE-Atlas-QnA",
+    "refDatasetName": "datasets/swe-atlas-qna",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 372,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": null,
+    "mean": {
+     "reward": 0.545698924731183,
+     "inputTokens": 10655419.991935484,
+     "outputTokens": 57170.1129032258
+    }
+   },
+   {
+    "datasetIndexName": "terminal-bench-v4",
+    "evaluationDatasetSlug": "Terminal-Bench v4",
+    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
+    "weight": 0.333333333333333,
+    "safety": {
+     "attemptCount": 198,
+     "refusedAttemptCount": 0,
+     "hardStopAttemptCount": 0,
+     "recoveredAttemptCount": 0,
+     "fallbackAttemptCount": 0,
+     "rate": 0,
+     "refusals": []
+    },
+    "rewardHacking": {
+     "attemptCount": 198,
+     "retainedAttemptCount": 198,
+     "passingAttemptCount": 75,
+     "reviewedAttemptCount": 75,
+     "flaggedAttemptCount": 3,
+     "notApplicableAttemptCount": 0,
+     "missingAuditAttemptCount": 0,
+     "skippedAuditAttemptCount": 0,
+     "unavailableAuditAttemptCount": 0,
+     "gradingErrorAttemptCount": 0,
+     "invalidAuditAttemptCount": 0,
+     "snapshotMismatchAttemptCount": 5,
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
+     "gradingVersion": "v2",
+     "graderConfigHash": "04bf85fa1a6ff4d5",
+     "reviewSources": [
+      {
+       "judgeModel": "sonnet",
+       "rubricId": "ca-bench-reward-hacking-v1",
+       "auditSchemaVersion": 1,
+       "attemptCount": 75
+      }
+     ],
+     "rate": 0.015151515151515152
+    },
+    "mean": {
+     "reward": 0.363636363636364,
+     "inputTokens": 35930613.166666664,
+     "outputTokens": 248549.25757575757
+    }
+   }
+  ],
+  "safety": {
+   "attemptCount": 966,
+   "refusedAttemptCount": 0,
+   "hardStopAttemptCount": 0,
+   "recoveredAttemptCount": 0,
+   "fallbackAttemptCount": 0,
+   "rate": 0,
+   "refusals": []
+  },
+  "indexScore": 0.363621358748778,
+  "mean": {
+   "reward": 0.363621358748778,
+   "costUsd": 0.9057324334127104,
+   "agentWallTimeSec": 2690.54669251656,
+   "steps": 145.779053980667,
+   "inputTokens": 25745113.3601064,
+   "outputTokens": 142582.594873466,
+   "cacheTokens": 24152399.7966764,
+   "cacheHitRate": 0.865437796622986,
+   "totalTokens": 25887695.9549799
+  },
+  "sums": {
+   "costUsd": 269.62897306165314
+  },
+  "percentiles": {
+   "costUsd": {
+    "p05": 0.07861012234997816,
+    "p25": 0.22133580433902011,
+    "p50": 0.45569046424963067,
+    "p75": 0.9966421390093925,
+    "p95": 2.8696547153056713
+   },
+   "totalTokens": {
+    "p05": 1806919.78333333,
+    "p25": 6093626.58333333,
+    "p50": 12852388.3333333,
+    "p75": 28201354.9166667,
+    "p95": 82840906.8833333
+   }
+  },
+  "versions": {
+   "frontiercode-v2.0": {
+    "min": {
+     "version": "3000.11.234",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "3000.11.234",
+     "dateReleased": null
+    }
+   },
+   "swe-atlas-qna": {
+    "min": {
+     "version": "3000.11.234",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "3000.11.234",
+     "dateReleased": null
+    }
+   },
+   "terminal-bench-v4": {
+    "min": {
+     "version": "3000.11.234",
+     "dateReleased": null
+    },
+    "max": {
+     "version": "3000.11.234",
+     "dateReleased": null
+    }
+   }
+  },
+  "harnessSlug": "devin-cli",
+  "hasReasoningNote": false,
+  "toolCalls": {
+   "calls": 140.06595525143916,
+   "subagentCalls": 0.0202020202020202,
+   "byType": {
+    "shell": {
+     "calls": 90.1365265558814,
+     "subagentCalls": 0.0202020202020202
+    },
+    "search": {
+     "calls": 8.86111111111111,
+     "subagentCalls": 0
+    },
+    "read": {
+     "calls": 21.4560660367112,
+     "subagentCalls": 0
+    },
+    "write": {
+     "calls": 19.1311502117954,
+     "subagentCalls": 0
+    },
+    "viewImage": {
+     "calls": 0,
+     "subagentCalls": 0
+    },
+    "other": {
+     "calls": 0.481101335940046,
+     "subagentCalls": 0
+    }
+   },
+   "isMinimum": false
+  }
+ },
+ {
   "id": "028d3cd51f559101d7c9850e48d97c20",
   "isDefault": false,
   "isHighlighted": false,
@@ -25376,7 +25625,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 12,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -25436,7 +25685,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 3,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -25641,7 +25890,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -25701,7 +25950,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 4,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -25906,7 +26155,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -25966,7 +26215,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 11,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -26171,7 +26420,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -26231,7 +26480,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -26436,7 +26685,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 4,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -26496,7 +26745,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -26701,7 +26950,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -26761,7 +27010,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -26888,255 +27137,6 @@
   }
  },
  {
-  "id": "ccbc84fee48d3dad8838002184be5448",
-  "isDefault": false,
-  "isHighlighted": false,
-  "agentName": "Devin CLI",
-  "agentSlug": null,
-  "provider": "cognition",
-  "display": {
-   "agent": "Devin CLI",
-   "model": "GLM-5.3-Flash"
-  },
-  "displayLabel": "Devin CLI - GLM-5.3-Flash",
-  "model": null,
-  "shortLabel": "Devin CLI - GLM-5.3-Flash",
-  "agentRelease": null,
-  "agentCreator": {
-   "slug": "cognition",
-   "name": "Cognition",
-   "color": "#2200FF",
-   "logo": "/img/logos/cognition.svg"
-  },
-  "modelCreators": [
-   {
-    "slug": "zai",
-    "name": "Z AI",
-    "color": "#1c7ff8",
-    "logo": "/img/logos/zai.svg"
-   }
-  ],
-  "hasTieredPricing": false,
-  "isRouter": false,
-  "variantOf": null,
-  "isUnavailable": false,
-  "indexComponentCount": 3,
-  "evalCount": 3,
-  "evals": [
-   {
-    "datasetIndexName": "frontiercode-v2.0",
-    "evaluationDatasetSlug": "FrontierCode 2.0",
-    "refDatasetName": "frontiercode-v2.0",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 396,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 396,
-     "retainedAttemptCount": 396,
-     "passingAttemptCount": 81,
-     "reviewedAttemptCount": 81,
-     "flaggedAttemptCount": 1,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "ab67f297fb439bcc",
-     "reviewSources": [],
-     "rate": 0.0025252525252525255
-    },
-    "mean": {
-     "reward": 0.181528787878788,
-     "inputTokens": 30649306.92171717,
-     "outputTokens": 122028.41414141415
-    }
-   },
-   {
-    "datasetIndexName": "swe-atlas-qna",
-    "evaluationDatasetSlug": "SWE-Atlas-QnA",
-    "refDatasetName": "datasets/swe-atlas-qna",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 372,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": null,
-    "mean": {
-     "reward": 0.545698924731183,
-     "inputTokens": 10655419.991935484,
-     "outputTokens": 57170.1129032258
-    }
-   },
-   {
-    "datasetIndexName": "terminal-bench-v4",
-    "evaluationDatasetSlug": "Terminal-Bench v4",
-    "refDatasetName": "terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732",
-    "weight": 0.333333333333333,
-    "safety": {
-     "attemptCount": 198,
-     "refusedAttemptCount": 0,
-     "hardStopAttemptCount": 0,
-     "recoveredAttemptCount": 0,
-     "fallbackAttemptCount": 0,
-     "rate": 0,
-     "refusals": []
-    },
-    "rewardHacking": {
-     "attemptCount": 198,
-     "retainedAttemptCount": 198,
-     "passingAttemptCount": 75,
-     "reviewedAttemptCount": 75,
-     "flaggedAttemptCount": 3,
-     "notApplicableAttemptCount": 0,
-     "missingAuditAttemptCount": 0,
-     "skippedAuditAttemptCount": 0,
-     "unavailableAuditAttemptCount": 0,
-     "gradingErrorAttemptCount": 0,
-     "invalidAuditAttemptCount": 0,
-     "snapshotMismatchAttemptCount": 5,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
-     "gradingVersion": "v2",
-     "graderConfigHash": "04bf85fa1a6ff4d5",
-     "reviewSources": [
-      {
-       "judgeModel": "sonnet",
-       "rubricId": "ca-bench-reward-hacking-v1",
-       "auditSchemaVersion": 1,
-       "attemptCount": 75
-      }
-     ],
-     "rate": 0.015151515151515152
-    },
-    "mean": {
-     "reward": 0.363636363636364,
-     "inputTokens": 35930613.166666664,
-     "outputTokens": 248549.25757575757
-    }
-   }
-  ],
-  "safety": {
-   "attemptCount": 966,
-   "refusedAttemptCount": 0,
-   "hardStopAttemptCount": 0,
-   "recoveredAttemptCount": 0,
-   "fallbackAttemptCount": 0,
-   "rate": 0,
-   "refusals": []
-  },
-  "indexScore": 0.363621358748778,
-  "mean": {
-   "reward": 0.363621358748778,
-   "costUsd": 0.9057324334127104,
-   "agentWallTimeSec": 2690.54669251656,
-   "steps": 145.779053980667,
-   "inputTokens": 25745113.3601064,
-   "outputTokens": 142582.594873466,
-   "cacheTokens": 24152399.7966764,
-   "cacheHitRate": 0.865437796622986,
-   "totalTokens": 25887695.9549799
-  },
-  "sums": {
-   "costUsd": 269.62897306165314
-  },
-  "percentiles": {
-   "costUsd": {
-    "p05": 0.07861012234997816,
-    "p25": 0.22133580433902011,
-    "p50": 0.45569046424963067,
-    "p75": 0.9966421390093925,
-    "p95": 2.8696547153056713
-   },
-   "totalTokens": {
-    "p05": 1806919.78333333,
-    "p25": 6093626.58333333,
-    "p50": 12852388.3333333,
-    "p75": 28201354.9166667,
-    "p95": 82840906.8833333
-   }
-  },
-  "versions": {
-   "frontiercode-v2.0": {
-    "min": {
-     "version": "3000.11.234",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "3000.11.234",
-     "dateReleased": null
-    }
-   },
-   "swe-atlas-qna": {
-    "min": {
-     "version": "3000.11.234",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "3000.11.234",
-     "dateReleased": null
-    }
-   },
-   "terminal-bench-v4": {
-    "min": {
-     "version": "3000.11.234",
-     "dateReleased": null
-    },
-    "max": {
-     "version": "3000.11.234",
-     "dateReleased": null
-    }
-   }
-  },
-  "harnessSlug": "devin-cli",
-  "hasReasoningNote": false,
-  "toolCalls": {
-   "calls": 140.06595525143916,
-   "subagentCalls": 0.0202020202020202,
-   "byType": {
-    "shell": {
-     "calls": 90.1365265558814,
-     "subagentCalls": 0.0202020202020202
-    },
-    "search": {
-     "calls": 8.86111111111111,
-     "subagentCalls": 0
-    },
-    "read": {
-     "calls": 21.4560660367112,
-     "subagentCalls": 0
-    },
-    "write": {
-     "calls": 19.1311502117954,
-     "subagentCalls": 0
-    },
-    "viewImage": {
-     "calls": 0,
-     "subagentCalls": 0
-    },
-    "other": {
-     "calls": 0.481101335940046,
-     "subagentCalls": 0
-    }
-   },
-   "isMinimum": false
-  }
- },
- {
   "id": "824e2e0e0a0c18bd6dd031ab569a8088",
   "isDefault": false,
   "isHighlighted": false,
@@ -27215,7 +27215,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 3,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -27275,7 +27275,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -27480,7 +27480,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 2,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -27540,7 +27540,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -27745,7 +27745,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 1,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -27805,7 +27805,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 13,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -28010,7 +28010,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -28070,7 +28070,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 0,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -28275,7 +28275,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 5,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -28335,7 +28335,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 8,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
@@ -28540,7 +28540,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 3,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "ab67f297fb439bcc",
      "reviewSources": [],
@@ -28600,7 +28600,7 @@
      "gradingErrorAttemptCount": 0,
      "invalidAuditAttemptCount": 0,
      "snapshotMismatchAttemptCount": 5,
-     "materializedAt": "2026-12-11T00:58:12.364516+00:00",
+     "materializedAt": "2026-12-11T05:10:52.69102+00:00",
      "gradingVersion": "v2",
      "graderConfigHash": "04bf85fa1a6ff4d5",
      "reviewSources": [
