@@ -4329,17 +4329,7 @@
   "price1mOutputTokens": 40,
   "cacheHitPrice": 0.4,
   "cacheWritePrice": 10,
-  "slug": "gpt-6-3-astra",
-  "genVariants": [
-   {},
-   {
-    "ii": 43.2449427404596,
-    "cost": 0.3853994194389304,
-    "ctx": 1000000,
-    "pin": 8,
-    "pout": 40
-   }
-  ]
+  "slug": "gpt-6-3-astra"
  },
  {
   "id": "0d3c777f-6817-42d7-9bb9-223314bc5a57",
@@ -21566,58 +21556,6 @@
    "vialsScore",
    "workloads"
   ]
- },
- {
-  "id": "592572d5-f789-4106-abbc-fadf2206d10b",
-  "release": {
-   "slug": "gpt-6-2-astra",
-   "name": "GPT-6.2 Astra"
-  },
-  "name": "GPT-6.2 Astra (Xhigh)",
-  "shortName": "GPT-6.2 Astra (xhigh)",
-  "suffix": "Xhigh",
-  "deprecated": false,
-  "isReasoning": true,
-  "isOpenWeights": false,
-  "parameters": null,
-  "priceClass": "high",
-  "modelCreatorName": "OpenAI",
-  "modelCreatorColor": "#1f1f1f",
-  "modelCreatorLogo": "/img/logos/openai.svg",
-  "contextWindowTokens": 1000000,
-  "intelligenceIndex": 61.762252739159,
-  "omniscience": 48.266666666666666,
-  "scores": {
-   "aa-briefcase": 1591.45,
-   "omniscience-accuracy": 0.672,
-   "omniscience-non-hallucination": 0.4227642276422764,
-   "automationbench-aa": 0.7605659882991926,
-   "terminal-bench-science": 0.785714285714286,
-   "frontiercode-2-0": 0.489513383838384,
-   "hle-diamond": 0.673,
-   "gdp-pdf": 0.28,
-   "terminalbench-4-1": 0.661616161616162,
-   "critpt-v2-hard": 0.705,
-   "aa-analyst-agent": 0.625,
-   "harvey-lab-aa": 0.12777777777777777,
-   "frontierphysics": 0.18694946990036423,
-   "mlcr-aa": 0.377777777777778,
-   "mmmu-pro": 0.879190751445087,
-   "healthbench": 0.5280666924444508,
-   "healthbench-professional": 0.6592682789615129,
-   "enterprise-ops-gym-aa": 0.25335720680393914,
-   "terminalbench-4-0": 0.641414141414141
-  },
-  "intelligenceIndexCostPerTask": 2.5211433764120375,
-  "intelligenceIndexTimePerTask": 594.9204500311403,
-  "price1mInputTokens": 8,
-  "price1mOutputTokens": 40,
-  "cacheHitPrice": 0.4,
-  "cacheWritePrice": 10,
-  "outputSpeed": 37.3791233234739,
-  "timeToFirstToken": 64.2486226914338,
-  "timeToFirstAnswerToken": 64.2486226914338,
-  "slug": "gpt-6-2-astra"
  },
  {
   "id": "598de97d-029e-47b6-96ec-dbc1e0f9045a",
@@ -50669,6 +50607,51 @@
   ]
  },
  {
+  "id": "ebc6fe75-1350-43c7-b456-63c3a959bdee",
+  "release": {
+   "slug": "reflection-beam-2-0-pre-rl-checkpoint",
+   "name": "Beam 2.0 (Pre-RL Checkpoint)"
+  },
+  "name": "Beam 2.0 (Pre-RL Checkpoint)",
+  "shortName": "Beam 2.0 (Pre-RL Checkpoint)",
+  "suffix": null,
+  "deprecated": false,
+  "isReasoning": true,
+  "isOpenWeights": false,
+  "parameters": null,
+  "priceClass": null,
+  "modelCreatorName": "Reflection",
+  "modelCreatorColor": "#195428",
+  "modelCreatorLogo": "/img/logos/reflection.svg",
+  "contextWindowTokens": 1048576,
+  "intelligenceIndex": 31.4192550100397,
+  "omniscience": -14.866666666666667,
+  "scores": {
+   "aa-briefcase": 1594.78,
+   "omniscience-accuracy": 0.3406666666666667,
+   "omniscience-non-hallucination": 0.2578361981799798,
+   "automationbench-aa": 0.5909128341309998,
+   "terminal-bench-science": 0.233333333333333,
+   "frontiercode-2-0": 0.191863636363636,
+   "hle-diamond": 0.156,
+   "gdp-pdf": 0.156,
+   "terminalbench-4-1": 0.363636363636364,
+   "critpt-v2-hard": 0.32
+  },
+  "price1mInputTokens": null,
+  "price1mOutputTokens": null,
+  "cacheHitPrice": null,
+  "cacheWritePrice": null,
+  "slug": "reflection-beam-2-0-pre-rl-checkpoint",
+  "genVariants": [
+   {},
+   {
+    "ii": 31.4192550100397,
+    "ctx": 1048576
+   }
+  ]
+ },
+ {
   "id": "ee708f92-374e-4123-b900-e22d7b2afc19",
   "release": {
    "slug": "phi-4",
@@ -52694,6 +52677,69 @@
   "paramClass": null,
   "carriedDetailFills": [
    "paramClass"
+  ]
+ },
+ {
+  "id": "592572d5-f789-4106-abbc-fadf2206d10b",
+  "release": {
+   "slug": "gpt-6-2-astra",
+   "name": "GPT-6.2 Astra"
+  },
+  "name": "GPT-6.2 Astra (Xhigh)",
+  "shortName": "GPT-6.2 Astra (xhigh)",
+  "suffix": "Xhigh",
+  "deprecated": false,
+  "isReasoning": true,
+  "isOpenWeights": false,
+  "parameters": null,
+  "priceClass": "high",
+  "modelCreatorName": "OpenAI",
+  "modelCreatorColor": "#1f1f1f",
+  "modelCreatorLogo": "/img/logos/openai.svg",
+  "contextWindowTokens": 1000000,
+  "intelligenceIndex": 61.762252739159,
+  "omniscience": 48.266666666666666,
+  "scores": {
+   "aa-briefcase": 1591.45,
+   "omniscience-accuracy": 0.672,
+   "omniscience-non-hallucination": 0.4227642276422764,
+   "automationbench-aa": 0.7605659882991926,
+   "terminal-bench-science": 0.785714285714286,
+   "frontiercode-2-0": 0.489513383838384,
+   "hle-diamond": 0.673,
+   "gdp-pdf": 0.28,
+   "terminalbench-4-1": 0.661616161616162,
+   "critpt-v2-hard": 0.705,
+   "aa-analyst-agent": 0.625,
+   "harvey-lab-aa": 0.12777777777777777,
+   "frontierphysics": 0.18694946990036423,
+   "mlcr-aa": 0.377777777777778,
+   "mmmu-pro": 0.879190751445087,
+   "healthbench": 0.5280666924444508,
+   "healthbench-professional": 0.6592682789615129,
+   "enterprise-ops-gym-aa": 0.25335720680393914,
+   "terminalbench-4-0": 0.641414141414141
+  },
+  "intelligenceIndexCostPerTask": 2.5211433764120375,
+  "intelligenceIndexTimePerTask": 594.9204500311403,
+  "price1mInputTokens": 8,
+  "price1mOutputTokens": 40,
+  "cacheHitPrice": 0.4,
+  "cacheWritePrice": 10,
+  "outputSpeed": 37.3791233234739,
+  "timeToFirstToken": 64.2486226914338,
+  "timeToFirstAnswerToken": 64.2486226914338,
+  "slug": "gpt-6-2-astra",
+  "crossRunMerged": true,
+  "genVariants": [
+   {
+    "ii": 61.762252739159,
+    "cost": 2.5211433764120375,
+    "ctx": 1000000,
+    "pin": 8,
+    "pout": 40
+   },
+   {}
   ]
  }
 ]
