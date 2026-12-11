@@ -30613,6 +30613,51 @@
   ]
  },
  {
+  "id": "7d32f41b-2777-4b05-9fcf-6774368d0aca",
+  "release": {
+   "slug": "nex-n3-flash-preview",
+   "name": "Nex N3-Flash-Preview"
+  },
+  "name": "Nex N3-Flash-Preview (max)",
+  "shortName": "Nex N3-Flash-Preview (max)",
+  "suffix": "max",
+  "deprecated": false,
+  "isReasoning": true,
+  "isOpenWeights": false,
+  "parameters": 266,
+  "priceClass": null,
+  "modelCreatorName": "Nex AGI",
+  "modelCreatorColor": "#0351bc",
+  "modelCreatorLogo": "/img/logos/nex.svg",
+  "contextWindowTokens": 1048576,
+  "intelligenceIndex": 28.9570435545383,
+  "omniscience": 28.2,
+  "scores": {
+   "aa-briefcase": 1433.84,
+   "omniscience-accuracy": 0.5063333333333333,
+   "omniscience-non-hallucination": 0.5455773126266037,
+   "automationbench-aa": 0.609510121224774,
+   "terminal-bench-science": 0.0428571428571429,
+   "frontiercode-2-0": 0.236607575757576,
+   "hle-diamond": 0.176,
+   "gdp-pdf": 0.128,
+   "terminalbench-4-1": 0.227272727272727,
+   "critpt-v2-hard": 0.225
+  },
+  "price1mInputTokens": null,
+  "price1mOutputTokens": null,
+  "cacheHitPrice": null,
+  "cacheWritePrice": null,
+  "slug": "nex-n3-flash-preview",
+  "genVariants": [
+   {
+    "ii": 28.9570435545383,
+    "ctx": 1048576
+   },
+   {}
+  ]
+ },
+ {
   "id": "7eabd8ca-bf43-4d56-b3df-efd1c4eebfb0",
   "release": {
    "slug": "solar-open2-250b",
