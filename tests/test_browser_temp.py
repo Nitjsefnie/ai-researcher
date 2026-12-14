@@ -12,8 +12,7 @@ from scripts import browser_temp
 
 @pytest.mark.parametrize("previous", [None, "ambient-temp"])
 @pytest.mark.parametrize("failure", [None, "start", "launch", "body", "close", "stop"])
-def test_browser_lifetime_cleans_temp_and_restores_env(
-        tmp_path, monkeypatch, previous, failure):
+def test_browser_lifetime_cleans_temp_and_restores_env(tmp_path, monkeypatch, previous, failure):
     """Lost env wiring or any missing finally strands a real temp file."""
     monkeypatch.setattr(browser_temp.tempfile, "tempdir", str(tmp_path))
     if previous is None:
@@ -55,8 +54,7 @@ def test_browser_lifetime_cleans_temp_and_restores_env(
         seen["own"] = own
         (own / "playwright-artifacts-test").mkdir()
         fail_at("start")
-        return SimpleNamespace(
-            chromium=SimpleNamespace(launch=launch), stop=stop)
+        return SimpleNamespace(chromium=SimpleNamespace(launch=launch), stop=stop)
 
     def factory():
         return SimpleNamespace(start=start)
@@ -75,8 +73,7 @@ def test_browser_lifetime_cleans_temp_and_restores_env(
         run()
     assert os.environ.get("TMPDIR") == previous
     assert not list(tmp_path.iterdir())
-    assert events == ({"start": [], "launch": ["stop"]}.get(
-        failure, ["close", "stop"]))
+    assert events == ({"start": [], "launch": ["stop"]}.get(failure, ["close", "stop"]))
 
 
 def test_fcntl_absent_import_still_cleans_own_directory(tmp_path):
@@ -97,16 +94,13 @@ with chromium_temp() as own:
 assert not Path(own).exists()
 assert stale.exists()
 """
-    done = subprocess.run(
-        [sys.executable, "-c", script, str(tmp_path)],
-        cwd=Path(__file__).resolve().parents[1],
-        check=False, capture_output=True, text=True)
+    done = subprocess.run([sys.executable, "-c", script, str(tmp_path)], cwd=Path(__file__).resolve().parents[1],
+                          check=False, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="flock is POSIX-only")
-def test_live_owner_lock_is_held_and_parallel_launch_keeps_it(
-        tmp_path, monkeypatch):
+def test_live_owner_lock_is_held_and_parallel_launch_keeps_it(tmp_path, monkeypatch):
     import fcntl  # pylint: disable=import-outside-toplevel
     monkeypatch.setattr(browser_temp.tempfile, "tempdir", str(tmp_path))
     with browser_temp.chromium_temp() as live:
@@ -133,8 +127,7 @@ with chromium_temp() as own:
     (Path(own) / 'playwright-artifacts-killed').mkdir()
     os._exit(0)
 """
-    subprocess.run([sys.executable, "-c", script], check=True,
-                   cwd=Path(__file__).resolve().parents[1],
+    subprocess.run([sys.executable, "-c", script], check=True, cwd=Path(__file__).resolve().parents[1],
                    env={**os.environ, "TMPDIR": str(tmp_path)})
     stale, = tmp_path.iterdir()
     assert (stale / "playwright-artifacts-killed").is_dir()
@@ -146,8 +139,7 @@ with chromium_temp() as own:
 
 @pytest.mark.skipif(sys.platform == "win32", reason="flock is POSIX-only")
 @pytest.mark.parametrize("phase", ["before_flock", "before_rename"])
-def test_dead_initializer_is_reclaimed_on_next_launch(tmp_path, monkeypatch,
-                                                      phase):
+def test_dead_initializer_is_reclaimed_on_next_launch(tmp_path, monkeypatch, phase):
     script = """
 import os
 import sys
@@ -169,10 +161,8 @@ else:
 with browser_temp.chromium_temp():
     raise AssertionError('initialization was not interrupted')
 """
-    done = subprocess.run(
-        [sys.executable, "-c", script, phase], check=False,
-        cwd=Path(__file__).resolve().parents[1],
-        env={**os.environ, "TMPDIR": str(tmp_path)})
+    done = subprocess.run([sys.executable, "-c", script, phase], check=False, cwd=Path(__file__).resolve().parents[1],
+                          env={**os.environ, "TMPDIR": str(tmp_path)})
     assert done.returncode == 137
     stale, = tmp_path.iterdir()
     assert (stale / "owner.pending").is_file()
@@ -193,20 +183,14 @@ def test_live_initializer_survives_parallel_sweep(tmp_path, monkeypatch, phase):
 
     def sweep(candidate):
         subprocess.run(
-            [sys.executable, "-c",
-             "from scripts.browser_temp import chromium_temp\n"
-             "with chromium_temp():\n    pass\n"],
-            check=True, timeout=10,
-            cwd=Path(__file__).resolve().parents[1],
-            env={**os.environ, "TMPDIR": str(tmp_path)})
+            [sys.executable, "-c", "from scripts.browser_temp import chromium_temp\nwith chromium_temp():\n    pass\n"],
+            check=True, timeout=10, cwd=Path(__file__).resolve().parents[1], env={**os.environ, "TMPDIR": str(tmp_path)})
         assert candidate.is_dir()
-        assert ((candidate / "owner.pending").exists()
-                or (candidate / "owner.lock").exists())
+        assert (candidate / "owner.pending").exists() or (candidate / "owner.lock").exists()
         swept.append(True)
 
     def checked_flock(file, operation):
-        if (phase == "before_flock"
-                and str(getattr(file, "name", "")).endswith("owner.pending")):
+        if phase == "before_flock" and str(getattr(file, "name", "")).endswith("owner.pending"):
             sweep(Path(file.name).parent)
         return flock(file, operation)
 
@@ -260,14 +244,12 @@ def test_prefix_only_and_foreign_directories_are_untouched(tmp_path, monkeypatch
     "BrowserInteractionTests", "PerfBudgetTests", "ZeroScoreBrowserTests",
     "DisputeBrowserTests", "PresenceDisputeBrowserTests"])
 @pytest.mark.parametrize("failure", ["start", "launch"])
-def test_browser_class_setup_failure_cleans_driver_and_temp(
-        tmp_path, monkeypatch, class_name, failure):
+def test_browser_class_setup_failure_cleans_driver_and_temp(tmp_path, monkeypatch, class_name, failure):
     pytest.importorskip("playwright.sync_api")
     import test_browser  # pylint: disable=import-outside-toplevel
     monkeypatch.setenv("TMPDIR", str(tmp_path))
     monkeypatch.setattr(browser_temp.tempfile, "tempdir", str(tmp_path))
-    saved = (test_browser.build.RAW, test_browser.build.AGENTS_RAW,
-             test_browser.build.OUT)
+    saved = (test_browser.build.RAW, test_browser.build.AGENTS_RAW, test_browser.build.OUT)
     stopped = []
 
     def launch(**options):
@@ -281,19 +263,16 @@ def test_browser_class_setup_failure_cleans_driver_and_temp(
         (own / "driver-residue").mkdir()
         if failure == "start":
             raise RuntimeError("start failed")
-        return SimpleNamespace(chromium=SimpleNamespace(launch=launch),
-                               stop=lambda: stopped.append(True))
+        return SimpleNamespace(chromium=SimpleNamespace(launch=launch), stop=lambda: stopped.append(True))
 
-    monkeypatch.setattr(test_browser, "sync_playwright",
-                        lambda: SimpleNamespace(start=start))
+    monkeypatch.setattr(test_browser, "sync_playwright", lambda: SimpleNamespace(start=start))
     cls = getattr(test_browser, class_name)
     try:
         with pytest.raises(RuntimeError, match=failure + " failed"):
             cls.setUpClass()
     finally:
         cls.doClassCleanups()
-    assert (test_browser.build.RAW, test_browser.build.AGENTS_RAW,
-            test_browser.build.OUT) == saved
+    assert (test_browser.build.RAW, test_browser.build.AGENTS_RAW, test_browser.build.OUT) == saved
     assert os.environ["TMPDIR"] == str(tmp_path)
     assert not list(tmp_path.iterdir())
     assert stopped == ([] if failure == "start" else [True])
