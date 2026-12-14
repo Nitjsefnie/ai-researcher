@@ -119,7 +119,7 @@ is a green push.
 **The runner must be `python3 -m pytest`, from the repo root.** `tests/` has no
 `__init__.py` and the tests `import build` from the root, so the root has to be
 on `sys.path` — only the `-m` form puts the cwd there. The bare `pytest` binary
-collects the same files and every test errors on the import.
+stops at `tests/conftest.py`, whose own import from the root fails.
 
 `tests/test_browser.py` drives the built page in a real headless Chromium. It
 prefers a system browser at `/usr/bin/chromium` and falls back to playwright's

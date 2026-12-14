@@ -125,8 +125,18 @@ python3 -m pytest -q
 **The runner is `python3 -m pytest`, from the repo root — not the bare `pytest`
 binary.** `tests/` has no `__init__.py` and the tests `import build` from the
 root, so the root has to be on `sys.path`; only the `-m` form puts the cwd
-there. The bare binary collects the same files and every test errors on the
-import. `unittest discover` refuses outright.
+there. The bare binary stops at `tests/conftest.py`, whose own import from the
+root fails. `unittest discover` refuses outright.
+
+What the tests create in the system temp directory goes into one `ai-res-*`
+directory there, which `tests/conftest.py` makes the default for `tempfile` and
+`TMPDIR`. The run removes it when it ends, and the next run reclaims what a
+killed run left, never a live run's (Windows skips the reclaim). pytest's own
+`tmp_path` trees stay outside it, under pytest's retention. The tests also bind
+Unix sockets below that directory, ssh-agent's in the refresh workflow's push
+tests and Chromium's in the browser tests, and a socket path has a length cap,
+so on Linux the suite needs a system temp directory path of at most 18
+characters; `/tmp` fits.
 
 `tests/test_browser.py` drives the built page in a real headless Chromium
 through playwright. It prefers a system browser at `/usr/bin/chromium` and
