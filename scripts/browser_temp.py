@@ -1,4 +1,4 @@
-"""Own browser temp files."""
+"""Own prefixed temp directories and reclaim those a killed owner left."""
 import contextlib
 import os
 from pathlib import Path
@@ -28,10 +28,10 @@ def _directory_lock(path, nonblocking=False):
         os.close(descriptor)
 
 
-def _reclaim(parent):
+def _reclaim(parent, prefix):
     if fcntl is None:
         return
-    for candidate in parent.glob(PREFIX + "*"):
+    for candidate in parent.glob(prefix + "*"):
         if candidate.is_symlink():
             continue
         with contextlib.ExitStack() as stack:
@@ -56,10 +56,10 @@ def _reclaim(parent):
 
 
 @contextlib.contextmanager
-def chromium_temp():
-    """The owner flock survives rename and covers the browser lifetime."""
+def owned_temp(prefix):
+    """The owner flock survives rename and covers the directory's lifetime."""
     with contextlib.ExitStack() as lifetime:
-        own = lifetime.enter_context(tempfile.TemporaryDirectory(prefix=PREFIX))
+        own = lifetime.enter_context(tempfile.TemporaryDirectory(prefix=prefix))
         path = Path(own)
         with _directory_lock(path):
             pending = path / ("owner.pending" if fcntl is not None else "owner.lock")
@@ -67,8 +67,12 @@ def chromium_temp():
             if fcntl is not None:
                 fcntl.flock(lock, fcntl.LOCK_EX)
                 pending.rename(path / "owner.lock")
-        _reclaim(path.parent)
+        _reclaim(path.parent, prefix)
         yield own
+
+
+def chromium_temp():
+    return owned_temp(PREFIX)
 
 
 @contextlib.contextmanager

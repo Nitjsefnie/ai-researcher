@@ -116,14 +116,14 @@ def test_live_owner_lock_is_held_and_parallel_launch_keeps_it(tmp_path, monkeypa
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="flock is POSIX-only")
-def test_dead_owner_is_reclaimed_on_next_launch(tmp_path, monkeypatch):
+def test_dead_owner_is_reclaimed_by_next_owner_of_its_prefix(tmp_path, monkeypatch):
     script = """
 import os
 import tempfile
 from pathlib import Path
-from scripts.browser_temp import chromium_temp
+from scripts.browser_temp import owned_temp
 tempfile.tempdir = os.environ['TMPDIR']
-with chromium_temp() as own:
+with owned_temp('suite-scratch-') as own:
     (Path(own) / 'playwright-artifacts-killed').mkdir()
     os._exit(0)
 """
@@ -133,6 +133,8 @@ with chromium_temp() as own:
     assert (stale / "playwright-artifacts-killed").is_dir()
     monkeypatch.setattr(browser_temp.tempfile, "tempdir", str(tmp_path))
     with browser_temp.chromium_temp():
+        assert stale.exists()
+    with browser_temp.owned_temp("suite-scratch-"):
         assert not stale.exists()
     assert not list(tmp_path.iterdir())
 
