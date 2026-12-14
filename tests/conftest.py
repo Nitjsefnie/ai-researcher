@@ -1,0 +1,14 @@
+import tempfile
+
+import pytest
+
+from scripts.browser_temp import owned_temp
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _owned_scratch(tmp_path_factory):
+    tmp_path_factory.getbasetemp()  # pytest's base temp is fixed here, before TMPDIR moves.
+    with owned_temp("ai-res-") as own, pytest.MonkeyPatch.context() as patch:
+        patch.setattr(tempfile, "tempdir", own)
+        patch.setenv("TMPDIR", own)
+        yield
