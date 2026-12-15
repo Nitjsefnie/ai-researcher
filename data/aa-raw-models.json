@@ -11758,7 +11758,7 @@
   "price1mOutputTokens": 1.1,
   "cacheHitPrice": 0.09,
   "cacheWritePrice": null,
-  "outputSpeed": 133.785434121838,
+  "outputSpeed": 133.785434121839,
   "timeToFirstToken": 1.11224244106852,
   "timeToFirstAnswerToken": 1.11224244106852,
   "slug": "qwen3-next-80b-a3b-instruct",
@@ -21831,7 +21831,7 @@
   "price1mOutputTokens": 14,
   "cacheHitPrice": 0.175,
   "cacheWritePrice": null,
-  "outputSpeed": 87.5489685498872,
+  "outputSpeed": 87.5489685498873,
   "timeToFirstToken": 44.4915046717073,
   "timeToFirstAnswerToken": 44.4915046717073,
   "slug": "gpt-5-3-codex",
@@ -31880,9 +31880,49 @@
   },
   "hosts": [
    {
+    "slug": "bitdeer",
+    "name": "Bitdeer AI",
+    "logo": "/img/logos/bitdeer.svg"
+   },
+   {
+    "slug": "crusoe",
+    "name": "Crusoe",
+    "logo": "/img/logos/crusoe.svg"
+   },
+   {
+    "slug": "deepinfra",
+    "name": "DeepInfra",
+    "logo": "/img/logos/deepinfra.webp"
+   },
+   {
     "slug": "deepseek",
     "name": "DeepSeek",
     "logo": "/img/logos/deepseek.svg"
+   },
+   {
+    "slug": "fireworks",
+    "name": "Fireworks",
+    "logo": "/img/logos/fireworks.svg"
+   },
+   {
+    "slug": "lithos-ai",
+    "name": "LithosAI",
+    "logo": "/img/logos/lithos-ai.svg"
+   },
+   {
+    "slug": "makora",
+    "name": "Makora",
+    "logo": "/img/logos/makora.svg"
+   },
+   {
+    "slug": "novita",
+    "name": "Novita",
+    "logo": "/img/logos/novita.svg"
+   },
+   {
+    "slug": "parasail",
+    "name": "Parasail",
+    "logo": "/img/logos/parasail.svg"
    }
   ],
   "inputModalityText": true,
@@ -46472,7 +46512,7 @@
   "cacheWritePrice": null,
   "outputSpeed": 132.958103477579,
   "timeToFirstToken": 1.4272475575445,
-  "timeToFirstAnswerToken": 65.3075459869452,
+  "timeToFirstAnswerToken": 65.3075459869451,
   "slug": "minimax-m3-1-flash",
   "paramClass": "large",
   "chartDefaultSelected": false,
