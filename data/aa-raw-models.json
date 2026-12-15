@@ -31892,17 +31892,7 @@
   "outputModalityText": true,
   "outputModalityImage": false,
   "outputModalitySpeech": false,
-  "outputModalityVideo": false,
-  "genVariants": [
-   {},
-   {
-    "ii": 40.6424255197576,
-    "cost": 0.8574776251523528,
-    "ctx": 1000000,
-    "pin": 0.3,
-    "pout": 1.2
-   }
-  ]
+  "outputModalityVideo": false
  },
  {
   "id": "81444bc8-72f9-4a2d-ad43-27e3f0d2f461",
@@ -53046,68 +53036,6 @@
   "paramClass": null,
   "carriedDetailFills": [
    "paramClass"
-  ]
- },
- {
-  "id": "5720fd2f-873a-4765-8640-a153b38bd64d",
-  "release": {
-   "slug": "deepseek-v4-1-flash-1017",
-   "name": "DeepSeek V4.1 Flash 1017"
-  },
-  "name": "DeepSeek V4.1 Flash 1017 (Non-reasoning)",
-  "shortName": "DeepSeek V4.1 Flash 1017 (non-reasoning)",
-  "suffix": "Non-reasoning",
-  "deprecated": false,
-  "isReasoning": false,
-  "isOpenWeights": true,
-  "parameters": 552,
-  "priceClass": "medium",
-  "modelCreatorName": "DeepSeek",
-  "modelCreatorColor": "#2243e6",
-  "modelCreatorLogo": "/img/logos/deepseek.svg",
-  "contextWindowTokens": 1000000,
-  "intelligenceIndex": 18.5131594039446,
-  "omniscience": 2.1,
-  "scores": {
-   "aa-briefcase": 1427.54,
-   "omniscience-accuracy": 0.21866666666666668,
-   "omniscience-non-hallucination": 0.7470136518771331,
-   "automationbench-aa": 0.4877893544529126,
-   "terminal-bench-science": 0.0238095238095238,
-   "frontiercode-2-0": 0.060984595959596,
-   "hle-diamond": 0.071,
-   "gdp-pdf": 0.044,
-   "terminalbench-4-1": 0.0909090909090909,
-   "critpt-v2-hard": 0.01,
-   "gdpval-aa-normalized": 1320.84,
-   "mmmu-pro": 0.691907514450867,
-   "humanitys-last-exam": 0.115384615384615,
-   "artificial-analysis-long-context-reasoning": 0.573333333333333,
-   "scicode": 0.385416666666667,
-   "critpt": 0.00285714285714286,
-   "terminalbench-4-0": 0.0909090909090909
-  },
-  "intelligenceIndexCostPerTask": 0.4254202455035728,
-  "intelligenceIndexTimePerTask": 305.1468764852802,
-  "price1mInputTokens": 0.3,
-  "price1mOutputTokens": 1.2,
-  "cacheHitPrice": 0.006,
-  "cacheWritePrice": null,
-  "outputSpeed": 214.183971006883,
-  "timeToFirstToken": 0.863361618147967,
-  "timeToFirstAnswerToken": 0.863361618147967,
-  "slug": "deepseek-v4-1-flash-1017",
-  "crossRunMerged": true,
-  "genVariants": [
-   {
-    "ii": 18.5131594039446,
-    "cost": 0.4254202455035728,
-    "gdpval": 1320.84,
-    "ctx": 1000000,
-    "pin": 0.3,
-    "pout": 1.2
-   },
-   {}
   ]
  }
 ]
