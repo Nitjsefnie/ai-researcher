@@ -283,14 +283,14 @@
     }
    ]
   },
-  "intelligenceIndexTimePerTask": 1815.1337777457159,
+  "intelligenceIndexTimePerTask": 1817.3396124308558,
   "price1mInputTokens": 0.8,
   "price1mOutputTokens": 3.1,
   "cacheHitPrice": 0.05,
   "cacheWritePrice": null,
-  "outputSpeed": 81.9218463223867,
-  "timeToFirstToken": 1.56659493287064,
-  "timeToFirstAnswerToken": 123.105039512922,
+  "outputSpeed": 81.8224119355211,
+  "timeToFirstToken": 1.5703488771123,
+  "timeToFirstAnswerToken": 123.880854983793,
   "slug": "minimax-m4",
   "chartDefaultSelected": true,
   "chartHighlighted": false,
@@ -491,19 +491,19 @@
    "endsWithQuestion": 0.0111111111111111
   },
   "headline": {
-   "outputSpeed": 81.9218463223867,
-   "timeToFirstToken": 1.56659493287064,
-   "timeToFirstAnswerToken": 123.105039512922
+   "outputSpeed": 81.8224119355211,
+   "timeToFirstToken": 1.5703488771123,
+   "timeToFirstAnswerToken": 123.880854983793
   },
   "multiTurn": {
    "timeToFirstToken": 1.4018734364746
   },
   "workloads": {
    "1k": {
-    "timeToFirstToken": 1.22789956960003
+    "timeToFirstToken": 1.23545623820003
    },
    "10k": {
-    "timeToFirstToken": 1.53271847539998
+    "timeToFirstToken": 1.54768547224998
    },
    "100k": {
     "timeToFirstToken": 2.4333312428
@@ -6206,14 +6206,14 @@
     }
    ]
   },
-  "intelligenceIndexTimePerTask": 3281.8511722599105,
+  "intelligenceIndexTimePerTask": 3283.8254149690774,
   "price1mInputTokens": 0.14,
   "price1mOutputTokens": 0.28,
   "cacheHitPrice": 0.0028,
   "cacheWritePrice": null,
-  "outputSpeed": 40.1621580633299,
-  "timeToFirstToken": 3.53049127346472,
-  "timeToFirstAnswerToken": 28.2501313674222,
+  "outputSpeed": 40.1380124898839,
+  "timeToFirstToken": 3.52969884916889,
+  "timeToFirstAnswerToken": 28.1386287710014,
   "slug": "mimo-v2-6-flash",
   "paramClass": "large",
   "chartDefaultSelected": false,
@@ -8221,14 +8221,14 @@
    "terminalbench-4-0": 0.287878787878788
   },
   "intelligenceIndexCostPerTask": 0.13104090127418705,
-  "intelligenceIndexTimePerTask": 1032.0682556572128,
+  "intelligenceIndexTimePerTask": 1038.2179518166008,
   "price1mInputTokens": 0.11,
   "price1mOutputTokens": 0.33,
   "cacheHitPrice": 0.006,
   "cacheWritePrice": null,
-  "outputSpeed": 134.651886216194,
-  "timeToFirstToken": 7.62583049420674,
-  "timeToFirstAnswerToken": 54.0446352619219,
+  "outputSpeed": 133.854300135093,
+  "timeToFirstToken": 7.61783797217998,
+  "timeToFirstAnswerToken": 55.3114152956767,
   "slug": "quasar-1-2-358b",
   "paramClass": "large",
   "carriedDetailFills": [
@@ -11097,7 +11097,7 @@
   "intelligenceIndex": 29.9402883598371,
   "omniscience": -4.466666666666667,
   "scores": {
-   "aa-briefcase": 1508.45,
+   "aa-briefcase": 1508.11,
    "omniscience-accuracy": 0.348,
    "omniscience-non-hallucination": 0.39775051124744376,
    "automationbench-aa": 0.5862340943419085,
@@ -12106,12 +12106,12 @@
    "terminalbench-4-0": 0.560606060606061
   },
   "intelligenceIndexCostPerTask": 0.6479676730055945,
-  "intelligenceIndexTimePerTask": 374.5387114136553,
+  "intelligenceIndexTimePerTask": 374.5387114136547,
   "price1mInputTokens": 2,
   "price1mOutputTokens": 10,
   "cacheHitPrice": 0.1,
   "cacheWritePrice": 2.5,
-  "outputSpeed": 64.9400339849791,
+  "outputSpeed": 64.9400339849792,
   "timeToFirstToken": 48.0976188051866,
   "timeToFirstAnswerToken": 48.0976188051866,
   "slug": "gpt-6-2-sol"
@@ -13189,7 +13189,7 @@
   "intelligenceIndex": 6.24120025576958,
   "omniscience": -2.6666666666666665,
   "scores": {
-   "aa-briefcase": 364.41,
+   "aa-briefcase": 364.36,
    "omniscience-accuracy": 0.09833333333333333,
    "omniscience-non-hallucination": 0.8613678373382625,
    "automationbench-aa": 0.018104537047977383,
@@ -18684,7 +18684,7 @@
   "intelligenceIndex": 40.3759719427351,
   "omniscience": 8.2,
   "scores": {
-   "aa-briefcase": 1674.84,
+   "aa-briefcase": 1674.4,
    "omniscience-accuracy": 0.36733333333333335,
    "omniscience-non-hallucination": 0.5489989462592202,
    "automationbench-aa": 0.7141246919270471,
@@ -18694,6 +18694,7 @@
    "gdp-pdf": 0.27,
    "terminalbench-4-1": 0.444444444444444,
    "critpt-v2-hard": 0.535,
+   "mlcr-aa": 0.305555555555556,
    "mmmu-pro": 0.816763005780347
   },
   "intelligenceIndexCostPerTask": {
@@ -18771,16 +18772,18 @@
   "licenseUrl": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/main/LICENSE.md",
   "modelWeightsSourceUrl": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
   "microevalsEnabled": true,
-  "progressIndex": null,
+  "progressIndex": 330.561394669387,
   "capabilities": {
    "financeAndAccounting": 47.9436262364752,
    "strategyAndOps": 54.5044907080174,
    "legal": 43.999252182599,
+   "healthcareAndMedical": 45.7851991038119,
    "engineering": 45.4366998917749,
    "economics": 45.4476
   },
   "omniscienceAccuracy": 0.36733333333333335,
   "omniscienceHallucinationRate": 0.45100105374077976,
+  "mlcrOverall": 0.305555555555556,
   "gdpPdfAllPass": 0.27,
   "gdpval": null,
   "itBenchSre": null,
@@ -18845,9 +18848,9 @@
   "intelligenceIndexInputTokensPerTask": 23869455.864986464,
   "briefcaseBreakdown": {
    "overall": {
-    "elo": 1674.84,
-    "lower95ci": 1664.15,
-    "upper95ci": 1685.53
+    "elo": 1674.4,
+    "lower95ci": 1663.91,
+    "upper95ci": 1685.97
    }
   },
   "headline": {
@@ -22660,7 +22663,7 @@
   "cacheWritePrice": null,
   "outputSpeed": 168.76133113882,
   "timeToFirstToken": 1.628748200755235,
-  "timeToFirstAnswerToken": 5.20245816175471,
+  "timeToFirstAnswerToken": 5.202458161754715,
   "slug": "nemotron-3-ultra-550b-a55b",
   "paramClass": "large",
   "carriedDetailFills": [
@@ -26850,7 +26853,7 @@
   "cacheWritePrice": null,
   "outputSpeed": 124.014794599616,
   "timeToFirstToken": 1.19954324462272,
-  "timeToFirstAnswerToken": 25.0779477076823,
+  "timeToFirstAnswerToken": 25.0779477076822,
   "slug": "gemma-4-26b-a4b",
   "paramClass": "small",
   "gdpval": 572.54,
@@ -37682,14 +37685,14 @@
     }
    ]
   },
-  "intelligenceIndexTimePerTask": 1601.8433296729652,
+  "intelligenceIndexTimePerTask": 1604.0405914651774,
   "price1mInputTokens": 0.15,
   "price1mOutputTokens": 0.47,
   "cacheHitPrice": 0.016,
   "cacheWritePrice": null,
-  "outputSpeed": 92.3382627680741,
-  "timeToFirstToken": 2.67451174027732,
-  "timeToFirstAnswerToken": 67.6977996267562,
+  "outputSpeed": 92.2117751107049,
+  "timeToFirstToken": 2.67443752796789,
+  "timeToFirstAnswerToken": 68.2027092430068,
   "slug": "qwen3-8-flash-next",
   "paramClass": "large",
   "chartDefaultSelected": false,
@@ -38889,7 +38892,7 @@
   "price1mOutputTokens": 0.3,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "outputSpeed": 4.92938578693338,
+  "outputSpeed": 4.83969870073276,
   "timeToFirstToken": 4.59916408103645,
   "timeToFirstAnswerToken": 4.59916408103645,
   "slug": "phi-4-mini",
@@ -41002,7 +41005,7 @@
   "price1mOutputTokens": 0.25,
   "cacheHitPrice": 0.015,
   "cacheWritePrice": null,
-  "outputSpeed": 47.8362580502212,
+  "outputSpeed": 47.8362580502211,
   "timeToFirstToken": 1.28283333300668,
   "timeToFirstAnswerToken": 50.2252629559817,
   "slug": "granite-4-2-8b",
