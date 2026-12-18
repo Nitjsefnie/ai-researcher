@@ -200,12 +200,28 @@ def flight_children(element: typing.Any, rows: dict[str, typing.Any]) -> list:
             if isinstance(child, list) and len(child) == 4 and isinstance(child[3], dict)]
 
 
+def catalog_hrefs(catalog: dict[str, set[str]], name: str, key: typing.Any) -> set[str] | None:
+    if name in catalog:
+        return catalog[name]
+    unversioned = re.sub(r"\s+v?[0-9]+(\.[0-9]+)*$", "", name)
+    if unversioned != name and catalog.get(unversioned):
+        return catalog[unversioned]
+    if isinstance(key, str) and re.fullmatch(r"[A-Za-z0-9._-]+", key):
+        squashed = re.sub("[^a-z0-9]", "", key.lower())
+        found = {href for hrefs in catalog.values() for href in hrefs
+                 if re.sub("[^a-z0-9]", "", href.removeprefix("/evaluations/").lower()) == squashed}
+        return found or None
+    return None
+
+
 def index_composition(payload: str, url: str) -> list[tuple[str, decimal.Decimal, str]]:
     """The methodology page's index suite as [(slug, weight percent, name)].
 
-    The slug is the index-flagged catalog entry's for the row's name; only a
-    name no entry has takes the row's own key. A page without a catalog or a
-    suite, or whose suite does not read or sum to 100%, is refused, naming it."""
+    The slug is the index-flagged catalog entry's whose shortName is the row's
+    name, else the name less a trailing version, else whose href slug is the
+    row's key in letters and digits; a row none finds takes its key. A page
+    without a catalog or a suite, or whose suite does not read or sum to 100%,
+    is refused, naming it."""
     def refuse(problem: str) -> typing.NoReturn:
         sys.exit(f"{url}: the Intelligence Index composition cannot be read: {problem} -- re-read the page by hand")
 
@@ -234,7 +250,9 @@ def index_composition(payload: str, url: str) -> list[tuple[str, decimal.Decimal
         if (not isinstance(weight, str) or not re.fullmatch(r"[0-9]+(\.[0-9]+)?%", weight)
                 or not decimal.Decimal(weight[:-1])):
             refuse(f"{name}: the weighting {weight!r} is not a positive percentage")
-        hrefs = catalog.get(name, {f"/evaluations/{key or ''}"})
+        hrefs = catalog_hrefs(catalog, name, key)
+        if hrefs is None:
+            hrefs = {f"/evaluations/{key or ''}"}
         slugs = [re.fullmatch(r"/evaluations/([A-Za-z0-9._-]+)", href) for href in hrefs]
         if len(slugs) != 1 or slugs[0] is None:
             refuse(f"{name}: no readable slug, or several ({', '.join(sorted(hrefs))})")
