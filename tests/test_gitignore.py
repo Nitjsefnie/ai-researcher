@@ -50,10 +50,8 @@ GIT_TIMEOUT = 60  # seconds; git check-ignore is local and fast
 def added_paths(workflow_name="refresh.yml", job="publish",
                 step_name="Commit the refresh"):
     """The named workflow step's git-add paths, derived rather than copied."""
-    workflow = yaml.safe_load(
-        (HERE / ".github/workflows" / workflow_name).read_text(encoding="utf-8"))
-    steps = [s for s in workflow["jobs"][job]["steps"]
-             if s.get("name") == step_name]
+    workflow = yaml.safe_load((HERE / ".github/workflows" / workflow_name).read_text(encoding="utf-8"))
+    steps = [s for s in workflow["jobs"][job]["steps"] if s.get("name") == step_name]
     assert len(steps) == 1, (
         f"expected exactly one {step_name!r} step in {workflow_name}'s "
         f"{job} job, found {len(steps)}")
@@ -91,32 +89,24 @@ class GitignoreTrackableTests(unittest.TestCase):
             (root / "data").mkdir()
             (root / "data/aa-generation-state.json").write_text("{}", encoding="utf-8")
             (root / "data/unshipped.json").write_text("{}", encoding="utf-8")
-            subprocess.run(["git", "init", "-q", str(root)], check=True,
-                           capture_output=True, timeout=GIT_TIMEOUT)
-            for path, code in [("data/aa-generation-state.json", 1),
-                               ("data/unshipped.json", 0)]:
-                verdict = subprocess.run(["git", "check-ignore", "-q", path],
-                                         cwd=root, check=False, capture_output=True,
-                                         timeout=GIT_TIMEOUT)
+            subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True, timeout=GIT_TIMEOUT)
+            for path, code in [("data/aa-generation-state.json", 1), ("data/unshipped.json", 0)]:
+                verdict = subprocess.run(["git", "check-ignore", "-q", path], cwd=root, check=False, capture_output=True, timeout=GIT_TIMEOUT)
                 self.assertEqual(verdict.returncode, code)
 
     def test_hf_trending_list_is_git_trackable(self):
         path = "data/hf-trending.json"
         verdict = check_ignore(["--no-index", "-q"], path)
 
-        self.assertEqual(
-            verdict.returncode, 1,
-            f"{path} is hidden by .gitignore; it must be a tracked output")
+        self.assertEqual(verdict.returncode, 1, f"{path} is hidden by .gitignore; it must be a tracked output")
 
     def test_the_paths_the_trending_workflow_commits_are_git_trackable(self):
         paths = added_paths()
-        for path in ('data/hf-trending.json', 'data/openrouter-trending.json',
-                     'data/github-stars.json', 'out/trending-rankings.html'):
+        for path in ('data/hf-trending.json', 'data/openrouter-trending.json', 'data/github-stars.json', 'out/trending-rankings.html'):
             with self.subTest(path=path):
                 self.assertIn(path, paths)
                 verdict = check_ignore(["--no-index", "-q"], path)
-                self.assertEqual(verdict.returncode, 1,
-                                 f"{path} is hidden by .gitignore")
+                self.assertEqual(verdict.returncode, 1, f"{path} is hidden by .gitignore")
 
     def test_the_paths_the_refresh_commits_are_git_trackable(self):
         for path in added_paths():
@@ -140,10 +130,7 @@ class GitignoreTrackableTests(unittest.TestCase):
 
 def check_ignore(flags, path):
     """git check-ignore <flags> -- <path> in the checkout under test."""
-    return subprocess.run(
-        ["git", "check-ignore", *flags, "--", path],
-        cwd=str(HERE), capture_output=True, check=False,
-        timeout=GIT_TIMEOUT)
+    return subprocess.run(["git", "check-ignore", *flags, "--", path], cwd=str(HERE), capture_output=True, check=False, timeout=GIT_TIMEOUT)
 
 
 # Synthetic probe paths: no real artifact would ever carry them. The data
@@ -154,10 +141,7 @@ def check_ignore(flags, path):
 # probe flips the verdict -- a wholesale `!/data/*` (the issue's own repro) or
 # a class-scoped `!/data/*.json` alike -- and every such edit is exactly the
 # rot this pin exists to catch, because each un-denies scratch files too.
-DENY_PROBE_PATHS = (
-    "data/zz-deny-probe-synthetic.json",
-    "out/zz-deny-probe-synthetic.html",
-)
+DENY_PROBE_PATHS = ("data/zz-deny-probe-synthetic.json", "out/zz-deny-probe-synthetic.html")
 
 
 class GitignoreDenyDirectionTests(unittest.TestCase):

@@ -29,9 +29,7 @@ _PIN = re.compile(
 
 
 def _pins(workflow: str, prefix: str = "github/codeql-action/"):
-    return [(action.removeprefix(prefix), revision, comment)
-            for action, revision, comment in _PIN.findall(workflow)
-            if action.startswith(prefix)]
+    return [(action.removeprefix(prefix), revision, comment) for action, revision, comment in _PIN.findall(workflow) if action.startswith(prefix)]
 
 
 def _uses_references(workflow_text: str) -> list[tuple[str, str]]:
@@ -74,15 +72,13 @@ def test_action_revisions_agree_across_workflows():
     for path in WORKFLOWS + ACTIONS:
         workflow = path.read_text(encoding="utf-8")
         pairs = _uses_references(workflow)
-        assert set(pairs) == composed_references(yaml.compose(workflow)), (
-            f"{path.name}: parsed uses references disagree with the YAML tree")
+        assert set(pairs) == composed_references(yaml.compose(workflow)), (f"{path.name}: parsed uses references disagree with the YAML tree")
         for action, revision in pairs:
             references.setdefault(action, []).append((path.name, revision))
     for action, occurrences in references.items():
         first_path, expected = occurrences[0]
         for path, actual in occurrences[1:]:
-            assert actual == expected, (
-                f"{action}: {path} uses {actual}, but {first_path} uses {expected}")
+            assert actual == expected, (f"{action}: {path} uses {actual}, but {first_path} uses {expected}")
 
 
 def test_artifacts_are_downloaded_only_through_the_retrying_action():
@@ -126,12 +122,8 @@ def test_dependabot_groups_action_updates_into_one_pr():
     )
     # the group only bundles VERSION updates; flipped to security-updates it
     # never applies to the regular weekly bump and the half-bumps return
-    assert re.search(r"^ {8}applies-to: version-updates$", actions[0], re.M), (
-        "the group must apply to version-updates"
-    )
-    assert re.search(r'^\s+- "\*"$', actions[0], re.M), (
-        "the group must match every action so init and analyze move together"
-    )
+    assert re.search(r"^ {8}applies-to: version-updates$", actions[0], re.M), ("the group must apply to version-updates")
+    assert re.search(r'^\s+- "\*"$', actions[0], re.M), ("the group must match every action so init and analyze move together")
     # `/` reaches .github/workflows and a root action.yml alone; a glob's `*` crosses no `/`.
     [entry] = [update for update in yaml.safe_load(text)["updates"] if update["package-ecosystem"] == "github-actions"]
     for path in [REPO_ROOT / "action.yml", *ACTIONS]:
@@ -141,10 +133,7 @@ def test_dependabot_groups_action_updates_into_one_pr():
 
 def test_hash_pinned_requirements_name_each_version_only_once():
     """A comment match hides hashes from Dependabot's bump (issue #300)."""
-    candidates = [
-        path for path in REPO_ROOT.glob("requirements*.txt")
-        if "--hash=sha256:" in path.read_text(encoding="utf-8")
-    ]
+    candidates = [path for path in REPO_ROOT.glob("requirements*.txt") if "--hash=sha256:" in path.read_text(encoding="utf-8")]
     assert candidates, "no hash-pinned requirements files found"
     declaration = (
         r"(?<![\w.\-])(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)"
@@ -152,9 +141,7 @@ def test_hash_pinned_requirements_name_each_version_only_once():
         r"(?:\s*,\s*[A-Za-z0-9._-]+)*\s*\])?\s*==\s*[0-9][^\s\\]*")
     for path in candidates:
         text = path.read_text(encoding="utf-8")
-        pinned = list(re.finditer(
-            rf"^[ \t]*{declaration}[ \t]*\\\r?\n[ \t]*--hash=",
-            text, re.MULTILINE))
+        pinned = list(re.finditer(rf"^[ \t]*{declaration}[ \t]*\\\r?\n[ \t]*--hash=", text, re.MULTILINE))
         assert pinned, f"{path.name}: no hash-carrying declaration found"
         names = [match.group("name").lower() for match in re.finditer(declaration, text)]
         for match in pinned:
@@ -182,16 +169,13 @@ def test_every_job_declares_timeout_minutes():
                 # runtime is the callee's, and the callee's jobs are
                 # pinned by this same loop over their own file.
                 continue
-            assert "timeout-minutes" in job, (
-                f"{path.name}: job {name!r} declares no timeout-minutes"
-            )
+            assert "timeout-minutes" in job, (f"{path.name}: job {name!r} declares no timeout-minutes")
 
 
 def test_test_job_installs_chromium_through_the_digest_gate():
     # Issue #51: reverting this step to a bare `playwright install` unwires the digest gate.
     workflow = yaml.safe_load(TESTS_WORKFLOW.read_text(encoding="utf-8"))
-    [chromium] = [s for s in workflow["jobs"]["test"]["steps"]
-                  if s.get("name") == "Install Chromium for playwright"]
+    [chromium] = [s for s in workflow["jobs"]["test"]["steps"] if s.get("name") == "Install Chromium for playwright"]
     assert chromium["run"] == "python3 scripts/ci/install_chromium.py"
 
 
@@ -201,13 +185,11 @@ def test_chromium_debs_cache_is_restore_only_in_the_test_job_and_shared():
     steps = tests["jobs"]["test"]["steps"]
     [cache] = [entry for entry in steps if entry.get("name") == "Cache Chromium dependency debs"]
     assert cache["uses"].split("@", 1)[0] == "actions/cache/restore"
-    assert not [entry for entry in steps
-                if entry.get("uses", "").split("@", 1)[0] == "actions/cache/save"]
+    assert not [entry for entry in steps if entry.get("uses", "").split("@", 1)[0] == "actions/cache/save"]
     [producer] = [entry for entry in refresh["jobs"]["refresh"]["steps"] if entry.get("name") == cache["name"]]
     for field in ("path", "key", "restore-keys"):
         assert cache["with"][field] == producer["with"][field]
-    chromium = next(entry for entry in steps
-                    if entry.get("name") == "Install Chromium for playwright")
+    chromium = next(entry for entry in steps if entry.get("name") == "Install Chromium for playwright")
     assert steps.index(cache) < steps.index(chromium)
     assert cache["if"] == chromium["if"]
 
@@ -293,8 +275,7 @@ def test_no_job_that_checks_out_the_tree_holds_conversation_write():
                     f"{path.name}: job {name!r} holds pull-requests: write "
                     "but only the test-ratchet comment poster, claim, "
                     "pin-guard and pr-gate actions may")
-    assert writers == allowed_writers, (
-        f"missing conversation-write workflows: {sorted(allowed_writers - writers)}")
+    assert writers == allowed_writers, (f"missing conversation-write workflows: {sorted(allowed_writers - writers)}")
 
 
 def test_valgrind_cache_is_restore_only_before_the_instruction_gate():
@@ -302,8 +283,7 @@ def test_valgrind_cache_is_restore_only_before_the_instruction_gate():
     steps = workflow["jobs"]["budgets"]["steps"]
     [cache] = [entry for entry in steps if entry.get("name") == "Cache valgrind dependency debs"]
     assert cache["uses"].split("@", 1)[0] == "actions/cache/restore"
-    assert not [entry for entry in steps
-                if entry.get("uses", "").split("@", 1)[0] == "actions/cache/save"]
+    assert not [entry for entry in steps if entry.get("uses", "").split("@", 1)[0] == "actions/cache/save"]
     [gate] = [entry for entry in steps if entry.get("name") == "Instruction budgets gate"]
     assert steps.index(cache) < steps.index(gate)
     assert cache.get("if") == gate.get("if")
