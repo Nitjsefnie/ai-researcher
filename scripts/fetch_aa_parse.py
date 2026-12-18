@@ -12,6 +12,7 @@ CODING_ROW_FLOOR = 5
 VERSION_RE = re.compile(r"Artificial Analysis Intelligence Index v(\d+(?:\.\d+)*)")
 FLIGHT_ROW_RE = re.compile(rb"([0-9a-f]*):(?:T([0-9a-f]+),)?")
 REFERENCE_RE = re.compile(r"\$L?([0-9a-f]+)")
+VERSION_TAIL_RE = re.compile(r"\s+v?[0-9]+(\.[0-9]+)*$")
 SUITE_WEIGHT = "intelligence-index-weighting"
 INDEX_ATTRIBUTE = "intelligence-index"
 
@@ -201,11 +202,12 @@ def flight_children(element: typing.Any, rows: dict[str, typing.Any]) -> list:
 
 
 def catalog_hrefs(catalog: dict[str, set[str]], name: str, key: typing.Any) -> set[str] | None:
+    """None: no step matched, use the row key; empty: only unflagged."""
     if name in catalog:
         return catalog[name]
-    unversioned = re.sub(r"\s+v?[0-9]+(\.[0-9]+)*$", "", name)
-    if unversioned != name and catalog.get(unversioned):
-        return catalog[unversioned]
+    bare = VERSION_TAIL_RE.sub("", name)
+    if found := {href for short, hrefs in catalog.items() if VERSION_TAIL_RE.sub("", short) == bare for href in hrefs}:
+        return found
     if isinstance(key, str) and re.fullmatch(r"[A-Za-z0-9._-]+", key):
         squashed = re.sub("[^a-z0-9]", "", key.lower())
         found = {href for hrefs in catalog.values() for href in hrefs
@@ -217,12 +219,11 @@ def catalog_hrefs(catalog: dict[str, set[str]], name: str, key: typing.Any) -> s
 def index_composition(payload: str, url: str) -> list[tuple[str, decimal.Decimal, str]]:
     """The methodology page's index suite as [(slug, weight percent, name)].
 
-    The slug is the index-flagged catalog entry's whose shortName is the row's
-    name, else the name less a trailing version, else, for a key that reads as
-    a slug, whose href slug is it in letters and digits; a row none finds takes
-    its key. A page
-    without a catalog or a suite, or whose suite does not read or sum to 100%,
-    is refused, naming it."""
+    The slug is the flagged catalog entry's named as the row, else as the row
+    bar a trailing version on either, else (for a slug-like key) whose href slug
+    is the key in letters and digits; a row none finds takes its key. A page
+    that does not read, or whose suite does not sum to 100%, is refused, naming
+    it."""
     def refuse(problem: str) -> typing.NoReturn:
         sys.exit(f"{url}: the Intelligence Index composition cannot be read: {problem} -- re-read the page by hand")
 

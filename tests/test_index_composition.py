@@ -83,6 +83,7 @@ REFUSALS = {
     "no-row-key": (given(suite=edited(critpt_v2_hard={"k": None})), "no readable slug"),
     "spaced-row-key": (given(suite=edited(critpt_v2_hard={"k": "critpt v2"})), "no readable slug"),
     "two-hrefs-by-name-less-version": (given(suite=ROW_NAMED["AutomationBench-AA 1.5"], catalog=FULL + [catalog_entry("AutomationBench-AA", "/evaluations/automationbench-aa-2")]), "no readable slug"),
+    "two-hrefs-by-bare-name": (given(suite=edited(automation_bench_aa={"n": "AutomationBench-AA 1.7"}), catalog=FULL[:1] + [catalog_entry("AutomationBench-AA 1.5", "/evaluations/automationbench-aa"), catalog_entry("AutomationBench-AA 1.6", "/evaluations/automationbench-aa-2")] + FULL[2:]), "no readable slug"),
     "two-hrefs-by-key": (given(suite=ROW_NAMED["Automation Suite"], catalog=FULL + [catalog_entry("Other", "/evaluations/automation-bench-aa")]), "no readable slug"),
 }
 
@@ -96,10 +97,11 @@ def test_a_page_whose_every_part_cannot_be_read_is_refused_naming_it(arguments, 
 
 @pytest.mark.parametrize("name,key,catalog,slug", [
     ("AutomationBench-AA 1.5", "automation-bench-aa", FULL, "automationbench-aa"), ("Automation Suite", "automation-bench-aa", FULL, "automationbench-aa"),
+    ("AutomationBench-AA 1.6", "ab-aa", FULL[:1] + [catalog_entry("AutomationBench-AA 1.5", "/evaluations/automationbench-aa")] + FULL[2:], "automationbench-aa"),
     ("Automation Suite", "Automation-Bench-AA", FULL, "automationbench-aa"), ("Foo 2 (Hard)", "foo-2-hard", FULL + [catalog_entry("Foo (Hard)", "/evaluations/foo-hard")], "foo-2-hard"),
     ("AutomationBench-AA 1.5", "automation-bench-aa", FULL[:1] + [catalog_entry("AutomationBench-AA", "/evaluations/automationbench-aa", ["x"])], "automation-bench-aa"),
     ("Automation Suite", "automation-bench-aa", FULL[:1] + [catalog_entry("Other", "/evaluations/automationbench-aa", ["x"])], "automation-bench-aa")],
-    ids=["name-less-version", "key-in-letters-and-digits", "key-lowercased", "version-only-trailing", "unflagged-name-less-version", "unflagged-key"])
+    ids=["name-less-version", "key-in-letters-and-digits", "versioned-both-sides", "key-lowercased", "version-only-trailing", "unflagged-name-less-version", "unflagged-key"])
 def test_a_row_reads_the_flagged_catalog_slug_beyond_its_exact_name(name, key, catalog, slug):
     assert read(edited(automation_bench_aa={"n": name, "k": key}), catalog)[1][0] == slug
 
