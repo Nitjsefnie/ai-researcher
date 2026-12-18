@@ -285,8 +285,12 @@ or hand-fix JSON — when:
 - the methodology page's index composition cannot be read (`index_composition`):
   it needs an index-flagged catalog entry, one name, slug and positive
   percentage per evaluation, no duplicate slug or name, and weights summing to
-  100%. A slug is the index-flagged catalog entry's for the evaluation's name; a
-  name no catalog entry carries takes its table row's key;
+  100%. A slug is the index-flagged catalog entry's, found by the first of: its
+  shortName is the evaluation's name; its shortName is the name without one
+  trailing version token (`1.5`, `v2`); its href slug is the table row's key
+  once both are lowercased and stripped of all but letters and digits. A row none
+  finds takes its table row's key. A step matching several hrefs refuses, and a
+  name carried only by an unflagged entry refuses before the later steps;
 - **this run's reads do not confirm that composition** (`confirm_composition`).
   This matters most: AA publishes the weights only on its methodology page, so a
   rebalance leaves every payload field well-formed. Every cost breakdown this
