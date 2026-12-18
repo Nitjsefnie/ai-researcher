@@ -286,25 +286,25 @@ or hand-fix JSON — when:
   it needs an index-flagged catalog entry, one name, slug and positive
   percentage per evaluation, no duplicate slug or name, and weights summing to
   100%. A slug is the index-flagged catalog entry's, found by the first of: its
-  shortName is the evaluation's name; its shortName is the name without one
-  trailing version token (`1.5`, `v2`); its href slug is the table row's key
-  once both are lowercased and stripped of all but letters and digits, a step
-  that applies only to a key that is a readable slug. A row none finds takes its
-  table row's key. A step matching several hrefs refuses, and a name carried
-  only by an unflagged entry refuses before the later steps;
+  shortName is the evaluation's name; its shortName and the name are equal once
+  each loses one trailing version token (`1.5`, `v2`); its href slug is the
+  table row's key once both are lowercased and stripped of all but letters and
+  digits, a step that applies only to a key that is a readable slug. A row none
+  finds takes its table row's key. A step matching several hrefs refuses, and a
+  name carried only by an unflagged entry refuses before the later steps;
 - **this run's reads do not confirm that composition** (`confirm_composition`).
   This matters most: AA publishes the weights only on its methodology page, so a
   rebalance leaves every payload field well-formed. Every cost breakdown this
   run fetched and the merge kept must have exactly the composition's slugs
   (records the look-back carries in from the previous capture were judged when
-  captured), so a display name that resolves to another slug (one the catalog
-  lacks, on a row with a different key) refuses here. Slugs or weights other than
-  the recorded ones (route evidence, below) also need at least one such
-  breakdown, and must either replace recorded evaluations one for one at their
-  weights or come with one version named by the methodology page, both
-  leaderboard looks and the detail page. Only that agreement confirms a
-  rebalance, and one on the already-recorded version counts; it does not date the
-  leaderboard's numbers. Known limitations: a weight-only change under that
+  captured), so a display name that resolves to another slug (one no catalog
+  step finds, on a row whose key is not its slug) refuses here. Slugs or
+  weights other than the recorded ones (route evidence, below) also need at
+  least one such breakdown, and must either replace recorded evaluations one
+  for one at their weights or come with one version named by the methodology
+  page, both leaderboard looks and the detail page. Only that agreement
+  confirms a rebalance, and one on the already-recorded version counts; it does
+  not date the leaderboard's numbers. Known limitations: a weight-only change under that
   version passes; and evaluation names are taken from the methodology page
   unconfirmed, so an evaluation replaced under an unchanged slug shows its new
   name over the old costs until they catch up (the costs are unaffected);
