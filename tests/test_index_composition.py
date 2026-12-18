@@ -27,7 +27,8 @@ def given(**arguments):
 
 
 def read(suite=SUITE, catalog=None, payload=None):
-    return fetch_aa_parse.index_composition(methodology_payload(suite, catalog) if payload is None else payload, fetch_aa.METHODOLOGY_URL)
+    return fetch_aa_parse.index_composition(
+        methodology_payload(suite, catalog) if payload is None else payload, fetch_aa.METHODOLOGY_URL)
 
 
 def edited(**changes):
@@ -37,7 +38,8 @@ def edited(**changes):
 
 def test_the_live_shape_reads_in_table_order_with_catalog_slugs_and_the_row_key_fallback():
     assert read() == COMPOSITION
-    assert [slug for slug, _, _ in read()][4:8] == ["terminalbench-4-1", "terminal-bench-science", "critpt-v2-hard", "omniscience"]
+    assert [slug for slug, _, _ in read()][4:8] == [
+        "terminalbench-4-1", "terminal-bench-science", "critpt-v2-hard", "omniscience"]
 
 
 def test_fractional_weights_sum_exactly():
@@ -51,6 +53,7 @@ def test_a_catalog_entry_outside_the_index_or_repeated_decides_nothing():
     assert read(catalog=[outside] + catalog * 2) == COMPOSITION
 
 
+ROW_NAMED = {name: edited(automation_bench_aa={"n": name}) for name in ("AutomationBench-AA 1.5", "Automation Suite")}
 HALVES = SUITE[:-1] + (("hle-diamond", "5%", "HLE-Diamond", "hle-diamond"),)
 FULL = [catalog_entry(name, f"/evaluations/{slug}") for _, _, name, slug in SUITE if slug]
 REFUSALS = {
@@ -79,6 +82,8 @@ REFUSALS = {
     "foreign-href": (given(catalog=FULL + [catalog_entry("CritPt v2 (Hard Subset)", "/models/critpt")]), "no readable slug"),
     "no-row-key": (given(suite=edited(critpt_v2_hard={"k": None})), "no readable slug"),
     "spaced-row-key": (given(suite=edited(critpt_v2_hard={"k": "critpt v2"})), "no readable slug"),
+    "two-hrefs-by-name-less-version": (given(suite=ROW_NAMED["AutomationBench-AA 1.5"], catalog=FULL + [catalog_entry("AutomationBench-AA", "/evaluations/automationbench-aa-2")]), "no readable slug"),
+    "two-hrefs-by-key": (given(suite=ROW_NAMED["Automation Suite"], catalog=FULL + [catalog_entry("Other", "/evaluations/automation-bench-aa")]), "no readable slug"),
 }
 
 
@@ -89,16 +94,14 @@ def test_a_page_whose_every_part_cannot_be_read_is_refused_naming_it(arguments, 
     assert fetch_aa.METHODOLOGY_URL in str(caught.value) and reason in str(caught.value)
 
 
-def test_a_row_reads_the_catalog_slug_by_its_name_less_a_version_or_by_its_key_in_letters_and_digits():
-    versioned, nameless = edited(automation_bench_aa={"n": "AutomationBench-AA 1.5"}), edited(automation_bench_aa={"n": "Automation Suite"})
-    assert read(versioned, FULL)[1] == ("automationbench-aa", 5, "AutomationBench-AA 1.5")
-    assert read(nameless, FULL)[1] == ("automationbench-aa", 5, "Automation Suite")
-    assert read(SUITE, FULL + [catalog_entry("CritPt v2", "/evaluations/critpt-v2")]) == COMPOSITION
-    outside = FULL[:1] + FULL[2:] + [catalog_entry("AutomationBench-AA", "/evaluations/automationbench-aa", ["private-dataset"])]
-    assert read(versioned, outside)[1][0] == read(nameless, outside)[1][0] == "automation-bench-aa"
-    for suite, href in ((versioned, "automationbench-aa-2"), (nameless, "automation-bench-aa")):
-        with pytest.raises(SystemExit, match="no readable slug, or several"):
-            read(suite, FULL + [catalog_entry("AutomationBench-AA", f"/evaluations/{href}")])
+@pytest.mark.parametrize("name,key,catalog,slug", [
+    ("AutomationBench-AA 1.5", "automation-bench-aa", FULL, "automationbench-aa"), ("Automation Suite", "automation-bench-aa", FULL, "automationbench-aa"),
+    ("Automation Suite", "Automation-Bench-AA", FULL, "automationbench-aa"), ("Foo 2 (Hard)", "foo-2-hard", FULL + [catalog_entry("Foo (Hard)", "/evaluations/foo-hard")], "foo-2-hard"),
+    ("AutomationBench-AA 1.5", "automation-bench-aa", FULL[:1] + [catalog_entry("AutomationBench-AA", "/evaluations/automationbench-aa", ["x"])], "automation-bench-aa"),
+    ("Automation Suite", "automation-bench-aa", FULL[:1] + [catalog_entry("Other", "/evaluations/automationbench-aa", ["x"])], "automation-bench-aa")],
+    ids=["name-less-version", "key-in-letters-and-digits", "key-lowercased", "version-only-trailing", "unflagged-name-less-version", "unflagged-key"])
+def test_a_row_reads_the_flagged_catalog_slug_beyond_its_exact_name(name, key, catalog, slug):
+    assert read(edited(automation_bench_aa={"n": name, "k": key}), catalog)[1][0] == slug
 
 
 def test_a_stretch_the_parser_cannot_read_is_skipped_to_the_next_row():
@@ -129,46 +132,55 @@ REBALANCE = given(aa_briefcase=10, gdp_pdf=10)
 def confirm(*, recorded=(), slugs: tuple | list | None = tuple(slug for slug, _, _ in COMPOSITION), versions=(None,) * 4, before=VERSION, suite=SUITE, catalog=None, first=None):
     """Confirm the suite's composition over fetched breakdowns of `first` and `slugs`
     (None: a window hour's bare total) against the one recorded under `before`."""
-    costs = [1.0 if part is None else {"cost": {"total": 1.0}, "evaluations": [{"weightedCostPerTask": 0.1} if slug is None else {"slug": slug, "weightedCostPerTask": 0.1} for slug in part]}
+    costs = [1.0 if part is None else {"cost": {"total": 1.0}, "evaluations": [
+        {"weightedCostPerTask": 0.1} if slug is None else {"slug": slug, "weightedCostPerTask": 0.1} for slug in part]}
              for part in (first, slugs)]
-    fetch_aa.confirm_composition(fetch_aa.Capture([], "host", versions[0], 1, False, fetched=tuple({"slug": "priced", "intelligenceIndexCostPerTask": c} for c in costs),
-                                                  composition=tuple(read(suite, catalog)), cited=versions[1:]), (before, list(recorded)) if recorded else None)
+    fetch_aa.confirm_composition(fetch_aa.Capture(
+        [], "host", versions[0], 1, False, fetched=tuple({"slug": "priced", "intelligenceIndexCostPerTask": c} for c in costs),
+        composition=tuple(read(suite, catalog)), cited=versions[1:]), (before, list(recorded)) if recorded else None)
 
 
 SLUGS = [slug for slug, _, _ in COMPOSITION]
 
 
-@pytest.mark.parametrize("slugs,missing,unexpected", [(SLUGS[:-1], "['hle-diamond']", "[]"), (SLUGS + ["scicode"], "[]", "['scicode']"),
-                                                      (SLUGS[:-1] + ["critpt"], "['hle-diamond']", "['critpt']"), (SLUGS + [None], "[]", "[None]"), ([], str(sorted(SLUGS)), "[]")], ids=["dropped", "added", "renamed", "no-slug", "empty"])
+@pytest.mark.parametrize("slugs,missing,unexpected", [
+    (SLUGS[:-1], "['hle-diamond']", "[]"), (SLUGS + ["scicode"], "[]", "['scicode']"),
+    (SLUGS[:-1] + ["critpt"], "['hle-diamond']", "['critpt']"), (SLUGS + [None], "[]", "[None]"),
+    ([], str(sorted(SLUGS)), "[]")], ids=["dropped", "added", "renamed", "no-slug", "empty"])
 def test_a_fetched_breakdown_off_the_composition_exits_even_when_it_is_the_recorded_one(slugs, missing, unexpected):
     with pytest.raises(SystemExit) as caught:
         confirm(recorded=COMPOSITION, slugs=slugs, versions=(VERSION,) * 4)
     for pair in (given(first=SLUGS, slugs=slugs), given(first=slugs, slugs=SLUGS)):
         with pytest.raises(SystemExit, match="priced: cost breakdown slugs left"):
             confirm(recorded=COMPOSITION, **pair)
-    for part in ("priced: cost breakdown slugs left", f"missing {missing}", f"unexpected {unexpected}", fetch_aa.METHODOLOGY_URL):
+    for part in ("priced: cost breakdown slugs left", f"missing {missing}", f"unexpected {unexpected}",
+                 fetch_aa.METHODOLOGY_URL):
         assert part in str(caught.value)
 
 
-@pytest.mark.parametrize("arguments", [given(recorded=COMPOSITION), given(recorded=COMPOSITION, slugs=None), given(recorded=COMPOSITION[::-1], slugs=None),
-                                       given(recorded=recomposed(**SWAP)), given(recorded=recomposed(**SWAP), versions=("5.0.1", "5.0", None, "5.0.2")),
-                                       given(recorded=recomposed(**SWAP), before=None), given(recorded=[(f"old-{slug}", *rest) for slug, *rest in COMPOSITION]),
-                                       given(recorded=recomposed(hle_diamond=None, gdp_pdf=None, a=10, b=5)), given(recorded=recomposed(**REBALANCE), versions=(VERSION,) * 4, before="5.0"),
-                                       given(recorded=recomposed(**REBALANCE), versions=(VERSION,) * 4), given(recorded=recomposed(scicode=5, aa_briefcase=10), versions=(VERSION,) * 4),
-                                       given(recorded=recomposed(gdp_pdf=None, aa_briefcase=20), versions=(VERSION,) * 4), given(versions=(VERSION,) * 4)],
-                         ids=["unchanged", "unchanged-no-breakdown", "reordered", "swap-unnamed", "swap-versions-differ", "swap-unnamed-record", "every-slug-swapped", "two-swaps",
-                              "rebalance", "rebalance-same-version", "dropped", "added", "none-recorded"])
+@pytest.mark.parametrize("arguments", [
+    given(recorded=COMPOSITION), given(recorded=COMPOSITION, slugs=None), given(recorded=COMPOSITION[::-1], slugs=None),
+    given(recorded=recomposed(**SWAP)), given(recorded=recomposed(**SWAP), versions=("5.0.1", "5.0", None, "5.0.2")),
+    given(recorded=recomposed(**SWAP), before=None), given(recorded=[(f"old-{slug}", *rest) for slug, *rest in COMPOSITION]),
+    given(recorded=recomposed(hle_diamond=None, gdp_pdf=None, a=10, b=5)),
+    given(recorded=recomposed(**REBALANCE), versions=(VERSION,) * 4, before="5.0"),
+    given(recorded=recomposed(**REBALANCE), versions=(VERSION,) * 4),
+    given(recorded=recomposed(scicode=5, aa_briefcase=10), versions=(VERSION,) * 4),
+    given(recorded=recomposed(gdp_pdf=None, aa_briefcase=20), versions=(VERSION,) * 4),
+    given(versions=(VERSION,) * 4)],
+    ids=["unchanged", "unchanged-no-breakdown", "reordered", "swap-unnamed", "swap-versions-differ",
+         "swap-unnamed-record", "every-slug-swapped", "two-swaps",
+         "rebalance", "rebalance-same-version", "dropped", "added", "none-recorded"])
 def test_a_confirmed_composition_passes(arguments):
     confirm(**arguments)
 
 
 def test_the_composition_with_a_versioned_row_name_confirms_against_the_recorded_one():
     suite = edited(automation_bench_aa={"n": "AutomationBench-AA 1.5"}, critpt_v2_hard={"k": "frontierphysics", "n": "FrontierPhysics", "s": "frontierphysics"})
-    catalog, slugs = FULL + [catalog_entry("FrontierPhysics", "/evaluations/frontierphysics")], ["frontierphysics" if slug == "critpt-v2-hard" else slug for slug in SLUGS]
-    assert [slug for slug, _, _ in read(suite, catalog)] == slugs
+    catalog, slugs = FULL + [catalog_entry("FrontierPhysics", "/evaluations/frontierphysics")], [("frontierphysics" if slug == "critpt-v2-hard" else slug) for slug in SLUGS]
     confirm(recorded=COMPOSITION, suite=suite, catalog=catalog, slugs=slugs)
     with pytest.raises(SystemExit, match="priced: cost breakdown slugs left.*unexpected .'automation-bench-aa'"):
-        confirm(recorded=COMPOSITION, suite=suite, catalog=catalog, slugs=["automation-bench-aa" if slug == "automationbench-aa" else slug for slug in slugs])
+        confirm(recorded=COMPOSITION, suite=suite, catalog=catalog, slugs=[("automation-bench-aa" if slug == "automationbench-aa" else slug) for slug in slugs])
 
 
 @pytest.mark.parametrize("versions", [(None,) * 4, (VERSION,) * 4])
@@ -182,12 +194,15 @@ def test_a_replacement_whose_row_key_is_the_old_slug_needs_a_fetched_breakdown_o
     confirm(recorded=COMPOSITION, catalog=replaced, slugs=SLUGS[:-1] + ["hle-diamond-2"])
 
 
-@pytest.mark.parametrize("recorded", [recomposed(**REBALANCE), recomposed(aa_briefcase=5, gdp_pdf=15), recomposed(scicode=5, aa_briefcase=10),
-                                      recomposed(gdp_pdf=None, aa_briefcase=20), recomposed(hle_diamond=None, a=5, gdp_pdf=10), recomposed(hle_diamond=None, a=10, aa_briefcase=5, gdp_pdf=15),
-                                      recomposed(hle_diamond=None, a=10, b=5, aa_briefcase=10), recomposed(hle_diamond=None, a=5, b=5), recomposed(hle_diamond=None, gdp_pdf=None, a=8, b=7),
-                                      recomposed(hle_diamond=None, critpt_v2_hard=None, gdp_pdf=None, a=10, b=5, c=5, d=5), ()],
-                         ids=["rebalance", "permuted", "dropped", "added", "swap-at-another-weight", "swap-and-permuted",
-                              "swap-and-dropped", "two-for-one", "two-at-other-weights", "four-for-three", "none-recorded"])
+@pytest.mark.parametrize("recorded", [
+    recomposed(**REBALANCE), recomposed(aa_briefcase=5, gdp_pdf=15), recomposed(scicode=5, aa_briefcase=10),
+    recomposed(gdp_pdf=None, aa_briefcase=20), recomposed(hle_diamond=None, a=5, gdp_pdf=10),
+    recomposed(hle_diamond=None, a=10, aa_briefcase=5, gdp_pdf=15),
+    recomposed(hle_diamond=None, a=10, b=5, aa_briefcase=10), recomposed(hle_diamond=None, a=5, b=5),
+    recomposed(hle_diamond=None, gdp_pdf=None, a=8, b=7),
+    recomposed(hle_diamond=None, critpt_v2_hard=None, gdp_pdf=None, a=10, b=5, c=5, d=5), ()],
+    ids=["rebalance", "permuted", "dropped", "added", "swap-at-another-weight", "swap-and-permuted",
+         "swap-and-dropped", "two-for-one", "two-at-other-weights", "four-for-three", "none-recorded"])
 def test_any_other_change_needs_every_page_to_name_one_version(recorded):
     for at, page in enumerate(("methodology page", "first leaderboard look", "model detail page", "second leaderboard look")):
         for other, said in ((None, "no version"), ("5.0", "v5.0"), ("5.0.10", "v5.0.10")):
@@ -200,7 +215,8 @@ def test_any_other_change_needs_every_page_to_name_one_version(recorded):
         confirm(recorded=recorded)
 
 
-@pytest.mark.parametrize("recorded", [recomposed(**SWAP), recomposed(**REBALANCE), ()], ids=["swap", "rebalance", "none-recorded"])
+@pytest.mark.parametrize("recorded", [recomposed(**SWAP), recomposed(**REBALANCE), ()],
+                         ids=["swap", "rebalance", "none-recorded"])
 def test_a_changed_composition_no_breakdown_confirms_exits(recorded):
     with pytest.raises(SystemExit, match="no fetched cost breakdown"):
         confirm(recorded=recorded, slugs=None, versions=(VERSION,) * 4)
@@ -286,7 +302,8 @@ def test_evidence_without_a_composition_records_none(tmp_path):
     good = EVIDENCE + RECORDED
     for bad in (good + "\n", good[:-1], EVIDENCE + f"index version: {VERSION}\n", RECORDED, good.replace("index version: ", ""),
                 EVIDENCE + RECORDED.partition("\n")[2], good.replace(VERSION, "v5.0.2"), good.replace("5%", "5", 1),
-                good.replace("5%", "-5%", 1), good.replace("gdp-pdf", "gdp pdf"), good.replace(" GDP.pdf", ""), good.replace("in-run generations: 1", "in-run generations: 0")):
+                good.replace("5%", "-5%", 1), good.replace("gdp-pdf", "gdp pdf"), good.replace(" GDP.pdf", ""),
+                good.replace("in-run generations: 1", "in-run generations: 0")):
         path.write_text(bad, encoding="utf-8")
         assert build.read_index_composition(tmp_path) is None and build.read_route_evidence(tmp_path) is None
 
@@ -303,8 +320,10 @@ def built_stats(evidence):
 
 def test_the_page_names_the_recorded_composition():
     names = ", ".join(name for _, _, name in COMPOSITION)
-    for evidence, sentence in ((EVIDENCE + RECORDED, f" v{VERSION} comprises {names}"), (EVIDENCE + RECORDED.replace(VERSION, "—"), f" comprises {names}"),
-                               (EVIDENCE, " comprises —"), (None, " comprises —")):
+    for evidence, sentence in (
+            (EVIDENCE + RECORDED, f" v{VERSION} comprises {names}"),
+            (EVIDENCE + RECORDED.replace(VERSION, "—"), f" comprises {names}"),
+            (EVIDENCE, " comprises —"), (None, " comprises —")):
         assert built_stats(evidence)[1]["evals"] == sentence
     page, stats = built_stats(EVIDENCE + RECORDED.replace("GDP.pdf", "</script><b>__CAPTURED__"))
     assert "</script><b>__CAPTURED__" in stats["evals"] and "</script><b>" not in page
@@ -312,8 +331,11 @@ def test_the_page_names_the_recorded_composition():
 
 def test_a_fresh_evaluation_name_moves_the_built_page_and_the_counts_do_not():
     marker = (EVIDENCE + RECORDED).encode("utf-8")
-    for head, fresh, changed in ((marker, marker.replace(b"Terminal-Bench 4.1", b"Terminal-Bench 4.2"), "true\n"), (marker, marker.replace(b"5.0.2", b"5.0.3"), "true\n"),
-                                 (marker, marker.replace(b"generations: 1", b"generations: 2"), "false\n"), (marker, marker.replace(b"gdp-pdf 5%", b"gdp-pdf 6%"), "false\n")):
+    for head, fresh, changed in (
+            (marker, marker.replace(b"Terminal-Bench 4.1", b"Terminal-Bench 4.2"), "true\n"),
+            (marker, marker.replace(b"5.0.2", b"5.0.3"), "true\n"),
+            (marker, marker.replace(b"generations: 1", b"generations: 2"), "false\n"),
+            (marker, marker.replace(b"gdp-pdf 5%", b"gdp-pdf 6%"), "false\n")):
         with test_capture_gate.head_serving(test_capture_gate.FIXTURE_MODELS, test_capture_gate.FIXTURE_AGENTS), \
                 mock.patch.object(capture_gate, "read_head_window_marker", return_value=head), \
                 mock.patch.object(capture_gate, "read_fresh_window_marker", return_value=fresh):

@@ -288,9 +288,10 @@ or hand-fix JSON — when:
   100%. A slug is the index-flagged catalog entry's, found by the first of: its
   shortName is the evaluation's name; its shortName is the name without one
   trailing version token (`1.5`, `v2`); its href slug is the table row's key
-  once both are lowercased and stripped of all but letters and digits. A row none
-  finds takes its table row's key. A step matching several hrefs refuses, and a
-  name carried only by an unflagged entry refuses before the later steps;
+  once both are lowercased and stripped of all but letters and digits, a step
+  that applies only to a key that is a readable slug. A row none finds takes its
+  table row's key. A step matching several hrefs refuses, and a name carried
+  only by an unflagged entry refuses before the later steps;
 - **this run's reads do not confirm that composition** (`confirm_composition`).
   This matters most: AA publishes the weights only on its methodology page, so a
   rebalance leaves every payload field well-formed. Every cost breakdown this

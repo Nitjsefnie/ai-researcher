@@ -218,8 +218,9 @@ def index_composition(payload: str, url: str) -> list[tuple[str, decimal.Decimal
     """The methodology page's index suite as [(slug, weight percent, name)].
 
     The slug is the index-flagged catalog entry's whose shortName is the row's
-    name, else the name less a trailing version, else whose href slug is the
-    row's key in letters and digits; a row none finds takes its key. A page
+    name, else the name less a trailing version, else, for a key that reads as
+    a slug, whose href slug is it in letters and digits; a row none finds takes
+    its key. A page
     without a catalog or a suite, or whose suite does not read or sum to 100%,
     is refused, naming it."""
     def refuse(problem: str) -> typing.NoReturn:
