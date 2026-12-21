@@ -225,6 +225,7 @@
    "gdp-pdf": 0.438,
    "terminalbench-4-1": 0.419191919191919
   },
+  "intelligenceIndexCostPerTask": 0.0629968007950791,
   "price1mInputTokens": 0.07,
   "price1mOutputTokens": 0.35,
   "cacheHitPrice": 0.002,
@@ -20670,6 +20671,39 @@
    "timescaleData",
    "vialsScore",
    "workloads"
+  ]
+ },
+ {
+  "id": "57897275-148e-49b5-8004-e2559f729d7f",
+  "release": {
+   "slug": "gpt-6-3-astra-default-system-prompt",
+   "name": "GPT-6.3 Astra"
+  },
+  "name": "GPT-6.3 Astra (Max, Default System Prompt)",
+  "shortName": "GPT-6.3 Astra (max, default system prompt)",
+  "suffix": "Max, Default System Prompt",
+  "deprecated": false,
+  "isReasoning": true,
+  "isOpenWeights": false,
+  "parameters": null,
+  "priceClass": null,
+  "modelCreatorName": "OpenAI",
+  "modelCreatorColor": "#1f1f1f",
+  "modelCreatorLogo": "/img/logos/openai.svg",
+  "contextWindowTokens": 1000000,
+  "intelligenceIndex": null,
+  "omniscience": null,
+  "scores": {},
+  "price1mInputTokens": null,
+  "price1mOutputTokens": null,
+  "cacheHitPrice": null,
+  "cacheWritePrice": null,
+  "slug": "gpt-6-3-astra-default-system-prompt",
+  "genVariants": [
+   {
+    "ctx": 1000000
+   },
+   {}
   ]
  },
  {
