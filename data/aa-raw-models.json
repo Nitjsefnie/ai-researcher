@@ -348,7 +348,7 @@
   "licenseUrl": null,
   "modelWeightsSourceUrl": null,
   "microevalsEnabled": true,
-  "progressIndex": 338.438466974355,
+  "progressIndex": 337.946199178118,
   "capabilities": {
    "financeAndAccounting": 52.9940512758655,
    "strategyAndOps": 56.0896538768437,
@@ -380,6 +380,7 @@
   "atlasFinance": null,
   "tinkerbench": 0.182546340797137,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.437,
   "critptAgenticHard": 0.49,
@@ -17973,7 +17974,7 @@
   "licenseUrl": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/main/LICENSE.md",
   "modelWeightsSourceUrl": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
   "microevalsEnabled": true,
-  "progressIndex": 330.200209646067,
+  "progressIndex": 329.753003079309,
   "capabilities": {
    "financeAndAccounting": 50.3283050585219,
    "strategyAndOps": 57.4852652973095,
@@ -18005,6 +18006,7 @@
   "atlasFinance": null,
   "tinkerbench": null,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.327,
   "critptAgenticHard": 0.535,
@@ -24274,7 +24276,7 @@
   "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
   "modelWeightsSourceUrl": "https://huggingface.co/reflection/Beam-1.0-501B-A23B",
   "microevalsEnabled": true,
-  "progressIndex": 295.520526109577,
+  "progressIndex": 295.576485891646,
   "capabilities": {
    "financeAndAccounting": 30.4853418428035,
    "strategyAndOps": 33.550979186076,
@@ -24310,6 +24312,7 @@
   "atlasFinance": null,
   "tinkerbench": null,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.128,
   "critptAgenticHard": 0.265,
@@ -28928,7 +28931,7 @@
   "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
   "modelWeightsSourceUrl": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
   "microevalsEnabled": false,
-  "progressIndex": 323.750837947693,
+  "progressIndex": 323.424406156301,
   "capabilities": {
    "financeAndAccounting": 43.1416458467097,
    "strategyAndOps": 45.7301048681977,
@@ -28960,6 +28963,7 @@
   "atlasFinance": null,
   "tinkerbench": null,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.247,
   "critptAgenticHard": 0.385,
@@ -30329,7 +30333,7 @@
   "licenseUrl": "https://opensource.org/license/mit",
   "modelWeightsSourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
   "microevalsEnabled": false,
-  "progressIndex": 333.373898224045,
+  "progressIndex": 332.871881607211,
   "capabilities": {
    "financeAndAccounting": 46.5284205196039,
    "strategyAndOps": 54.670932772236,
@@ -30361,6 +30365,7 @@
   "atlasFinance": null,
   "tinkerbench": 0.121593649486702,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.331,
   "critptAgenticHard": 0.42,
@@ -30610,6 +30615,11 @@
     "slug": "makora",
     "name": "Makora",
     "logo": "/img/logos/makora.svg"
+   },
+   {
+    "slug": "modal",
+    "name": "Modal",
+    "logo": "/img/logos/modal.svg"
    },
    {
     "slug": "modular",
@@ -31056,7 +31066,7 @@
   "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
   "modelWeightsSourceUrl": "https://huggingface.co/skt/A.X-K2",
   "microevalsEnabled": false,
-  "progressIndex": 260.777220151919,
+  "progressIndex": 260.826526012285,
   "capabilities": {
    "financeAndAccounting": 21.2215512962523,
    "strategyAndOps": 12.7001872470508,
@@ -31089,6 +31099,7 @@
   "atlasFinance": null,
   "tinkerbench": null,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.087,
   "critptAgenticHard": 0.075,
@@ -36505,6 +36516,53 @@
   ]
  },
  {
+  "id": "9c369cb1-c6e7-4d29-a3a4-bd937efa02ce",
+  "release": {
+   "slug": "kimi-k3-2-flash",
+   "name": "Kimi K3.2 Flash"
+  },
+  "name": "Kimi K3.2 Flash",
+  "shortName": "Kimi K3.2 Flash",
+  "suffix": null,
+  "deprecated": false,
+  "isReasoning": true,
+  "isOpenWeights": false,
+  "parameters": null,
+  "priceClass": null,
+  "modelCreatorName": "Kimi",
+  "modelCreatorColor": "#047AFE",
+  "modelCreatorLogo": "/img/logos/kimi.jpg",
+  "contextWindowTokens": 1048576,
+  "intelligenceIndex": 42.8581305411021,
+  "omniscience": 16.033333333333335,
+  "scores": {
+   "aa-briefcase": 1747.11,
+   "omniscience-accuracy": 0.358,
+   "omniscience-non-hallucination": 0.6921079958463137,
+   "automationbench-aa": 0.7574198131669131,
+   "terminal-bench-science": 0.333333333333333,
+   "frontiercode-2-0": 0.303329545454545,
+   "frontierphysics": 0.10399276071471313,
+   "hle-diamond": 0.393,
+   "gdp-pdf": 0.49,
+   "terminalbench-4-1": 0.570707070707071,
+   "critpt-v2-hard": 0.355,
+   "mmmu-pro": 0.827745664739884
+  },
+  "price1mInputTokens": null,
+  "price1mOutputTokens": null,
+  "cacheHitPrice": null,
+  "cacheWritePrice": null,
+  "slug": "kimi-k3-2-flash",
+  "genVariants": [
+   {},
+   {
+    "ii": 42.8581305411021,
+    "ctx": 1048576
+   }
+  ]
+ },
+ {
   "id": "9ca71ac4-41c8-42c0-87dd-5704a9e5b94d",
   "release": {
    "slug": "llama-3-2-instruct-90b-vision",
@@ -41547,7 +41605,7 @@
   "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
   "modelWeightsSourceUrl": "https://huggingface.co/IFM/K2-Horizon-375B-A23B",
   "microevalsEnabled": false,
-  "progressIndex": 291.112827869969,
+  "progressIndex": 291.070771545203,
   "capabilities": {
    "financeAndAccounting": 32.0859805748535,
    "strategyAndOps": 29.7862496882195,
@@ -41583,6 +41641,7 @@
   "atlasFinance": null,
   "tinkerbench": null,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.102,
   "critptAgenticHard": 0.12,
@@ -43427,6 +43486,11 @@
   "chartHighlighted": false,
   "releaseDate": "2026-12-08",
   "knowledgeCutoffDate": null,
+  "effort": {
+   "slug": "max",
+   "label": "max",
+   "level": 60
+  },
   "openSourceCategorization": "proprietary",
   "inferenceParametersActiveBillions": 3,
   "sizeClass": "small",
@@ -43434,7 +43498,7 @@
   "licenseUrl": null,
   "modelWeightsSourceUrl": null,
   "microevalsEnabled": false,
-  "progressIndex": 305.017131140178,
+  "progressIndex": 304.927682995794,
   "capabilities": {
    "financeAndAccounting": 40.5509760058934,
    "strategyAndOps": 45.4686666565602,
@@ -43466,6 +43530,7 @@
   "atlasFinance": null,
   "tinkerbench": null,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.164,
   "critptAgenticHard": 0.255,
@@ -44628,7 +44693,7 @@
   "licenseUrl": "https://huggingface.co/Amazon-FMR/Ergo/blob/main/LICENSE.md",
   "modelWeightsSourceUrl": "https://huggingface.co/Amazon-FMR/Ergo",
   "microevalsEnabled": true,
-  "progressIndex": 326.532887760696,
+  "progressIndex": 326.171938187517,
   "capabilities": {
    "financeAndAccounting": 47.1117500882622,
    "strategyAndOps": 53.671230189711,
@@ -44660,6 +44725,7 @@
   "atlasFinance": null,
   "tinkerbench": null,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.205,
   "critptAgenticHard": 0.38,
@@ -45097,6 +45163,11 @@
   "chartHighlighted": false,
   "releaseDate": "2026-11-03",
   "knowledgeCutoffDate": null,
+  "effort": {
+   "slug": "high",
+   "label": "high",
+   "level": 40
+  },
   "openSourceCategorization": "commercial-license",
   "inferenceParametersActiveBillions": 50.2,
   "sizeClass": "large",
@@ -45104,7 +45175,7 @@
   "licenseUrl": "https://huggingface.co/tencent/Hy4/blob/main/LICENSE",
   "modelWeightsSourceUrl": "https://huggingface.co/tencent/Hy4",
   "microevalsEnabled": true,
-  "progressIndex": 326.21873709244,
+  "progressIndex": 325.89654656033,
   "capabilities": {
    "financeAndAccounting": 40.2936255060591,
    "strategyAndOps": 49.5804206097224,
@@ -45136,6 +45207,7 @@
   "atlasFinance": null,
   "tinkerbench": null,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.327,
   "critptAgenticHard": 0.39,
@@ -48025,7 +48097,7 @@
   "licenseUrl": "https://openmdw.ai/license/1-1/",
   "modelWeightsSourceUrl": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
   "microevalsEnabled": true,
-  "progressIndex": 282.579632544802,
+  "progressIndex": 282.578535853763,
   "capabilities": {
    "financeAndAccounting": 26.9223556138568,
    "strategyAndOps": 21.2857704992375,
@@ -48061,6 +48133,7 @@
   "atlasFinance": null,
   "tinkerbench": null,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.088,
   "critptAgenticHard": 0.135,
@@ -48711,6 +48784,11 @@
   "chartHighlighted": false,
   "releaseDate": "2026-11-05",
   "knowledgeCutoffDate": null,
+  "effort": {
+   "slug": "xhigh",
+   "label": "xhigh",
+   "level": 50
+  },
   "openSourceCategorization": "permissive",
   "inferenceParametersActiveBillions": 17,
   "sizeClass": "large",
@@ -48718,7 +48796,7 @@
   "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
   "modelWeightsSourceUrl": "https://huggingface.co/thinkingmachines/Inkling-2-Small",
   "microevalsEnabled": true,
-  "progressIndex": 317.032353745541,
+  "progressIndex": 316.846480886847,
   "capabilities": {
    "financeAndAccounting": 45.0626310836361,
    "strategyAndOps": 42.1798709791132,
@@ -48754,6 +48832,7 @@
   "atlasFinance": null,
   "tinkerbench": 0.112026115376412,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.287,
   "critptAgenticHard": 0.35,
@@ -49661,7 +49740,7 @@
   "licenseUrl": null,
   "modelWeightsSourceUrl": null,
   "microevalsEnabled": false,
-  "progressIndex": 342.150968462134,
+  "progressIndex": 341.680335324317,
   "capabilities": {
    "financeAndAccounting": 56.7367805759037,
    "strategyAndOps": 55.977161351097,
@@ -49698,6 +49777,7 @@
   "atlasFinance": 0.1366666666666667,
   "tinkerbench": 0.180477283797895,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.485,
   "critptAgenticHard": 0.565,
@@ -52088,7 +52168,7 @@
   "licenseUrl": null,
   "modelWeightsSourceUrl": null,
   "microevalsEnabled": true,
-  "progressIndex": 334.247392687625,
+  "progressIndex": 333.940173458403,
   "capabilities": {
    "financeAndAccounting": 54.6899540695371,
    "strategyAndOps": 57.5221888464597,
@@ -52125,6 +52205,7 @@
   "atlasFinance": 0.05333333333333334,
   "tinkerbench": null,
   "inboxbench": null,
+  "morningbrief": null,
   "healthbenchProfessional": null,
   "hleDiamond": 0.449,
   "critptAgenticHard": 0.43,
