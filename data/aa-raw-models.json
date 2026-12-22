@@ -27227,7 +27227,7 @@
   "isReasoning": true,
   "isOpenWeights": true,
   "parameters": 560,
-  "priceClass": "low",
+  "priceClass": "medium",
   "modelCreatorName": "InclusionAI",
   "modelCreatorColor": "#4fb5ff",
   "modelCreatorLogo": "/img/logos/inclusionai.jpg",
@@ -27248,60 +27248,11 @@
    "critpt-v2-hard": 0.315,
    "mlcr-aa": 0.116666666666667
   },
-  "intelligenceIndexCostPerTask": {
-   "cost": {
-    "total": 1.0479219543822276,
-    "input": 0.9887591545718002,
-    "nonCacheInput": 5.6657625e-06,
-    "cacheRead": 0.8185637441851451,
-    "cacheWrite": 0.170189744624155,
-    "output": 0.059162799810427345,
-    "reasoning": 0.04089043424284168,
-    "answer": 0.01827236556758567
-   },
-   "evaluations": [
-    {
-     "slug": "aa-briefcase",
-     "weightedCostPerTask": 0.20885320250250847
-    },
-    {
-     "slug": "automationbench-aa",
-     "weightedCostPerTask": 0.0011893718930163799
-    },
-    {
-     "slug": "terminalbench-4-1",
-     "weightedCostPerTask": 0.1449487748137834
-    },
-    {
-     "slug": "frontiercode-2-0",
-     "weightedCostPerTask": 0.08625913891880889
-    },
-    {
-     "slug": "omniscience",
-     "weightedCostPerTask": 7.3680798e-05
-    },
-    {
-     "slug": "gdp-pdf",
-     "weightedCostPerTask": 0.004193835206881914
-    },
-    {
-     "slug": "hle-diamond",
-     "weightedCostPerTask": 0.0007441564345
-    },
-    {
-     "slug": "frontierphysics",
-     "weightedCostPerTask": 0.29398799388820784
-    },
-    {
-     "slug": "terminal-bench-science",
-     "weightedCostPerTask": 0.30767179992652055
-    }
-   ]
-  },
+  "intelligenceIndexCostPerTask": 4.197066253875313,
   "intelligenceIndexTimePerTask": 2324.3485078944263,
-  "price1mInputTokens": 0.075,
-  "price1mOutputTokens": 0.22,
-  "cacheHitPrice": 0.015,
+  "price1mInputTokens": 0.3,
+  "price1mOutputTokens": 0.9,
+  "cacheHitPrice": 0.06,
   "cacheWritePrice": null,
   "outputSpeed": 115.697717621414,
   "timeToFirstToken": 3.43801922459787,
@@ -27702,7 +27653,6 @@
    "inputModalityText",
    "inputModalityVideo",
    "intelligenceIndexCost",
-   "intelligenceIndexCostPerTask",
    "intelligenceIndexInputTokensPerTask",
    "intelligenceIndexOutputTokensPerTask",
    "itBenchSre",
@@ -30248,7 +30198,7 @@
   "intelligenceIndex": 37.669652716048,
   "omniscience": -0.5333333333333333,
   "scores": {
-   "aa-briefcase": 1631.5,
+   "aa-briefcase": 1632.11,
    "omniscience-accuracy": 0.38766666666666666,
    "omniscience-non-hallucination": 0.3581927054980947,
    "automationbench-aa": 0.7577336123026779,
@@ -30258,6 +30208,7 @@
    "hle-diamond": 0.331,
    "gdp-pdf": 0.388,
    "terminalbench-4-1": 0.53030303030303,
+   "vials-aa": 0.45962732919254656,
    "critpt-v2-hard": 0.42,
    "mlcr-aa": 0.322222222222222,
    "tinkerbench-aa": 12.1593649486702
@@ -30362,7 +30313,7 @@
   "frontiercode20": 0.284044444444444,
   "terminalBenchScience": 0.304761904761905,
   "healthbench": null,
-  "vials": null,
+  "vials": 0.45962732919254656,
   "mkaClimbWsr": null,
   "frontierphysics": 0.030965391925190332,
   "calendarbench": null,
@@ -30423,27 +30374,27 @@
   },
   "briefcaseBreakdown": {
    "overall": {
-    "elo": 1631.5,
-    "lower95ci": 1620.55,
-    "upper95ci": 1642.55
+    "elo": 1632.11,
+    "lower95ci": 1622.1,
+    "upper95ci": 1642.62
    }
   },
   "personalitybench": {
    "scores": {
-    "lexicallyVaried": 1018.97,
-    "eloquent": 1030.96,
-    "literate": 937.47,
-    "naturalSounding": 778.64,
-    "metaphorical": 1150.07,
-    "structured": 827.73,
-    "scannable": 1037.93,
-    "summarizesBottomLine": 1140.23,
-    "answerFirst": 1049.18,
-    "informationDense": 1566.69,
-    "evidenceBased": 843.42,
-    "resourceSpecific": 1517.87,
-    "providesActionableGuidance": 1436.63,
-    "pragmatic": 1090.13,
+    "lexicallyVaried": 1019.32,
+    "eloquent": 1029.98,
+    "literate": 933.32,
+    "naturalSounding": 777.66,
+    "metaphorical": 1150,
+    "structured": 826.18,
+    "scannable": 1036.33,
+    "summarizesBottomLine": 1141.15,
+    "answerFirst": 1050.82,
+    "informationDense": 1566.87,
+    "evidenceBased": 842.86,
+    "resourceSpecific": 1520.83,
+    "providesActionableGuidance": 1440.98,
+    "pragmatic": 1089.02,
     "truthful": 739.69,
     "admitsUncertainty": 848.12,
     "disclaimsWithAssumptions": 828.4,
