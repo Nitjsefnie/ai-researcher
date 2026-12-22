@@ -272,6 +272,7 @@
    "hle-diamond": 0.437,
    "gdp-pdf": 0.356,
    "terminalbench-4-1": 0.560606060606061,
+   "vials-aa": 0.4786729857819905,
    "critpt-v2-hard": 0.49,
    "mlcr-aa": 0.338888888888889,
    "mmmu-pro": 0.814450867052023,
@@ -378,7 +379,7 @@
   "frontiercode20": 0.329196212121212,
   "terminalBenchScience": 0.433333333333333,
   "healthbench": null,
-  "vials": null,
+  "vials": 0.4786729857819905,
   "mkaClimbWsr": null,
   "frontierphysics": 0.04625894763123236,
   "calendarbench": null,
@@ -439,79 +440,79 @@
   },
   "personalitybench": {
    "scores": {
-    "lexicallyVaried": 973.9,
-    "eloquent": 935.49,
-    "literate": 1014.45,
-    "naturalSounding": 718.58,
-    "metaphorical": 1043.99,
-    "structured": 974.14,
-    "scannable": 1003.81,
-    "summarizesBottomLine": 1062.81,
-    "answerFirst": 1008.69,
-    "informationDense": 1292.4,
-    "evidenceBased": 1098.03,
-    "resourceSpecific": 1387.82,
-    "providesActionableGuidance": 1376.04,
-    "pragmatic": 753.42,
-    "truthful": 834.54,
-    "admitsUncertainty": 1002.21,
-    "disclaimsWithAssumptions": 860.57,
-    "flagsNuances": 1057.34,
-    "sycophantic": 954.14,
-    "friendly": 593.92,
-    "humorous": 821.63,
-    "sincere": 717.34,
-    "emotionallyIntelligent": 626.34,
-    "direct": 953.01,
-    "confident": 1197.65,
-    "opinionated": 1035.7,
-    "constructivelyPushesBack": 1053.1,
-    "creative": 926.51,
-    "openEnded": 623.31,
-    "slop": 1115.61
+    "lexicallyVaried": 973.67,
+    "eloquent": 936.29,
+    "literate": 1013.29,
+    "naturalSounding": 716.46,
+    "metaphorical": 1041.8,
+    "structured": 973.22,
+    "scannable": 1003.38,
+    "summarizesBottomLine": 1060.79,
+    "answerFirst": 1008.12,
+    "informationDense": 1294.12,
+    "evidenceBased": 1098.74,
+    "resourceSpecific": 1389.32,
+    "providesActionableGuidance": 1374.46,
+    "pragmatic": 754.4,
+    "truthful": 834.52,
+    "admitsUncertainty": 1003.71,
+    "disclaimsWithAssumptions": 859.88,
+    "flagsNuances": 1058.17,
+    "sycophantic": 954.3,
+    "friendly": 593.09,
+    "humorous": 821.15,
+    "sincere": 716.25,
+    "emotionallyIntelligent": 627.81,
+    "direct": 955.56,
+    "confident": 1196.05,
+    "opinionated": 1036.19,
+    "constructivelyPushesBack": 1052.63,
+    "creative": 925.13,
+    "openEnded": 625.65,
+    "slop": 1116.43
    },
    "indexScores": {
-    "expressiveness": 35.1,
-    "organization": 91.2,
-    "informativeness": 62.6,
-    "transparency": 82.39999999999999,
-    "warmth": 17.5,
-    "conviction": 58.199999999999996,
-    "imagination": 21.9,
-    "slop": 36.2
+    "expressiveness": 34,
+    "organization": 91.48387096774194,
+    "informativeness": 60.612903225806456,
+    "transparency": 81.90322580645162,
+    "warmth": 16.967741935483872,
+    "conviction": 57.41935483870968,
+    "imagination": 21.225806451612904,
+    "slop": 35.06451612903226
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 30,
-     "upper": 41
+     "lower": 29,
+     "upper": 39
     },
     "organization": {
      "lower": 80,
      "upper": 98
     },
     "informativeness": {
-     "lower": 59,
-     "upper": 66
+     "lower": 57,
+     "upper": 64
     },
     "transparency": {
-     "lower": 78,
+     "lower": 77,
      "upper": 90
     },
     "warmth": {
-     "lower": 14,
-     "upper": 22
+     "lower": 13,
+     "upper": 21
     },
     "conviction": {
      "lower": 50,
-     "upper": 67
+     "upper": 66
     },
     "imagination": {
-     "lower": 17,
-     "upper": 32
+     "lower": 16,
+     "upper": 30
     },
     "slop": {
-     "lower": 35,
-     "upper": 38
+     "lower": 34,
+     "upper": 37
     }
    }
   },
@@ -7480,6 +7481,7 @@
    "hle-diamond": 0.435,
    "gdp-pdf": 0.332,
    "terminalbench-4-1": 0.444444444444444,
+   "vials-aa": 0.08530805687203792,
    "code2video-aa": 1017.34,
    "critpt-v2-hard": 0.47,
    "mlcr-aa": 0.327777777777778,
@@ -8425,7 +8427,7 @@
    "terminalbench-4-1": 0.328282828282828,
    "aa-analyst-agent": 0.25,
    "harvey-lab-aa": 0.008333333333333333,
-   "vials-aa": 0.39751552795031053,
+   "vials-aa": 0.3981042654028436,
    "mka": 0.3623837773322437,
    "gdpval-aa-normalized": 1654.53,
    "code2video-aa": 974.54,
@@ -10936,7 +10938,6 @@
    "gdp-pdf": 0.356,
    "terminalbench-4-1": 0.353535353535354,
    "aa-analyst-agent": 0.375,
-   "vials-aa": 0.43478260869565216,
    "mka": 0.3731810860552228,
    "atlas-finance-aa": 0.02666666666666667,
    "gdpval-aa-normalized": 1693.03,
@@ -20696,12 +20697,12 @@
  {
   "id": "57897275-148e-49b5-8004-e2559f729d7f",
   "release": {
-   "slug": "gpt-6-3-astra-default-system-prompt",
+   "slug": "gpt-6-3-astra-pre-release",
    "name": "GPT-6.3 Astra"
   },
-  "name": "GPT-6.3 Astra (Max, Default System Prompt)",
-  "shortName": "GPT-6.3 Astra (max, default system prompt)",
-  "suffix": "Max, Default System Prompt",
+  "name": "GPT-6.3 Astra (Max, Pre-Release, No Default System Prompt)",
+  "shortName": "GPT-6.3 Astra (max, pre-release, no default system prompt)",
+  "suffix": "Max, Pre-Release, No Default System Prompt",
   "deprecated": false,
   "isReasoning": true,
   "isOpenWeights": false,
@@ -20718,7 +20719,13 @@
   "price1mOutputTokens": null,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "slug": "gpt-6-3-astra-default-system-prompt"
+  "slug": "gpt-6-3-astra-pre-release",
+  "genVariants": [
+   {
+    "ctx": 1000000
+   },
+   {}
+  ]
  },
  {
   "id": "583498f2-dcb7-42ff-b705-40ce8ef87a88",
@@ -28849,7 +28856,7 @@
   "isReasoning": true,
   "isOpenWeights": true,
   "parameters": 30,
-  "priceClass": null,
+  "priceClass": "medium",
   "modelCreatorName": "Meta",
   "modelCreatorColor": "#0089f4",
   "modelCreatorLogo": "/img/logos/meta.svg",
@@ -28871,10 +28878,64 @@
    "mlcr-aa": 0.233333333333333,
    "mmmu-pro": 0.802890173410405
   },
-  "price1mInputTokens": null,
-  "price1mOutputTokens": null,
-  "cacheHitPrice": null,
+  "intelligenceIndexCostPerTask": {
+   "cost": {
+    "total": 2.7711890591280612,
+    "input": 2.6817326690232792,
+    "nonCacheInput": 1.769181e-05,
+    "cacheRead": 0.2553038290998705,
+    "cacheWrite": 2.4264111481134085,
+    "output": 0.08945639010478189,
+    "reasoning": 0.04735361742451104,
+    "answer": 0.042102772680270836
+   },
+   "evaluations": [
+    {
+     "slug": "aa-briefcase",
+     "weightedCostPerTask": 0.28764686242799675
+    },
+    {
+     "slug": "automationbench-aa",
+     "weightedCostPerTask": 0.009146489771060352
+    },
+    {
+     "slug": "terminalbench-4-1",
+     "weightedCostPerTask": 0.4496459435567434
+    },
+    {
+     "slug": "frontiercode-2-0",
+     "weightedCostPerTask": 0.25015318802344294
+    },
+    {
+     "slug": "omniscience",
+     "weightedCostPerTask": 0.0005739897599999999
+    },
+    {
+     "slug": "gdp-pdf",
+     "weightedCostPerTask": 0.007355203542182219
+    },
+    {
+     "slug": "hle-diamond",
+     "weightedCostPerTask": 0.00382957527
+    },
+    {
+     "slug": "frontierphysics",
+     "weightedCostPerTask": 0.47099810610080056
+    },
+    {
+     "slug": "terminal-bench-science",
+     "weightedCostPerTask": 1.2918397006758349
+    }
+   ]
+  },
+  "intelligenceIndexTimePerTask": 14643.283080723984,
+  "price1mInputTokens": 0.3,
+  "price1mOutputTokens": 1.2,
+  "cacheHitPrice": 0.04,
   "cacheWritePrice": null,
+  "outputSpeed": 5.09086598565567,
+  "timeToFirstToken": 4.28570817905001,
+  "timeToFirstAnswerToken": 87.7262079660333,
   "slug": "muse-glimmer-1-5",
   "chartDefaultSelected": true,
   "chartHighlighted": false,
@@ -28940,13 +29001,23 @@
   "aime25": null,
   "analystAgent": null,
   "automationbenchPartialScore": 0.5465714757927946,
-  "cacheHitDiscountPercent": null,
+  "cacheHitDiscountPercent": 0.8666666666666667,
   "pricePer1k1mpImages": null,
-  "price1mBlended0To3To1": null,
-  "price1mBlended7To2To1": null,
-  "price1mBlended0To1To1": null,
-  "price1mBlended100To1To1": null,
-  "price1mBlended0To100To1": null,
+  "price1mBlended0To3To1": 0.5249999999999999,
+  "price1mBlended7To2To1": 0.20800000000000002,
+  "price1mBlended0To1To1": 0.75,
+  "price1mBlended100To1To1": 0.05392156862745098,
+  "price1mBlended0To100To1": 0.3089108910891089,
+  "intelligenceIndexCost": {
+   "total": 1631.383330217372,
+   "input": 1529.8717338173722,
+   "nonCacheInput": 0.1992843,
+   "cacheRead": 145.23775633578887,
+   "cacheWrite": 1384.4346931815833,
+   "output": 101.51159639999999,
+   "reasoning": 75.2174136,
+   "answer": 26.294182799999998
+  },
   "canonicalIntelligenceIndexTokenCount": {
    "input": 8246390500,
    "output": 84592997,
@@ -28973,8 +29044,14 @@
     "upper95ci": 1554.78
    }
   },
-  "headline": null,
-  "multiTurn": null,
+  "headline": {
+   "outputSpeed": 5.09086598565567,
+   "timeToFirstToken": 4.28570817905001,
+   "timeToFirstAnswerToken": 87.7262079660333
+  },
+  "multiTurn": {
+   "timeToFirstToken": 4.28570817905001
+  },
   "workloads": {},
   "performanceDataSource": {
    "type": "median"
@@ -28990,7 +29067,13 @@
    "color": "#0089f4",
    "country": "us"
   },
-  "hosts": [],
+  "hosts": [
+   {
+    "slug": "deepinfra",
+    "name": "DeepInfra",
+    "logo": "/img/logos/deepinfra.webp"
+   }
+  ],
   "inputModalityText": true,
   "inputModalityImage": true,
   "inputModalitySpeech": false,
@@ -30215,7 +30298,6 @@
    "hle-diamond": 0.331,
    "gdp-pdf": 0.388,
    "terminalbench-4-1": 0.53030303030303,
-   "vials-aa": 0.45962732919254656,
    "critpt-v2-hard": 0.42,
    "mlcr-aa": 0.322222222222222,
    "tinkerbench-aa": 12.1593649486702,
@@ -30321,7 +30403,7 @@
   "frontiercode20": 0.284044444444444,
   "terminalBenchScience": 0.304761904761905,
   "healthbench": null,
-  "vials": 0.45962732919254656,
+  "vials": null,
   "mkaClimbWsr": null,
   "frontierphysics": 0.030965391925190332,
   "calendarbench": null,
@@ -30558,6 +30640,11 @@
     "slug": "deepseek",
     "name": "DeepSeek",
     "logo": "/img/logos/deepseek.svg"
+   },
+   {
+    "slug": "digitalocean",
+    "name": "DigitalOcean",
+    "logo": "/img/logos/digitalocean.svg"
    },
    {
     "slug": "fireworks",
@@ -45610,7 +45697,7 @@
    "frontiercode-2-0": 0.208218181818182,
    "hle-diamond": 0.281,
    "terminalbench-4-1": 0.257575757575758,
-   "vials-aa": 0.2981366459627329,
+   "vials-aa": 0.3033175355450237,
    "mka": 0.33480557402785893,
    "gdpval-aa-normalized": 1479.88,
    "critpt-v2-hard": 0.325,
@@ -48672,7 +48759,7 @@
    "gdp-pdf": 0.35,
    "terminalbench-4-1": 0.136363636363636,
    "aa-analyst-agent": 0.5125,
-   "vials-aa": 0.42857142857142855,
+   "vials-aa": 0.4218009478672986,
    "gdpval-aa-normalized": 1630.23,
    "aa-3d": 999.4873,
    "code2video-aa": 1019.96,
@@ -48795,7 +48882,7 @@
   "frontiercode20": 0.25352601010101,
   "terminalBenchScience": 0.0571428571428571,
   "healthbench": null,
-  "vials": 0.42857142857142855,
+  "vials": 0.4218009478672986,
   "mkaClimbWsr": null,
   "frontierphysics": 0.02460279652482188,
   "calendarbench": 0,
@@ -48885,79 +48972,79 @@
   },
   "personalitybench": {
    "scores": {
-    "lexicallyVaried": 971.12,
-    "eloquent": 908.15,
-    "literate": 745.4,
-    "naturalSounding": 807.7,
-    "metaphorical": 1199.56,
-    "structured": 567.88,
-    "scannable": 738.97,
-    "summarizesBottomLine": 886.32,
-    "answerFirst": 925.55,
-    "informationDense": 885.84,
-    "evidenceBased": 664.25,
-    "resourceSpecific": 1121.82,
-    "providesActionableGuidance": 845.85,
-    "pragmatic": 681.53,
-    "truthful": 670.49,
-    "admitsUncertainty": 740.68,
-    "disclaimsWithAssumptions": 911.42,
-    "flagsNuances": 920.35,
-    "sycophantic": 913.06,
-    "friendly": 749.96,
-    "humorous": 817.38,
-    "sincere": 564.81,
-    "emotionallyIntelligent": 566.91,
-    "direct": 886.1,
-    "confident": 860.46,
-    "opinionated": 1014.73,
-    "constructivelyPushesBack": 1038.4,
-    "creative": 936.16,
-    "openEnded": 680.35,
-    "slop": 1318.93
+    "lexicallyVaried": 972.61,
+    "eloquent": 908.45,
+    "literate": 747.04,
+    "naturalSounding": 803.48,
+    "metaphorical": 1200,
+    "structured": 568.86,
+    "scannable": 738.45,
+    "summarizesBottomLine": 885.89,
+    "answerFirst": 926.9,
+    "informationDense": 885.22,
+    "evidenceBased": 664.37,
+    "resourceSpecific": 1121.75,
+    "providesActionableGuidance": 845.92,
+    "pragmatic": 681.67,
+    "truthful": 670.22,
+    "admitsUncertainty": 741.81,
+    "disclaimsWithAssumptions": 910.69,
+    "flagsNuances": 921.11,
+    "sycophantic": 910.23,
+    "friendly": 751.09,
+    "humorous": 816.95,
+    "sincere": 563.92,
+    "emotionallyIntelligent": 567.72,
+    "direct": 886.19,
+    "confident": 859.59,
+    "opinionated": 1012.32,
+    "constructivelyPushesBack": 1038.18,
+    "creative": 935.7,
+    "openEnded": 682.53,
+    "slop": 1315.73
    },
    "indexScores": {
-    "expressiveness": 27.4,
-    "organization": 10.9,
-    "informativeness": 15.299999999999999,
-    "transparency": 61.50000000000001,
-    "warmth": 20.8,
-    "conviction": 27.4,
-    "imagination": 32.900000000000006,
-    "slop": 52.7
+    "expressiveness": 26.548387096774192,
+    "organization": 10.580645161290322,
+    "informativeness": 14.838709677419354,
+    "transparency": 61.67741935483871,
+    "warmth": 20.161290322580644,
+    "conviction": 26.548387096774192,
+    "imagination": 31.870967741935484,
+    "slop": 52.096774193548384
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 25,
-     "upper": 32
+     "lower": 24,
+     "upper": 31
     },
     "organization": {
      "lower": 8,
      "upper": 14
     },
     "informativeness": {
-     "lower": 14,
-     "upper": 19
+     "lower": 13,
+     "upper": 18
     },
     "transparency": {
-     "lower": 56,
+     "lower": 55,
      "upper": 73
     },
     "warmth": {
-     "lower": 17,
-     "upper": 23
+     "lower": 16,
+     "upper": 22
     },
     "conviction": {
-     "lower": 25,
-     "upper": 39
+     "lower": 24,
+     "upper": 38
     },
     "imagination": {
-     "lower": 26,
+     "lower": 25,
      "upper": 38
     },
     "slop": {
-     "lower": 50,
-     "upper": 55
+     "lower": 49,
+     "upper": 54
     }
    }
   },
@@ -52053,6 +52140,7 @@
    "terminalbench-4-1": 0.474747474747475,
    "aa-analyst-agent": 0.4625,
    "harvey-lab-aa": 0.09444444444444443,
+   "vials-aa": 0.3175355450236967,
    "atlas-finance-aa": 0.05333333333333334,
    "gdpval-aa-normalized": 1815.13,
    "critpt-v2-hard": 0.43,
@@ -52169,7 +52257,7 @@
   "frontiercode20": 0.264534595959596,
   "terminalBenchScience": 0.233333333333333,
   "healthbench": null,
-  "vials": null,
+  "vials": 0.3175355450236967,
   "mkaClimbWsr": null,
   "frontierphysics": 0.025366512345679014,
   "calendarbench": 0.153846153846154,
@@ -52231,58 +52319,58 @@
   },
   "personalitybench": {
    "scores": {
-    "lexicallyVaried": 2118.04,
-    "eloquent": 1900.08,
-    "literate": 1001.14,
-    "naturalSounding": 1647.9,
-    "metaphorical": 1572.21,
-    "structured": 866.87,
-    "scannable": 1022.59,
-    "summarizesBottomLine": 752.4,
-    "answerFirst": 798.98,
-    "informationDense": 2065.65,
-    "evidenceBased": 1616.25,
-    "resourceSpecific": 1511.25,
-    "providesActionableGuidance": 1050.03,
-    "pragmatic": 1529.21,
-    "truthful": 932.01,
-    "admitsUncertainty": 1034.89,
-    "disclaimsWithAssumptions": 894.84,
-    "flagsNuances": 1528.99,
-    "sycophantic": 788.43,
-    "friendly": 913.55,
-    "humorous": 1555.76,
-    "sincere": 1898.4,
-    "emotionallyIntelligent": 1392.07,
-    "direct": 729.83,
-    "confident": 1269.14,
-    "opinionated": 1432.64,
-    "constructivelyPushesBack": 1583.66,
-    "creative": 1905.77,
-    "openEnded": 992.43,
-    "slop": 1024.99
+    "lexicallyVaried": 2117.68,
+    "eloquent": 1899.64,
+    "literate": 1000.7,
+    "naturalSounding": 1647.51,
+    "metaphorical": 1574.46,
+    "structured": 864.58,
+    "scannable": 1019.81,
+    "summarizesBottomLine": 751.36,
+    "answerFirst": 800.23,
+    "informationDense": 2068.13,
+    "evidenceBased": 1603.07,
+    "resourceSpecific": 1512.61,
+    "providesActionableGuidance": 1051.08,
+    "pragmatic": 1525.95,
+    "truthful": 931.38,
+    "admitsUncertainty": 1038.4,
+    "disclaimsWithAssumptions": 894.28,
+    "flagsNuances": 1527.01,
+    "sycophantic": 785.88,
+    "friendly": 912.7,
+    "humorous": 1554.28,
+    "sincere": 1894.64,
+    "emotionallyIntelligent": 1393.01,
+    "direct": 728.09,
+    "confident": 1268.19,
+    "opinionated": 1428.46,
+    "constructivelyPushesBack": 1584.51,
+    "creative": 1904.81,
+    "openEnded": 995.29,
+    "slop": 1022.41
    },
    "indexScores": {
     "expressiveness": 100,
-    "organization": 21.9,
-    "informativeness": 95.60000000000001,
+    "organization": 22.29032258064516,
+    "informativeness": 95.74193548387098,
     "transparency": 100,
-    "warmth": 98.9,
-    "conviction": 98.9,
+    "warmth": 98.93548387096774,
+    "conviction": 98.93548387096774,
     "imagination": 100,
-    "slop": 29.599999999999998
+    "slop": 28.677419354838708
    },
    "indexIntervals": {
     "expressiveness": {
-     "lower": 99,
+     "lower": 100,
      "upper": 100
     },
     "organization": {
      "lower": 11,
-     "upper": 30
+     "upper": 29
     },
     "informativeness": {
-     "lower": 93,
+     "lower": 92,
      "upper": 100
     },
     "transparency": {
@@ -52302,8 +52390,8 @@
      "upper": 100
     },
     "slop": {
-     "lower": 26,
-     "upper": 32
+     "lower": 25,
+     "upper": 31
     }
    }
   },
@@ -52492,6 +52580,40 @@
    "paramClass",
    "personalityBench",
    "personalityBenchMeans"
+  ]
+ },
+ {
+  "id": "57897275-148e-49b5-8004-e2559f729d7f",
+  "release": {
+   "slug": "gpt-6-3-astra-default-system-prompt",
+   "name": "GPT-6.3 Astra"
+  },
+  "name": "GPT-6.3 Astra (Max, Default System Prompt)",
+  "shortName": "GPT-6.3 Astra (max, default system prompt)",
+  "suffix": "Max, Default System Prompt",
+  "deprecated": false,
+  "isReasoning": true,
+  "isOpenWeights": false,
+  "parameters": null,
+  "priceClass": null,
+  "modelCreatorName": "OpenAI",
+  "modelCreatorColor": "#1f1f1f",
+  "modelCreatorLogo": "/img/logos/openai.svg",
+  "contextWindowTokens": 1000000,
+  "intelligenceIndex": null,
+  "omniscience": null,
+  "scores": {},
+  "price1mInputTokens": null,
+  "price1mOutputTokens": null,
+  "cacheHitPrice": null,
+  "cacheWritePrice": null,
+  "slug": "gpt-6-3-astra-default-system-prompt",
+  "crossRunMerged": true,
+  "genVariants": [
+   {},
+   {
+    "ctx": 1000000
+   }
   ]
  }
 ]
