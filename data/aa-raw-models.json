@@ -33100,7 +33100,7 @@
   "price1mOutputTokens": 4,
   "cacheHitPrice": 0.19,
   "cacheWritePrice": null,
-  "outputSpeed": 83.4535849461896,
+  "outputSpeed": 83.4535849461895,
   "timeToFirstToken": 6.15640407551467,
   "timeToFirstAnswerToken": 21.3907411373479,
   "slug": "kimi-k2-7-code",
@@ -34131,7 +34131,7 @@
   "price1mOutputTokens": 1,
   "cacheHitPrice": 0.24,
   "cacheWritePrice": null,
-  "outputSpeed": 130.42430052743,
+  "outputSpeed": 130.424300527429,
   "timeToFirstToken": 1.07313550762327,
   "timeToFirstAnswerToken": 1.07313550762327,
   "slug": "llama-4-maverick",
@@ -39415,7 +39415,7 @@
   "price1mOutputTokens": 0.25,
   "cacheHitPrice": 0.015,
   "cacheWritePrice": null,
-  "outputSpeed": 62.0707590433463,
+  "outputSpeed": 62.0707590433462,
   "timeToFirstToken": 6.49525175345758,
   "timeToFirstAnswerToken": 47.424423434787,
   "slug": "granite-4-2-8b",
@@ -44191,7 +44191,7 @@
   "cacheWritePrice": null,
   "outputSpeed": 35.3291445857689,
   "timeToFirstToken": 1.16524627326609,
-  "timeToFirstAnswerToken": 58.2727762362748,
+  "timeToFirstAnswerToken": 58.2727762362749,
   "slug": "gemma-4-31b",
   "paramClass": "small",
   "gdpval": 626.6,
@@ -45028,7 +45028,11 @@
   "release": {
    "slug": "tencent-hy4",
    "name": "Tencent Hy4",
-   "deprecatedTo": null
+   "deprecatedTo": null,
+   "defaultEffort": {
+    "slug": "high",
+    "label": "high"
+   }
   },
   "name": "Tencent Hy4",
   "shortName": "Tencent Hy4",
@@ -48636,7 +48640,11 @@
   "release": {
    "slug": "inkling-2-small",
    "name": "Inkling 2 Small",
-   "deprecatedTo": null
+   "deprecatedTo": null,
+   "defaultEffort": {
+    "slug": "high",
+    "label": "high"
+   }
   },
   "name": "Inkling 2 Small",
   "shortName": "Inkling 2 Small",
