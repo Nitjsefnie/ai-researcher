@@ -26794,8 +26794,8 @@
    "terminalbench-4-1": 0.45959595959596,
    "mlcr-aa": 0.188888888888889
   },
-  "intelligenceIndexCostPerTask": 0.9068161452301782,
-  "intelligenceIndexTimePerTask": 1396.3952359464588,
+  "intelligenceIndexCostPerTask": 0.890360734023126,
+  "intelligenceIndexTimePerTask": 1375.762814922227,
   "price1mInputTokens": 0.1,
   "price1mOutputTokens": 0.5,
   "cacheHitPrice": 0.01,
@@ -36491,7 +36491,7 @@
   "isReasoning": true,
   "isOpenWeights": false,
   "parameters": null,
-  "priceClass": null,
+  "priceClass": "medium",
   "modelCreatorName": "Kimi",
   "modelCreatorColor": "#047AFE",
   "modelCreatorLogo": "/img/logos/kimi.jpg",
@@ -36512,10 +36512,11 @@
    "critpt-v2-hard": 0.355,
    "mmmu-pro": 0.827745664739884
   },
-  "price1mInputTokens": null,
-  "price1mOutputTokens": null,
-  "cacheHitPrice": null,
-  "cacheWritePrice": null,
+  "intelligenceIndexCostPerTask": 1.5424642104972146,
+  "price1mInputTokens": 0.3,
+  "price1mOutputTokens": 1.2,
+  "cacheHitPrice": 0.006,
+  "cacheWritePrice": 0.6,
   "slug": "kimi-k3-2-flash"
  },
  {
