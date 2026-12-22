@@ -20719,13 +20719,7 @@
   "price1mOutputTokens": null,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "slug": "gpt-6-3-astra-pre-release",
-  "genVariants": [
-   {
-    "ctx": 1000000
-   },
-   {}
-  ]
+  "slug": "gpt-6-3-astra-pre-release"
  },
  {
   "id": "583498f2-dcb7-42ff-b705-40ce8ef87a88",
@@ -52580,40 +52574,6 @@
    "paramClass",
    "personalityBench",
    "personalityBenchMeans"
-  ]
- },
- {
-  "id": "57897275-148e-49b5-8004-e2559f729d7f",
-  "release": {
-   "slug": "gpt-6-3-astra-default-system-prompt",
-   "name": "GPT-6.3 Astra"
-  },
-  "name": "GPT-6.3 Astra (Max, Default System Prompt)",
-  "shortName": "GPT-6.3 Astra (max, default system prompt)",
-  "suffix": "Max, Default System Prompt",
-  "deprecated": false,
-  "isReasoning": true,
-  "isOpenWeights": false,
-  "parameters": null,
-  "priceClass": null,
-  "modelCreatorName": "OpenAI",
-  "modelCreatorColor": "#1f1f1f",
-  "modelCreatorLogo": "/img/logos/openai.svg",
-  "contextWindowTokens": 1000000,
-  "intelligenceIndex": null,
-  "omniscience": null,
-  "scores": {},
-  "price1mInputTokens": null,
-  "price1mOutputTokens": null,
-  "cacheHitPrice": null,
-  "cacheWritePrice": null,
-  "slug": "gpt-6-3-astra-default-system-prompt",
-  "crossRunMerged": true,
-  "genVariants": [
-   {},
-   {
-    "ctx": 1000000
-   }
   ]
  }
 ]
