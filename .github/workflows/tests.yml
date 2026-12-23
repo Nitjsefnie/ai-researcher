@@ -70,7 +70,7 @@ jobs:
         with:
           persist-credentials: false
       - id: plan
-        uses: Nitjsefnie-Actions/test-ratchet/plan@0d132f68155afa0c2fa30558d4b5bbd919695709 # v2.6.0
+        uses: Nitjsefnie-Actions/test-ratchet/plan@2f597ef7ce2a66f28095434d7642ccf8a2bf1025 # v2.7.0
         with:
           tests: tests/**/test_*.py
           times: .github/test-times.json
@@ -156,7 +156,7 @@ jobs:
       # flock tests share state across one process.
       - name: Run the gated cell's tests
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.15'
-        uses: Nitjsefnie-Actions/test-ratchet/run@0d132f68155afa0c2fa30558d4b5bbd919695709 # v2.6.0
+        uses: Nitjsefnie-Actions/test-ratchet/run@2f597ef7ce2a66f28095434d7642ccf8a2bf1025 # v2.7.0
         with:
           runner: pytest
           tests: tests/**/test_*.py
@@ -175,7 +175,7 @@ jobs:
       - name: Run the portability cells' tests
         # Every test file but tests/test_browser.py.
         if: matrix.os != 'ubuntu-latest' || matrix.python != '3.15'
-        uses: Nitjsefnie-Actions/test-ratchet/run@0d132f68155afa0c2fa30558d4b5bbd919695709 # v2.6.0
+        uses: Nitjsefnie-Actions/test-ratchet/run@2f597ef7ce2a66f28095434d7642ccf8a2bf1025 # v2.7.0
         with:
           runner: pytest
           tests: |
