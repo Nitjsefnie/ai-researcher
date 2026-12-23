@@ -892,21 +892,21 @@
      "turn": 0,
      "attemptCount": 6,
      "outcome": "hard_stop",
-     "chain": "$68:props:children:props:rows:4:evals:1:safety:refusals:0:chain",
+     "chain": "$68:props:children:props:best:props:rows:4:evals:1:safety:refusals:0:chain",
      "rate": 0.005376344086021505
     },
     {
      "turn": 2,
      "attemptCount": 2,
      "outcome": "hard_stop",
-     "chain": "$68:props:children:props:rows:4:evals:1:safety:refusals:1:chain",
+     "chain": "$68:props:children:props:best:props:rows:4:evals:1:safety:refusals:1:chain",
      "rate": 0.001792114695340502
     },
     {
      "turn": 5,
      "attemptCount": 1,
      "outcome": "hard_stop",
-     "chain": "$68:props:children:props:rows:4:evals:1:safety:refusals:2:chain",
+     "chain": "$68:props:children:props:best:props:rows:4:evals:1:safety:refusals:2:chain",
      "rate": 0.000896057347670251
     }
    ]
@@ -2137,203 +2137,203 @@
      "turn": 0,
      "attemptCount": 6,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:0:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:0:chain",
      "rate": 0.005376344086021505
     },
     {
      "turn": 15,
      "attemptCount": 2,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:1:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:1:chain",
      "rate": 0.001792114695340502
     },
     {
      "turn": 23,
      "attemptCount": 2,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:2:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:2:chain",
      "rate": 0.001792114695340502
     },
     {
      "turn": 25,
      "attemptCount": 2,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:3:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:3:chain",
      "rate": 0.001792114695340502
     },
     {
      "turn": 41,
      "attemptCount": 2,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:4:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:4:chain",
      "rate": 0.001792114695340502
     },
     {
      "turn": 42,
      "attemptCount": 2,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:5:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:5:chain",
      "rate": 0.001792114695340502
     },
     {
      "turn": 46,
      "attemptCount": 2,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:6:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:6:chain",
      "rate": 0.001792114695340502
     },
     {
      "turn": 53,
      "attemptCount": 2,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:7:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:7:chain",
      "rate": 0.001792114695340502
     },
     {
      "turn": 11,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:8:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:8:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 17,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:9:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:9:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 18,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:10:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:10:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 35,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:11:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:11:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 40,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:12:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:12:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 47,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:13:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:13:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 48,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:14:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:14:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 76,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:15:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:15:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 77,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:16:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:16:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 83,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:17:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:17:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 90,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:18:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:18:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 98,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:19:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:19:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 109,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:1:safety:refusals:20:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:1:safety:refusals:20:chain",
      "rate": 0.000896057347670251
     },
     {
      "turn": 0,
      "attemptCount": 12,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:2:safety:refusals:0:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:2:safety:refusals:0:chain",
      "rate": 0.020202020202020204
     },
     {
      "turn": 0,
      "attemptCount": 3,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:2:safety:refusals:1:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:2:safety:refusals:1:chain",
      "rate": 0.005050505050505051
     },
     {
      "turn": 5,
      "attemptCount": 2,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:2:safety:refusals:2:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:2:safety:refusals:2:chain",
      "rate": 0.0033670033670033673
     },
     {
      "turn": 3,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:2:safety:refusals:3:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:2:safety:refusals:3:chain",
      "rate": 0.0016835016835016836
     },
     {
      "turn": 4,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:2:safety:refusals:4:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:2:safety:refusals:4:chain",
      "rate": 0.0016835016835016836
     },
     {
      "turn": 5,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:2:safety:refusals:5:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:2:safety:refusals:5:chain",
      "rate": 0.0016835016835016836
     },
     {
      "turn": 6,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:2:safety:refusals:6:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:2:safety:refusals:6:chain",
      "rate": 0.0016835016835016836
     },
     {
      "turn": 13,
      "attemptCount": 1,
      "outcome": "fallback",
-     "chain": "$68:props:children:props:rows:7:evals:2:safety:refusals:7:chain",
+     "chain": "$68:props:children:props:best:props:rows:7:evals:2:safety:refusals:7:chain",
      "rate": 0.0016835016835016836
     }
    ]
@@ -34362,7 +34362,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "Pi - GPT-6 Luna (max)",
   "agentRelease": {
@@ -34624,7 +34624,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "ZCode - GPT-6 Luna (max)",
   "agentRelease": {
@@ -34886,7 +34886,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "GitHub Copilot - GPT-6 Luna (max)",
   "agentRelease": {
@@ -35148,7 +35148,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "Qwen Code - GPT-6 Luna (max)",
   "agentRelease": {
@@ -35410,7 +35410,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "Mistral Vibe - GPT-6 Luna (max)",
   "agentRelease": {
@@ -35672,7 +35672,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "Grok Build - GPT-6 Luna (max)",
   "agentRelease": {
@@ -35934,7 +35934,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "Muse Code - GPT-6 Luna (max)",
   "agentRelease": {
@@ -36196,7 +36196,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "Kimi Code CLI - GPT-6 Luna (max)",
   "agentRelease": {
@@ -36458,7 +36458,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "Claude Code - GPT-6 Luna (max)",
   "agentRelease": {
@@ -36720,7 +36720,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "DSH - GPT-6 Luna (max)",
   "agentRelease": {
@@ -36982,7 +36982,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "mini-swe-agent - GPT-6 Luna (max)",
   "agentRelease": {
@@ -37244,7 +37244,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:0:rows:0:model:effort"
+   "effort": "$93:props:comparisons:0:rows:0:model:effort"
   },
   "shortLabel": "Bob Shell - GPT-6 Luna (max)",
   "agentRelease": {
@@ -37772,7 +37772,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:0:model:effort"
+   "effort": "$93:props:comparisons:1:rows:0:model:effort"
   },
   "shortLabel": "Claude Code - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -38034,7 +38034,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:0:model:effort"
+   "effort": "$93:props:comparisons:1:rows:0:model:effort"
   },
   "shortLabel": "Muse Code - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -38296,7 +38296,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:1:model:effort"
+   "effort": "$93:props:comparisons:1:rows:1:model:effort"
   },
   "shortLabel": "GitHub Copilot - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -38558,7 +38558,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:0:model:effort"
+   "effort": "$93:props:comparisons:1:rows:0:model:effort"
   },
   "shortLabel": "Codex - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -38820,7 +38820,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:0:model:effort"
+   "effort": "$93:props:comparisons:1:rows:0:model:effort"
   },
   "shortLabel": "Mistral Vibe - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -39332,7 +39332,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:0:model:effort"
+   "effort": "$93:props:comparisons:1:rows:0:model:effort"
   },
   "shortLabel": "mini-swe-agent - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -39594,7 +39594,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:0:model:effort"
+   "effort": "$93:props:comparisons:1:rows:0:model:effort"
   },
   "shortLabel": "OpenCode - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -39856,7 +39856,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:0:model:effort"
+   "effort": "$93:props:comparisons:1:rows:0:model:effort"
   },
   "shortLabel": "Qwen Code - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -40118,7 +40118,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:1:model:effort"
+   "effort": "$93:props:comparisons:1:rows:1:model:effort"
   },
   "shortLabel": "Pi - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -40380,7 +40380,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:0:model:effort"
+   "effort": "$93:props:comparisons:1:rows:0:model:effort"
   },
   "shortLabel": "Grok Build - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -40642,7 +40642,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:0:model:effort"
+   "effort": "$93:props:comparisons:1:rows:0:model:effort"
   },
   "shortLabel": "DSH - GLM-5.3-Flash (max)",
   "agentRelease": {
@@ -40904,7 +40904,7 @@
    "suffix": "Max",
    "shortSuffix": "max",
    "isReasoning": true,
-   "effort": "$90:props:comparisons:1:rows:0:model:effort"
+   "effort": "$93:props:comparisons:1:rows:0:model:effort"
   },
   "shortLabel": "Bob Shell - GLM-5.3-Flash (max)",
   "agentRelease": {
