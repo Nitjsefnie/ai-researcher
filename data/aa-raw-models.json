@@ -52558,39 +52558,5 @@
    "personalityBench",
    "personalityBenchMeans"
   ]
- },
- {
-  "id": "57897275-148e-49b5-8004-e2559f729d7f",
-  "release": {
-   "slug": "gpt-6-3-astra-pre-release",
-   "name": "GPT-6.3 Astra"
-  },
-  "name": "GPT-6.3 Astra (Max, Pre-Release, No Default System Prompt)",
-  "shortName": "GPT-6.3 Astra (max, pre-release, no default system prompt)",
-  "suffix": "Max, Pre-Release, No Default System Prompt",
-  "deprecated": false,
-  "isReasoning": true,
-  "isOpenWeights": false,
-  "parameters": null,
-  "priceClass": null,
-  "modelCreatorName": "OpenAI",
-  "modelCreatorColor": "#1f1f1f",
-  "modelCreatorLogo": "/img/logos/openai.svg",
-  "contextWindowTokens": 1000000,
-  "intelligenceIndex": null,
-  "omniscience": null,
-  "scores": {},
-  "price1mInputTokens": null,
-  "price1mOutputTokens": null,
-  "cacheHitPrice": null,
-  "cacheWritePrice": null,
-  "slug": "gpt-6-3-astra-pre-release",
-  "crossRunMerged": true,
-  "genVariants": [
-   {},
-   {
-    "ctx": 1000000
-   }
-  ]
  }
 ]
