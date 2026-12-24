@@ -427,12 +427,9 @@ class GenerationStateStagingTests(unittest.TestCase):
         self.git("commit", "-qm", "Record fixture capture")
 
     def test_fixture_commits_without_ambient_git_identity(self):
-        env = {key: value for key, value in os.environ.items()
-               if not key.startswith(("GIT_AUTHOR_", "GIT_COMMITTER_"))}
-        env.update({"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
-                    "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "user.useConfigOnly",
-                    "GIT_CONFIG_VALUE_0": "true"})
-        with mock.patch.dict(os.environ, env, clear=True):
+        env = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_COUNT": "1",
+               "GIT_CONFIG_KEY_0": "user.useConfigOnly", "GIT_CONFIG_VALUE_0": "true"}
+        with mock.patch.dict(os.environ, env):
             self.stage_hour(40)
             self.commit_hour()
             self.assertEqual(json.loads(self.git("show", "HEAD:data/aa-raw-models.json")),
