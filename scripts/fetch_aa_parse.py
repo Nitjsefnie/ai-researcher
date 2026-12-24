@@ -115,12 +115,11 @@ def balanced_object(text: str, start: int) -> str | None:
     return None
 
 
-def enclosing_object(payload: str, offset: int, window: int = 40000) -> dict | None:
+def enclosing_object(payload: str, offset: int) -> dict | None:
     """Find the smallest object around offset."""
     i = offset
-    floor = max(0, offset - window)
-    while i > floor:
-        i = payload.rfind("{", floor, i)
+    while i > 0:
+        i = payload.rfind("{", 0, i)
         if i < 0:
             return None
         raw = balanced_object(payload, i)
@@ -221,9 +220,8 @@ def index_composition(payload: str, url: str) -> list[tuple[str, decimal.Decimal
 
     The slug is the flagged catalog entry's named as the row, else as the row
     bar a trailing version on either, else (for a slug-like key) whose href slug
-    is the key in letters and digits; a row none finds takes its key. A page
-    that does not read, or whose suite does not sum to 100%, is refused, naming
-    it."""
+    is the key in letters and digits; a row none finds takes its key. An unreadable
+    page, or a suite not summing to 100%, is refused, naming it."""
     def refuse(problem: str) -> typing.NoReturn:
         sys.exit(f"{url}: the Intelligence Index composition cannot be read: {problem} -- re-read the page by hand")
 

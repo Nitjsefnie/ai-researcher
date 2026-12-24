@@ -142,17 +142,16 @@ def agent_fixture(
 def route_pair() -> tuple[dict, dict]:
     """(leaderboard, detail) records for one model, shaped as AA's two routes
     split one record: the leaderboard kept shortName, context and a FLATTENED
-    cost total, while the detail page carries name, licence, the parameter
-    count and the full cost object with its per-evaluation breakdown. Shared
-    values agree exactly; contextWindowTokens is "$undefined" on the
-    leaderboard route -- AA's encoding of an absent field -- where the detail
-    route has measured it. intelligenceIndexEvaluations is a shared LIST: the
-    real corpus ships the key on 678/679 records, 502 empty arrays and 176
-    populated in this branch's base capture (177 populated at main HEAD), so
-    the merge's fill-only-absent walk meets a list on every live capture --
-    the fixture still carries elements rather than empty arrays because
-    elements pin that deterministically, where an empty list proves
-    nothing."""
+    cost total, while the detail page carries name and the full cost object
+    with its per-evaluation breakdown. Shared values agree exactly;
+    contextWindowTokens is "$undefined" on the leaderboard route -- AA's
+    encoding of an absent field -- where the detail route has measured it.
+    intelligenceIndexEvaluations is a shared LIST: the real corpus ships the
+    key on 678/679 records, 502 empty arrays and 176 populated in this branch's
+    base capture (177 populated at main HEAD), so the merge's fill-only-absent
+    walk meets a list on every live capture -- the fixture still carries
+    elements rather than empty arrays because elements pin that
+    deterministically, where an empty list proves nothing."""
     return (
         {
             "slug": "fixture-model", "id": "fixture-id",
@@ -1041,8 +1040,8 @@ class WindowHoldTests(unittest.TestCase):
 
     The hold predicate and its evidence: the route evidence records >= 2
     generations observed in-run AND, for every emptied axis, the route that
-    axis needs as withheld (parameters: the detail route's fills; agentic:
-    the GDPval-AA evaluation's costs; intelligence and coding: none). The
+    axis needs as withheld (agentic: the GDPval-AA evaluation's costs;
+    intelligence, coding and parameters: none). The
     guard table holds one row per branch and per conjunct limb; main() and
     the real command line prove the typed exception holds the page and
     never escapes the wrapper as a traceback.
@@ -1094,22 +1093,23 @@ class WindowHoldTests(unittest.TestCase):
     GUARD_TABLE = (
         # Nothing empty builds, whatever the evidence (all() over [] is true).
         ([], (3, {"detail", "evaluation"}), None),
-        # The detail limb at and below the 2-generation boundary, and with no evidence.
-        (["parameters"], (3, {"detail"}), "hold"),
-        (["parameters"], (2, {"detail"}), "hold"),
+        # The evaluation limb at and below the 2-generation boundary, and with no evidence.
+        (["agentic"], (3, {"evaluation"}), "hold"),
+        (["agentic"], (2, {"evaluation"}), "hold"),
+        (["agentic"], (1, {"evaluation"}), "shape"),
+        (["agentic"], None, "shape"),
+        # A withheld route explains only its own axis; parameters ride none.
+        (["agentic"], (3, {"detail"}), "window"),
+        (["parameters"], (3, {"detail"}), "window"),
+        (["parameters"], (2, {"detail"}), "window"),
         (["parameters"], (1, {"detail"}), "shape"),
         (["parameters"], None, "shape"),
-        # A withheld route explains only its own axis.
-        (["parameters"], (3, {"evaluation"}), "window"),
-        (["agentic"], (3, {"evaluation"}), "hold"),
-        (["agentic"], (3, {"detail"}), "window"),
         # The evaluation joined yet left agentic empty: a refusal either way.
         (["agentic"], (2, set()), "window"),
         (["agentic"], (1, set()), "shape"),
-        # Every empty axis must trace (all, not any); intelligence and coding never do.
-        (["agentic", "parameters"], (4, {"detail", "evaluation"}), "hold"),
-        (["agentic", "parameters"], (3, {"evaluation"}), "window"),
-        (["intelligence", "parameters"], (3, {"detail", "evaluation"}), "window"),
+        # Every empty axis must trace (all, not any); intelligence, coding and parameters never do.
+        (["agentic", "parameters"], (4, {"detail", "evaluation"}), "window"),
+        (["agentic", "intelligence"], (3, {"detail", "evaluation"}), "window"),
         (["coding"], (4, {"detail", "evaluation"}), "window"),
         (["intelligence"], (4, {"detail", "evaluation"}), "window"),
     )
@@ -1138,25 +1138,18 @@ class WindowHoldTests(unittest.TestCase):
         # main() raises the typed hold and writes nothing: the capture gate
         # catches it on the fresh side and reports the hour unchanged,
         # instead of the refusal's nonzero exit, which would go red although
-        # nothing is broken. One row per withheld route and the issue's
-        # four-generation hour with both; each row's capture empties exactly
-        # the axes its routes feed, read through main() from the data dir.
-        no_agentic = model_fixture(gdpval_cost=None)
-        no_parameters = model_fixture()
-        del no_parameters["parameters"]
-        both = dict(no_agentic)
-        del both["parameters"]
-        for model, generations, withheld, axes in (
-                (no_parameters, 3, "detail", "parameters"),
-                (no_agentic, 3, "evaluation", "agentic"),
-                (both, 4, "detail evaluation", "agentic, parameters")):
-            with self.subTest(axes=axes), self.capture([model], [agent_fixture()]) as output:
+        # nothing is broken. One row per evidence shape, the issue's
+        # four-generation hour with both routes included, read through main()
+        # from the data dir.
+        for generations, withheld in ((3, "evaluation"), (4, "detail evaluation")):
+            with self.subTest(withheld=withheld), self.capture(
+                    [model_fixture(gdpval_cost=None)], [agent_fixture()]) as output:
                 (output.parent / build.ROUTE_EVIDENCE_NAME).write_text(
                     route_evidence(generations, withheld), encoding="utf-8")
                 with self.assertRaises(build.WindowHold) as raised:
                     self.run_build()
 
-                self.assertIn(f"for: {axes} -- the capture records {generations} generation(s) "
+                self.assertIn(f"for: agentic -- the capture records {generations} generation(s) "
                               "observed in-run", str(raised.exception))
                 self.assertFalse(output.exists(), "hold still wrote the page")
 
@@ -1176,7 +1169,7 @@ class WindowHoldTests(unittest.TestCase):
         self.assertEqual(pages[1], pages[0])
         self.assertEqual(pages[2], pages[0])
 
-    def run_cli_with_corner(self, evidence=route_evidence(3, "detail")) -> tuple[
+    def run_cli_with_corner(self, evidence=route_evidence(3, "evaluation")) -> tuple[
             subprocess.CompletedProcess, pathlib.Path]:
         """The real command line over a corner capture, driven the way
         CorruptCaptureTests drives a truncated one: build.py copied into a
@@ -1196,7 +1189,7 @@ class WindowHoldTests(unittest.TestCase):
                     encoding="utf-8")
             # The corner shape the gate's corner_capture produces: every
             # decomposable cost replaced by the bare scalar the merge leaves
-            # and every parameter count gone -- parameters empty,
+            # and every GDPval-AA cost gone -- agentic empty,
             # intelligence alive on the scalar total.
             models = json.loads(
                 (PIPELINE_FIXTURES / "aa-raw-models.json").read_text(
@@ -1204,7 +1197,7 @@ class WindowHoldTests(unittest.TestCase):
             for record in models:
                 if isinstance(record.get("intelligenceIndexCostPerTask"), dict):
                     record["intelligenceIndexCostPerTask"] = 0.75
-                record.pop("parameters", None)
+                record.pop("gdpvalCostPerTask", None)
             (root / "data" / "aa-raw-models.json").write_text(
                 json.dumps(models), encoding="utf-8")
             (root / "data" / "aa-raw-coding-agents.json").write_bytes(
@@ -1240,7 +1233,7 @@ class WindowHoldTests(unittest.TestCase):
         proc, root = self.run_cli_with_corner(route_evidence(2))
 
         self.assertEqual(proc.returncode, 1)
-        self.assertIn("for: parameters -- the capture records 2 generation(s) observed in-run",
+        self.assertIn("for: agentic -- the capture records 2 generation(s) observed in-run",
                       proc.stderr)
         self.assertNotIn("changed shape", proc.stderr)
         self.assertNotIn("unchanged / window", proc.stdout)
@@ -2285,7 +2278,7 @@ class DisputeRenderTests(unittest.TestCase):
         self.assertIn('<td class="n dispute">51.0 / 50.5', main)
 
     def test_the_parameters_axis_never_disputes(self):
-        # Parameters are a detail-fill with one in-run source: the params
+        # Parameters are outside the dispute-capable fields: the params
         # cell renders fmt_params exactly as today even in a disputed row.
         rows = build.build_rows([disputed_model_fixture()])
         _, main = build.render_static_tbodies(rows)

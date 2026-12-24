@@ -26,6 +26,8 @@ GDPVAL_VERSION = "2.1"
 # AA's GDPval-AA taskCount from its evaluation-config chunk.
 GDPVAL_TASK_COUNT = 220
 COST_FIELD = "gdpvalCostPerTask"
+# Other evaluations' records share this shape, bar the Elo's 95% interval.
+INLINE_KEYS = frozenset({"slug", "score", "evalCost", "lower95ci", "upper95ci"})
 # A live page read (with the data file a manifest names) that fails to read or authenticate is re-read,
 # page and data together, AUTH_ATTEMPTS times IN TOTAL with AUTH_REREAD_SECONDS between attempts
 # (issues #406, #463); a cached input is read once.
@@ -189,12 +191,12 @@ def join(records: list[dict], values: dict[str, float]) -> list[dict]:
 
 
 def _location(page: str, flight_payload) -> dict | list:
-    """The page's one flight `manifest`, else every distinct object carrying slug, score and evalCost."""
+    """The page's one flight `manifest`, else its distinct INLINE_KEYS objects."""
     title = re.search(r"<title\b[^>]*>(.*?)</title\s*>", page, re.IGNORECASE | re.DOTALL)
     version = rf"GDPval-AA v{re.escape(GDPVAL_VERSION)}(?![.\d])"
     if not title or not re.search(version, html_lib.unescape(title.group(1))):
         sys.exit(f"{GDPVAL_URL}: page title does not name GDPval-AA v{GDPVAL_VERSION}")
-    neither = (f"{GDPVAL_URL}: neither a flight manifest nor records carrying slug, score and evalCost"
+    neither = (f"{GDPVAL_URL}: neither a flight manifest nor records carrying {', '.join(sorted(INLINE_KEYS))}"
                " found in the flight payload")
     try:
         payload = flight_payload(page)
@@ -218,7 +220,7 @@ def _location(page: str, flight_payload) -> dict | list:
     records: list = []
     for found in re.finditer(r'"evalCost"\s*:', payload):
         row = fetch_aa_parse.enclosing_object(payload, found.start())
-        if isinstance(row, dict) and {"slug", "score", "evalCost"} <= row.keys() and row not in records:
+        if isinstance(row, dict) and INLINE_KEYS <= row.keys() and row not in records:
             records.append(row)
     if not records:
         sys.exit(neither)

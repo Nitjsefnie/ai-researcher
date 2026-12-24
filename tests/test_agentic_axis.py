@@ -229,16 +229,16 @@ class AgenticGateTests(unittest.TestCase):
         self.assertIn("no rows carry a score/cost pair for: agentic", err.getvalue())
 
     def test_the_hold_probe_holds_an_empty_agentic_corner_only_when_its_evaluation_was_withheld(self):
-        corner = without_agentic(test_capture_gate.corner_capture(test_capture_gate.FIXTURE_MODELS))
-        both = test_capture_gate.WINDOW_MARKER.replace(b"3", b"4").replace(b"costs withheld: no", b"costs withheld: yes")
-        for marker, answer in ((test_capture_gate.WINDOW_MARKER, (1, "")), (both, (0, "yes\n"))):
-            with self.subTest(answer=answer), \
-                    mock.patch.object(capture_gate, "read_fresh_generation_state", return_value=None), \
-                    mock.patch.object(capture_gate, "read_fresh_captures", return_value=(corner, test_capture_gate.FIXTURE_AGENTS)), \
+        corner, held = test_capture_gate.corner_capture(test_capture_gate.FIXTURE_MODELS), test_capture_gate.WINDOW_MARKER
+        both = json.dumps([{k: v for k, v in m.items() if k != "parameters"} for m in json.loads(corner)]).encode("utf-8")
+        detail_only = held.replace(b"costs withheld: yes", b"costs withheld: no")
+        for capture, marker, answer, named in ((corner, detail_only, (1, ""), "for: agentic -- "), (corner, held, (0, "yes\n"), ""), (both, held, (1, ""), "for: agentic, parameters -- ")):
+            with self.subTest(named=named), mock.patch.object(capture_gate, "read_fresh_generation_state", return_value=None), \
+                    mock.patch.object(capture_gate, "read_fresh_captures", return_value=(capture, test_capture_gate.FIXTURE_AGENTS)), \
                     mock.patch.object(capture_gate, "read_fresh_window_marker", return_value=marker):
                 code, out, err = test_capture_gate.FreshHoldProbeTests.run_probe()
                 self.assertEqual((code, out), answer)
-                self.assertEqual("for: agentic, parameters" in err, answer[0] == 1)
+                self.assertIn(named, err)
 
 
 def scored(name, elo, gdpval_cost, **extra):
