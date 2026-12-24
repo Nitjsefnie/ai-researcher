@@ -138,6 +138,10 @@ tests and Chromium's in the browser tests, and a socket path has a length cap,
 so on Linux the suite needs a system temp directory path of at most 18
 characters; `/tmp` fits.
 
+`tests/conftest.py` also drops every inherited `GIT_*` variable for the whole
+run, so a `GIT_DIR` exported by a hook or `git rebase -x` cannot redirect the
+tests' git calls to the enclosing repository.
+
 `tests/test_browser.py` drives the built page in a real headless Chromium
 through playwright. It prefers a system browser at `/usr/bin/chromium` and
 falls back to playwright's own download (`python3 -m playwright install
