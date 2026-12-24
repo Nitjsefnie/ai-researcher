@@ -114,16 +114,18 @@ this total's breakdown and is dropped whole, whatever its route, leaving the
 scalar until the routes converge (the alternatives are a stale total or hours
 of red).
 
-**Membership** is leaderboard ∪ detail corpus, by slug: a detail record joins
-by itself only when no leaderboard look lists its slug, so the detail-only
-models are at most the detail page records the leaderboard lacks (none when
-measured), and a detail record whose slug the leaderboard lists under another
-`id` is neither a fill nor a member. Shared models keep the precedence and cost
-guards; detail-only models use their detail record alone, and their values can
-lag a generation. A vendor-retired model the detail page still lists stays
-visible and tagged, preserving the independent `MISMATCH` verdict that
-leaderboard-only membership would silently end. Detail-only records join after
-the in-run comparison, so they cannot alter its dispute or canonical order.
+**Membership** is leaderboard ∪ detail corpus: a detail record joins by itself
+only when no leaderboard look lists its slug and none carries its `id` (an
+id-less one is judged by slug alone), so the detail-only models are at most the
+detail page records the leaderboard lacks (none when measured). A detail record
+whose slug the leaderboard lists under another `id` is neither a fill nor a
+member; one whose `id` it lists under another slug only fills. Shared models
+keep the precedence and cost guards; detail-only models use their detail record
+alone, and their values can lag a generation. A vendor-retired model the detail
+page still lists stays visible and tagged, preserving the independent
+`MISMATCH` verdict that leaderboard-only membership would silently end.
+Detail-only records join after the in-run comparison, so they cannot alter its
+dispute or canonical order.
 
 ### Third route: the GDPval-AA evaluation page
 
@@ -132,19 +134,19 @@ from the page's flight payload in one of two ways. A page with exactly one
 flight `manifest` names an encrypted data file: the reader takes its path and
 key, authenticates and decrypts the file (AES-256-GCM) and computes each
 model's cost from its records. A page with no manifest carries the records
-itself: every object in the payload carrying `slug`, `score` and `evalCost` is
-one, wherever it sits and whatever key holds it, found the way the coding rows
-are (Rows). Identical copies collapse to one; two different records with one
-`id`, or a record without an `id` (absent, null, not a string, or AA's `""`
-or `"$undefined"` marker), refuse, while records sharing a slug are kept (AA's
-effort variants of one model); and no data file is read, a cached
-`--gdpval-data` copy included.
-A page with neither, or with several manifests or an invalid one, refuses
-(Pipeline). Of all that, only `gdpvalCostPerTask` enters the capture. A read
-that fails in any way is re-read, the page together with any data file it
-names, `AUTH_REREAD_SECONDS` (180 s) apart, up to `AUTH_ATTEMPTS` (2) attempts
-in all, never pairing one attempt's key with another's data; a cached input is
-read once, not re-read.
+itself: every object in the payload carrying `slug`, `score`, `evalCost`,
+`lower95ci` and `upper95ci` is one, wherever it sits and whatever key holds it,
+found the way the coding rows are (Rows); AA's other evaluations share the
+shape without the two interval keys. Identical copies collapse to one; two
+different records with one `id`, or a record without an `id` (absent, null, not
+a string, or AA's `""` or `"$undefined"` marker), refuse, while records sharing
+a slug are kept (AA's effort variants of one model); and no data file is read,
+a cached `--gdpval-data` copy included. A page with neither, or with several
+manifests or an invalid one, refuses (Pipeline). Of all that, only
+`gdpvalCostPerTask` enters the capture. A read that fails in any way is
+re-read, the page together with any data file it names, `AUTH_REREAD_SECONDS`
+(180 s) apart, up to `AUTH_ATTEMPTS` (2) attempts in all, never pairing one
+attempt's key with another's data; a cached input is read once, not re-read.
 - The Elo comes from the leaderboard's `scores["gdpval-aa-normalized"]`; the
   detail route's top-level `gdpval` is read only for a record with no `scores`
   mapping (a detail-only model).
@@ -213,10 +215,10 @@ since" or the run prints the 7-day hold warning. In short:
   list different effort variants under one slug), and on the dispute-capable
   fields both routes carry; no shared id is no match. Neither route raises a
   dispute by itself, but a read matching neither disputed look joins no
-  generation: it is withheld, and an axis it leaves empty (parameters, agentic)
-  holds the page until AA's routes converge, unless another empty axis is
-  unexplained (route evidence, below). A quiet run joins both reads whatever
-  they match, and a detail read matching no look counts one more generation.
+  generation: it is withheld, and an agentic axis it leaves empty holds the
+  page until AA's routes converge, unless another axis is empty too (route
+  evidence, below). A quiet run joins both reads whatever they match, and a
+  detail read matching no look counts one more generation.
 - **Cross-run generation** (`--cross-run-lookback`, the refresh workflow's flag only: a hand run does not
   pass it; state in
   `data/aa-generation-state.json`): a remembered revisit holds both generations
@@ -316,13 +318,13 @@ or hand-fix JSON — when:
   change under the same v2.1 title would rescale every cost unnoticed, a known
   limitation that no check guards;
 - the evaluation page is missing, carries neither one flight `manifest` nor
-  any object carrying `slug`, `score` and `evalCost`, or carries several
-  manifests or an invalid one; or the data file a manifest names is unreadable
-  or fails authentication or decryption — each on every read given
-  (`AUTH_ATTEMPTS` live, one with a cached input) — or fails to decompress or
-  parse; or the records change schema or share no dispute-capable field with
-  the leaderboard — each message naming the page URL, or the data file's path
-  where one was read;
+  any object carrying `slug`, `score`, `evalCost`, `lower95ci` and
+  `upper95ci`, or carries several manifests or an invalid one; or the data file
+  a manifest names is unreadable or fails authentication or decryption — each
+  on every read given (`AUTH_ATTEMPTS` live, one with a cached input) — or
+  fails to decompress or parse; or the records change schema or share no
+  dispute-capable field with the leaderboard — each message naming the page
+  URL, or the data file's path where one was read;
 - the Coding Agent Index falls below `CODING_ROW_FLOOR` paired rows.
 
 A model value the leaderboard and detail routes disagree on is never one of
@@ -337,19 +339,17 @@ and the confirmed index composition, whose version and evaluations the page's
 footer names and which the next run's confirmation compares with. `build.py`
 decides from the count and the withheld routes alone, in `guard_empty_axes`,
 never inferring a mismatch from an empty axis. When the evidence records ≥ 2
-generations and every empty axis traces to a withheld route (parameters to the
-detail route, agentic to the evaluation route), the page HOLDS, naming the
-generation count: the gate reports unchanged, the last good page stays live.
-Detail-only rows that rescue parameters publish a full page; unplottable extras
-rescue nothing and keep the HOLD. A route that never converges holds silently
-hour after hour.
+generations and the agentic axis alone is empty, with the evaluation route
+withheld, the page HOLDS, naming the generation count: the gate reports
+unchanged, the last good page stays live. A route that never converges holds
+silently hour after hour.
 
-Every other empty axis refuses red. Intelligence and coding never hold, nor
-does an axis whose route joined yet left it empty (a renamed field, matched
-costs that pair with no Elo); an evaluation read whose fields are absent or
-unparseable already exits `fetch_aa.py` nonzero (above). The refusal
-names the generation count when the evidence records ≥ 2; only absent or
-unparseable evidence, or one generation, gets the shape-change wording, the
+Every other empty axis refuses red. Intelligence, coding and parameters never
+hold, nor does an agentic axis whose route joined yet left it empty (a renamed
+field, matched costs that pair with no Elo); an evaluation read whose fields
+are absent or unparseable already exits `fetch_aa.py` nonzero (above). The
+refusal names the generation count when the evidence records ≥ 2; only absent
+or unparseable evidence, or one generation, gets the shape-change wording, the
 go-re-read-AA-by-hand signal.
 
 Never hand-edit either capture. Re-publishing a slug adds a version and never

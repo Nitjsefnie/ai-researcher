@@ -73,7 +73,7 @@ URL = "https://artificialanalysis.ai/leaderboards/models"
 # page regenerated later still embeds the older corpus (issue #200). So the
 # leaderboard publishes every value it carries, and the detail route fills only
 # the omitted fields of the record with its own id (issue #520). capture also
-# keeps detail-only models (issue #266): at most the page's records whose slug
+# keeps detail-only models (issue #266): the page's records whose slug and id
 # no look lists (none when measured); their values can lag.
 MODEL_DETAIL_URL = "https://artificialanalysis.ai/models/{slug}"
 # The Coding Agent Index. This is a DIFFERENT AA product from the
@@ -457,9 +457,9 @@ def generation_key(records: list[dict], universe: set[str], order: str = "slug")
 
 def leaderboard_universe(looks: list[list[dict]]) -> set[str]:
     """Every field carried by at least one leaderboard look -- the field set
-    generation comparisons run on. The detail-only fields (parameters,
-    licence, release date, the per-evaluation cost breakdown) are absent by
-    construction: they are computed from the leaderboard reads alone.
+    generation comparisons run on. The detail-only fields (licence, release
+    date, the per-evaluation cost breakdown) are absent by construction: they
+    are computed from the leaderboard reads alone.
     """
     universe: set[str] = set()
     for look in looks:
@@ -943,8 +943,8 @@ def capture(cached_base: str | None, cached_detail: str | None,
     (a stale detail corpus is the known, precedence-handled state of issue
     #200) and it fills the generation it belongs to.
 
-    Issue #266 adds detail-only records after the in-run comparison, before
-    either cross-run layer. Their single-source values can lag a generation;
+    Detail-only records (slug and id in no look: issues #266, #524) join after
+    the in-run comparison, before either cross-run layer. Their values can lag;
     they have no in-run variants and cannot change the leaderboard dispute.
     creator.name fills an absent modelCreatorName only on these records.
 
@@ -970,7 +970,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
     more in-run generation; a quiet run joins both reads unconditionally and
     withholds neither, whatever generation they are. main() writes the
     flags and the count as the route evidence build.py's hold reads; the
-    carry pass above can still refill parameters, never a GDPval-AA cost.
+    carry pass above can still refill detail fields, never a GDPval-AA cost.
     """
     index = read_index(cached_methodology)
     evaluation = gdpval_loader() if gdpval_loader is not None else None
@@ -1073,11 +1073,11 @@ def capture(cached_base: str | None, cached_detail: str | None,
         run_corpora = corpora
 
     # Issue #266: membership is the union of both routes. Append detail-only
-    # records AFTER comparing the leaderboard looks, so their presence cannot
-    # change the in-run dispute or its canonical order. They are serving
-    # evidence for the cross-run layers, which must see the union too.
+    # records AFTER comparing the looks, so they cannot change the in-run
+    # dispute or its order; the cross-run layers must see the union too.
+    look_ids = ids(look1 + look2)
     detail_only = sorted(
-        (dict(rec) for rec in detail if isinstance(rec.get("slug"), str)
+        (dict(rec) for rec in detail if isinstance(rec.get("slug"), str) and record_id(rec) not in look_ids
          and not any(rec["slug"] in look for look in slugs)), key=lambda rec: rec["slug"])
     for rec in detail_only:
         creator = rec.get("creator")

@@ -777,18 +777,18 @@ def window_capture(models: bytes) -> bytes:
 
 
 def corner_capture(models: bytes) -> bytes:
-    """window_capture with every parameter count deleted too: the designed
-    three-generation corner -- the detail route fills nothing, so the
-    parameters axis empties."""
+    """window_capture with every GDPval-AA cost deleted too: the designed
+    three-generation corner -- the evaluation read joins nothing, so the
+    agentic axis empties."""
     parsed = json.loads(window_capture(models))
     for m in parsed:
-        m.pop("parameters", None)
+        m.pop("gdpvalCostPerTask", None)
     return json.dumps(parsed, indent=1).encode("utf-8")
 
 
 WINDOW_MARKER = ("in-run generations: 3\n"
                  "detail fills withheld: yes\n"
-                 "evaluation costs withheld: no\n").encode("utf-8")
+                 "evaluation costs withheld: yes\n").encode("utf-8")
 
 CONVERGED_WINDOW_MARKER = ("in-run generations: 2\n"
                            "detail fills withheld: no\n"
@@ -828,7 +828,7 @@ class WindowMarkerStagingTests(unittest.TestCase):
         self.assertIn("3 generation(s) observed in-run", err.getvalue())
         self.assertNotIn("changed shape", err.getvalue())
 
-    def test_a_converged_parameters_empty_hour_stays_red_through_the_gate(self):
+    def test_a_converged_agentic_empty_hour_stays_red_through_the_gate(self):
         # The gate must not start swallowing converged hours: the SAME corner
         # capture whose evidence withheld no route still refuses (nothing
         # explains the empty axis), and the gate relays that refusal as

@@ -801,9 +801,8 @@ ROUTE_EVIDENCE_RE = re.compile(r"in-run generations: ([1-9][0-9]*)\n"
                                r"evaluation costs withheld: (yes|no)\n"
                                r"(?:index version: (?:—|([0-9]+(?:\.[0-9]+)*))\n"
                                r"((?:index evaluation: [A-Za-z0-9._-]+ [0-9]+(?:\.[0-9]+)?% [^\n]+\n)+))?")
-# The route whose withheld join alone empties an axis; intelligence and coding
-# ride routes no generation evidence covers, so their emptying never holds.
-AXIS_ROUTE = {"parameters": "detail", "agentic": "evaluation"}
+# The one axis a withheld route alone can empty; no other axis ever holds.
+AXIS_ROUTE = {"agentic": "evaluation"}
 
 
 def render_route_evidence(generations: int, detail_withheld: bool, evaluation_withheld: bool,
@@ -854,11 +853,12 @@ class WindowHold(Exception):
     """A window hour that holds the page instead of building one.
 
     guard_empty_axes raises it when the run observed >= 2 generations
-    in-run and every empty axis traces to a route the evidence records as
-    withheld. main() raises instead of writing: the capture gate catches it
-    on the fresh side and reports the hour unchanged, so the last good page
-    stays live and AA's capture neither commits nor publishes. Only the CLI
-    wrapper below translates it, to a printed report and exit 0.
+    in-run and the agentic axis alone is empty, with the evidence recording the
+    GDPval-AA evaluation as withheld. main() raises instead of writing: the
+    capture gate catches it on the fresh side and reports the hour unchanged,
+    so the last good page stays live and AA's capture neither commits nor
+    publishes. Only the CLI wrapper below translates it, to a printed report
+    and exit 0.
     """
 
 
@@ -867,9 +867,9 @@ def guard_empty_axes(empty: list[str], evidence: tuple[int, set[str]] | None) ->
 
     A rendered axis with nothing on it never publishes. No evidence, or one
     in-run generation, refuses as a shape change. With >= 2 generations it
-    holds (WindowHold) when every empty axis's route was withheld, else refuses
-    naming the count, neither claiming nor denying a shape change. Refusals are
-    SystemExit, the re-read-AA-by-hand red.
+    holds (WindowHold) when each empty axis's AXIS_ROUTE was withheld, else
+    refuses naming the count, neither claiming nor denying a shape change.
+    Refusals are SystemExit, the re-read-AA-by-hand red.
     """
     if not empty:
         return
@@ -1058,9 +1058,7 @@ def render_main_tbody(rows):
             cells.append(f'<td class="n{" dispute" if score_disp else ""}">{score}</td>')
             cells.append(f'<td class="n{" dispute" if cost_disp else ""}">{cost}</td>')
             if metric == "intelligence":
-                # Parameters are a detail-fill with a single in-run source:
-                # never a disputed value, in a disputed row as much as any
-                # other.
+                # Parameters are not dispute-capable, even in a disputed row.
                 params = fmt_params(row["params"])
                 if metric_of(row, "parameters") and id(row) in front_sets["parameters"]:
                     params += " " + _tag("parameter frontier", "tag f")

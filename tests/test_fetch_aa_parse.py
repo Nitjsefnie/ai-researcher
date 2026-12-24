@@ -7,7 +7,7 @@ from test_fetch_aa import agent_payload, agent_row, fetch_aa, model
 
 class CodingAgentRowsTests(unittest.TestCase):
     def test_extracts_rows_carrying_a_paired_score_and_cost(self):
-        rows = [agent_row(f"Agent - Model {i}") for i in range(25)]
+        rows = [{"padding": "x" * 50000, **agent_row(f"Agent - Model {i}")} for i in range(25)]
         got = fetch_aa.coding_agent_rows(agent_payload(rows))
         self.assertEqual(len(got), 25)
         self.assertEqual(got[0]["indexScore"], 0.64)

@@ -396,10 +396,9 @@ presence: `build.match_route_evidence` is its one parser, and a text other than
 an exact rendering records nothing; the three lines alone record no composition.
 `read_index_composition` reads the composition for the page's footer and for
 the next run's `confirm_composition`; `guard_empty_axes` decides from what
-`read_route_evidence` returns. With ≥ 2 generations and every empty axis traced
-to a withheld route (parameters: detail, agentic: evaluation), the last good
-page holds and the message names the count. Detail-only rows that
-rescue parameters publish fully; unplottable extras leave the hold intact.
+`read_route_evidence` returns. With ≥ 2 generations, an agentic axis that
+alone is empty, and the evaluation read withheld, the last good page holds and
+the message names the count.
 Other empty axes refuse, naming the count when there are several; only absent,
 unparseable or one-generation evidence reads as a shape change. The capture
 gate stages HEAD's committed copy and the fresh one into its two builds, and
@@ -433,13 +432,15 @@ record carrying its own `id` (`build.record_id`), never by slug, and a record
 with no `id` takes none (issue #520). They go one level deep: the split runs
 *through* the cost object (the leaderboard drops its `evaluations`), so a
 key-level merge would let a surviving stub shadow the complete breakdown.
-Detail-only models (membership is leaderboard ∪ detail corpus by slug, issue
-#266): leaderboard-only speed stays absent; `creator.name`, when a string on a
-mapping, fills an absent `modelCreatorName`; retired values rarely change.
-Union membership adds at most the detail page records whose slug no leaderboard
-look lists (none when measured), which the presence layer then counts as
-served; a detail record whose slug the leaderboard lists under another `id` is
-neither a fill nor a member.
+Detail-only models (membership is leaderboard ∪ detail corpus by slug and
+record `id`, issue #266): leaderboard-only speed stays absent; `creator.name`,
+when a string on a mapping, fills an absent `modelCreatorName`; retired values
+rarely change. Union membership adds at most the detail page records whose slug
+no leaderboard look lists and whose `id` none carries (an id-less one is judged
+by slug alone; none when measured), which the presence layer then counts as
+served. A detail record whose slug the leaderboard lists under another `id` is
+neither a fill nor a member; one whose `id` it lists under another slug only
+fills (issue #524).
 
 A detail page carries a set of records the pages share plus the model the page
 is about (30 and one when measured), so the host adds only its own record.
@@ -546,8 +547,8 @@ from theirs only in other fields matches them too.
   `modelCreatorName`, `isOpenWeights`, `deprecated`, `isReasoning`,
   `intelligenceIndexIsEstimated`) and everything outside the variant map's
   fields (`ii`, `cost`, `gdpval`, `gdpvalCost`, `ctx`, `pin`, `pout`).
-  Parameters, licence and release date are detail-fills with a single in-run
-  source, so they cannot dispute either.
+  Licence and release date are detail-fills with a single in-run source, and
+  parameters are outside those fields, so none of them disputes.
 - The never-red family (`NEVER_RED_FIELDS`, hardcoded, never widened silently:
   a new speed-shaped field joins it only by a reviewed change) is the
   speed/latency set. It re-samples every hour, so two looks of the SAME

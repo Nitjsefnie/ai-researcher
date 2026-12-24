@@ -139,16 +139,18 @@ def test_detail_only_additions_preserve_existing_records_and_in_run_decision(
     assert json.dumps(captured.models) == json.dumps(reversed_capture.models)
 
 
-def test_detail_only_presence_does_not_dispute_but_leaderboard_flip_does(tmp_path, monkeypatch):
-    first = leaderboard() + [{"slug": "new", "intelligenceIndex": 30}]
+@pytest.mark.parametrize("step", [1, -1], ids=["first-look-only", "second-look-only"])
+def test_detail_only_presence_does_not_dispute_but_leaderboard_flip_does(tmp_path, monkeypatch, step):
+    first = leaderboard() + [{"slug": "new", "id": "new-id", "intelligenceIndex": 30}]
     second = leaderboard()
-    detail = [detail_record(), detail_record("retired"), detail_record("new", 30)]
+    detail = [detail_record(), detail_record("retired"), detail_record("new", 30), dict(detail_record("renamed"), id="new-id")]
+    first, second = [first, second][::step]
     captured = capture_pages(tmp_path, monkeypatch, first, second, detail)
     by_slug = {r["slug"]: r for r in captured.models}
     assert "retired" in by_slug
     assert "genVariants" not in by_slug["retired"]
     assert sum(bool(v) for v in by_slug["new"]["genVariants"]) == 1
-    assert captured.disputed
+    assert captured.disputed and "renamed" not in by_slug  # one look's id is enough (#524)
 
 
 def with_b(look, ii=60):
@@ -159,12 +161,12 @@ def with_b(look, ii=60):
 @pytest.mark.parametrize("detail,generations,parameters", [
     ([dict(detail_record(ii=64), id="current-max-id"), detail_record("b", ii=60)], 1, {"host": None, "current": None, "b": 27}),
     ([dict(detail_record("renamed", ii=53), id="current-id"), dict(detail_record("b", ii=60), modelCreatorName="Leaderboard Lab")], 2,
-     {"host": None, "current": 27, "b": 27, "renamed": 27}),
+     {"host": None, "current": 27, "b": 27}),
 ], ids=["another-variant-under-the-slug-beside-the-own-id", "the-shared-id-disagrees-under-a-renamed-slug"])
 def test_quiet_detail_match_keys_on_record_ids_and_dispute_capable_fields(tmp_path, monkeypatch, detail, generations, parameters):
     """Row one (#517): the "b" detail record omits the leaderboard-only modelCreatorName; the
     other variant under "current" neither fills it nor joins (#520). Row two: the shared slug
-    "b" alone agrees, on every field; the renamed slug joins by itself and fills by its id."""
+    "b" alone agrees, on every field; the renamed slug only fills by its id (#524)."""
     captured = capture_pages(tmp_path, monkeypatch, with_b(leaderboard()), with_b(leaderboard()), detail)
     assert (captured.generations, captured.detail_withheld) == (generations, False)
     assert {r["slug"]: r.get("parameters") for r in captured.models} == parameters
@@ -317,11 +319,12 @@ def test_build_renders_detail_only_retirement_lab_speed_and_mismatch(tmp_path, m
 # Each route against each axis it feeds (issue #441): look scores, detail and evaluation
 # scores, evaluation cost, the detail parameter key, extras, outcome, recorded evidence.
 ROUTE_ROWS = [
-    # Disputed looks: each withheld route empties its own axis and holds.
-    ((51, 52), 53, 51, 2.0, "parameters", "no-extra", "hold", (3, "yes", "no")),
-    ((51, 52), 53, 51, 2.0, "parameters", "neither", "hold", (3, "yes", "no")),
+    # Disputed looks: a withheld evaluation empties agentic and holds; a withheld detail
+    # read empties parameters, which refuses, since no route's withholding explains them.
+    ((51, 52), 53, 51, 2.0, "parameters", "no-extra", "window", (3, "yes", "no")),
+    ((51, 52), 53, 51, 2.0, "parameters", "neither", "window", (3, "yes", "no")),
     ((51, 52), 53, 51, 2.0, "parameters", "parameters", "publish", (3, "yes", "no")),
-    ((51, 52), 53, 50, 2.0, "parameters", "no-extra", "hold", (4, "yes", "yes")),
+    ((51, 52), 53, 50, 2.0, "parameters", "no-extra", "window", (4, "yes", "yes")),
     ((51, 52), 53, 50, 2.0, "parameters", "parameters", "hold", (4, "yes", "yes")),
     ((51, 52), 51, 50, 2.0, "parameters", "no-extra", "hold", (3, "no", "yes")),
     ((51, 52), 51, 51, 2.0, "parameters", "no-extra", "publish", (2, "no", "no")),
@@ -339,8 +342,8 @@ ROUTE_ROWS = [
 def test_each_route_window_holds_or_refuses_by_its_recorded_evidence(tmp_path, monkeypatch, capsys, row):
     """Real capture CLI through build: the evidence fetch_aa records decides.
 
-    A withheld route's axis, left empty, holds; a joined route (a quiet run joins
-    both) records nothing withheld, so an axis it leaves empty refuses."""
+    An agentic axis emptied by a withheld evaluation holds; every other empty
+    axis refuses, a joined route (a quiet run joins both) among them."""
     scores, detail_ii, eval_ii, eval_cost, params, rescued, outcome, evidence = row
     data = tmp_path / "data"
     data.mkdir()

@@ -311,13 +311,12 @@ jobs:
           # here, before the verdict below could set proceed=true and while
           # the fresh captures are on disk. The probe answers from
           # build.WindowHold, raised only when the route evidence records >= 2
-          # generations in-run and every emptied axis traces to a withheld
-          # route (parameters to the detail route, agentic to the evaluation
-          # route), so a held hour drops proceed on EVERY path. `case` makes
-          # any undefined token (an empty answer, a typo) a broken probe: red,
-          # never a fall through. An emptied axis the hold does not explain is
-          # the GATE's to refuse above (exit 1 under bash -e, which keeps a
-          # forced dispatch on a refused capture off the write half); the
+          # generations in-run and the agentic axis alone is empty with the
+          # evaluation route withheld, so a held hour drops proceed on EVERY
+          # path. `case` makes any undefined token (an empty answer, a typo) a
+          # broken probe: red, never a fall through. An emptied axis the hold does
+          # not explain is the GATE's to refuse above (exit 1 under bash -e, which
+          # keeps a forced dispatch on a refused capture off the write half); the
           # probe's own exit 1 (a missing fresh capture, anything unexpected)
           # is red the same way. The summary's count is read from the same
           # evidence by build's own reader, before data/ is restored; evidence
