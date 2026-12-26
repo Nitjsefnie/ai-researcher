@@ -274,6 +274,23 @@ ones. `claim` watches issue comments: `/claim` assigns the commenter to an
 unassigned open issue, and `/unclaim` and `/release` remove the commenter's own
 assignment — self-service issue claiming for contributors without write access.
 
+On pushes and pull requests, `ci-gate.yml` calls `lint.yml`, `types.yml`
+and `codeql.yml` after classifying the paths. This keeps a single set of
+trigger rules. The `types` leg names its job `pyright` so a failed check
+identifies the tool. CodeQL groups runs by pull request so a newer revision
+can cancel work on an older one.
+Dependabot groups version and security updates separately to keep CodeQL's
+init and analyze pins in sync for both kinds of update.
+
+The audit retries the whole install so transient failures outside pip's
+own retry list get another attempt. The audit cuts off a stalled attempt
+after 45 seconds and limits retry starts to a 75-second window so a slow
+service cannot hold the gate indefinitely.
+
+The actionlint job uses `scripts/ci/download.py`
+to retry the download, verifies the archive checksum and reads the workflows
+directly. There is no root `action.yml` to turn into a workflow with PyYAML.
+
 The joined `.github/workflows/refresh.yml` captures, commits and publishes the
 frontier page and refreshes the three trending trackers. Its `schedule` requests
 hourly runs (`11 * * * *`); GitHub delivers schedules best-effort. Each run
