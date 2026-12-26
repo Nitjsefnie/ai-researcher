@@ -279,17 +279,29 @@ and `codeql.yml` after classifying the paths. This keeps a single set of
 trigger rules. The `types` leg names its job `pyright` so a failed check
 identifies the tool. CodeQL groups runs by pull request so a newer revision
 can cancel work on an older one.
+
 Dependabot groups version and security updates separately to keep CodeQL's
-init and analyze pins in sync for both kinds of update.
+init and analyze pins in sync for both kinds of update. The version group
+spells out `applies-to: version-updates`, Dependabot's default, because
+`tests/test_ci_workflows.py` checks that line: a group switched to
+`security-updates` would no longer cover the weekly bump, and the two pins
+could arrive in separate pull requests.
 
-The audit retries the whole install so transient failures outside pip's
-own retry list get another attempt. The audit cuts off a stalled attempt
-after 45 seconds and limits retry starts to a 75-second window so a slow
-service cannot hold the gate indefinitely.
+The audit retries the whole pip-audit install so transient failures outside
+pip's own retry list get another attempt. Its `window` schedule kills a
+pip-audit attempt still running after 45 seconds and retries it, so a single
+stall does not use up the job's 15-minute timeout. For each manifest, a retry
+starts only within 75 seconds of the first attempt's start.
 
-The actionlint job uses `scripts/ci/download.py`
-to retry the download, verifies the archive checksum and reads the workflows
-directly. There is no root `action.yml` to turn into a workflow with PyYAML.
+The actionlint job downloads its archive with `scripts/ci/download.py`, the
+retry helper other workflows here also use, rather than a separate `curl`
+retry. Given the job's token, the helper fetches the release through GitHub's
+authenticated API, because GitHub has throttled anonymous release downloads.
+The job then verifies the archive's checksum. It has no PyYAML step: sibling
+repositories use one to wrap a root `action.yml` in a workflow for actionlint,
+and this repository has no root `action.yml`. Its one composite action,
+`.github/actions/download-artifact`, is read by zizmor, and
+`tests/test_ci_download_sites.py` exercises its retry steps.
 
 The joined `.github/workflows/refresh.yml` captures, commits and publishes the
 frontier page and refreshes the three trending trackers. Its `schedule` requests
