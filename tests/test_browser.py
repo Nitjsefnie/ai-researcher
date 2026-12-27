@@ -1680,9 +1680,8 @@ class BrowserInteractionTests(unittest.TestCase):
         off.close()
 
     def test_footer_carries_a_licence_note_linking_the_licence(self):
-        # The generated page ships under the repo's MITNC-1.1 licence, so the footer
-        # carries the one-line copyright/licence note, linking the licence blob
-        # on GitHub.
+        # The page ships under MITNC-1.1, so the footer carries a one-line
+        # copyright/licence note linking the licence blob on GitHub.
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
         page.goto(build.OUT.as_uri())
         foot = page.locator(".foot")
