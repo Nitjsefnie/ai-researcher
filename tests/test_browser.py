@@ -1680,7 +1680,7 @@ class BrowserInteractionTests(unittest.TestCase):
         off.close()
 
     def test_footer_carries_a_licence_note_linking_the_licence(self):
-        # The generated page ships under the repo's MIT licence, so the footer
+        # The generated page ships under the repo's MITNC-1.1 licence, so the footer
         # carries the one-line copyright/licence note, linking the licence blob
         # on GitHub.
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
@@ -1690,10 +1690,10 @@ class BrowserInteractionTests(unittest.TestCase):
             "a[href='https://github.com/Nitjsefnie/ai-researcher"
             "/blob/main/LICENSE']")
         self.assertEqual(link.count(), 1)
-        self.assertEqual(link.inner_text(), "MIT licence")
+        self.assertEqual(link.inner_text(), "MITNC-1.1 licence")
         text = foot.inner_text()
         self.assertIn("© 2026 Peter Z (Nitjsefnie)", text)
-        self.assertIn("MIT licence", text)
+        self.assertIn("MITNC-1.1 licence", text)
         page.close()
 
     @staticmethod

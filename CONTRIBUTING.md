@@ -713,5 +713,5 @@ problem.
 
 ## License
 
-The repository and the page it builds are MIT-licensed — see
-[LICENSE](LICENSE).
+The repository and the page it builds are licensed under
+MITNC-1.1 — see [LICENSE](LICENSE).

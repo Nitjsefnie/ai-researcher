@@ -1503,7 +1503,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       all (issue #211).__GENERATION_HOLD__</p>
     <p>__PROVENANCE__</p>
     <p>&copy; 2026 Peter Z (Nitjsefnie) &middot;
-      <a href="https://github.com/Nitjsefnie/ai-researcher/blob/main/LICENSE">MIT licence</a></p>
+      <a href="https://github.com/Nitjsefnie/ai-researcher/blob/main/LICENSE">MITNC-1.1 licence</a></p>
   </div>
 </div>
 
