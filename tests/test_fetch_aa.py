@@ -536,15 +536,13 @@ class FetchHtmlTests(unittest.TestCase):
         # --html is how you re-extract without hitting AA again. The cache is
         # the page text and nothing else: fetch_html hands back the string
         # the extractor parses, per route.
-        path = pathlib.Path(__file__).resolve().parent / "_cached.html"
-        path.write_text("<html>cached</html>", encoding="utf-8")
-        try:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "cached.html"
+            path.write_text("<html>cached</html>", encoding="utf-8")
             self.assertEqual(fetch_aa.fetch_html(str(path)), "<html>cached</html>")
             # The other two routes read their own cache through the same
             # helper, which the URL argument only names.
             self.assertEqual(fetch_aa.fetch_html(str(path), fetch_aa.AGENTS_URL), "<html>cached</html>")
-        finally:
-            path.unlink()
 
 
 def leaderboard_record(**overrides: object) -> dict:

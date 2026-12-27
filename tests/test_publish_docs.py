@@ -4,6 +4,7 @@ import io
 import json
 import pathlib
 import sys
+import tempfile
 import time
 import unittest
 import urllib.error
@@ -44,6 +45,12 @@ class Response:
         return self._body
 
 
+class PageTests(unittest.TestCase):
+    def setUp(self):
+        self.page = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory())) / "page.html"  # pylint: disable=consider-using-with
+        self.page.write_bytes(PAGE)
+
+
 class MultipartTests(unittest.TestCase):
     def test_encodes_fields_and_the_file_under_the_name_the_hub_reads(self):
         body, content_type = publish_docs.multipart(
@@ -59,11 +66,9 @@ class MultipartTests(unittest.TestCase):
         self.assertTrue(body.endswith(f"--{boundary}--\r\n".encode()))
 
 
-class PublishTests(unittest.TestCase):
+class PublishTests(PageTests):
     def setUp(self):
-        self.page = pathlib.Path(__file__).resolve().parent / "_page.html"
-        self.page.write_bytes(PAGE)
-        self.addCleanup(self.page.unlink)
+        super().setUp()
         # The retry backoff runs on a clock only its own sleeps advance.
         self.sleeps = []
         for name, fake in (("sleep", self.sleeps.append),
@@ -223,12 +228,7 @@ class PublishTests(unittest.TestCase):
         self.assertIn("after 3 attempts in 15s", err.getvalue())
 
 
-class MainTests(unittest.TestCase):
-    def setUp(self):
-        self.page = pathlib.Path(__file__).resolve().parent / "_page.html"
-        self.page.write_bytes(PAGE)
-        self.addCleanup(self.page.unlink)
-
+class MainTests(PageTests):
     def argv(self):
         return ["publish_docs.py", str(self.page), "--slug", "a/b",
                 "--title", "T", "--from", "ai-researcher"]
