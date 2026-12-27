@@ -8,6 +8,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import time
 
 import pytest
 import yaml
@@ -38,7 +39,18 @@ def _git(cwd, *args):
                           capture_output=True, text=True, timeout=60).stdout.strip()
 
 
-def _publish(tmp_path, job, code, fault=128):
+def _caches(job):
+    """The job's cache restore and save steps."""
+    steps = {s["uses"].split("@", 1)[0]: s for s in WORKFLOW["jobs"][job]["steps"]
+             if s.get("uses", "").startswith("actions/cache/")}
+    return steps["actions/cache/restore"], steps["actions/cache/save"]
+
+
+def _record_file(tmp_path, job):
+    return tmp_path / "runner" / _caches(job)[0]["with"]["path"].removeprefix("${{ runner.temp }}/")
+
+
+def _publish(tmp_path, job, code, fault=128, record=None, served=False):
     """Run the job's publish step once, its first ref fetch reporting `fault`; return (result, uploads)."""
     page_name, artifact, _ = JOBS[job]
     page = f"<html>{page_name}</html>\n"
@@ -61,17 +73,20 @@ def _publish(tmp_path, job, code, fault=128):
     (runner / "push-data/tip.txt").write_text(_git(origin, "rev-parse", "HEAD"), encoding="utf-8")
     stub = tmp_path / "bin"
     stub.mkdir()
-    (stub / "live.html").write_text("previous page", encoding="utf-8")
-    record = _hubfake.install(stub)
+    (stub / "live.html").write_text(page if served else "previous page", encoding="utf-8")
+    if record is not None:
+        _record_file(tmp_path, job).write_text(record, encoding="utf-8")
+    uploaded = _hubfake.install(stub)
     _workflowrun.write_git_stub(stub, fault, tmp_path / "git.log")
     env = {**os.environ, "PATH": str(stub) + os.pathsep + os.environ["PATH"],
            "RUNNER_TEMP": str(runner), "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"),
+           "GITHUB_OUTPUT": str(tmp_path / "output"),
            "GITHUB_REPOSITORY": "fixture/hub", "GIT_CONFIG_GLOBAL": str(config),
            "GITHUB_WORKSPACE": str(ROOT), "DOCS_HUB_API_KEY": "fixture", "AI_RESEARCHER_LIVE_PAGE": str(stub / "live.html"),
            "AI_RESEARCHER_UPLOAD_CODE": code, "AI_RESEARCHER_UPLOAD_BODY": '{"error":"refused"}' if code == "400" else "{}"}
     entry = [s for s in WORKFLOW["jobs"][job]["steps"] if s.get("name") == "Publish to docs-hub"]
     assert len(entry) == 1
-    return _workflowrun.run_step(tmp_path, entry[0], env), _hubfake.uploads(record)
+    return _workflowrun.run_step(tmp_path, entry[0], env), _hubfake.uploads(uploaded)
 
 
 @pytest.mark.skipif(os.name == "nt", reason="workflow shell runs on Ubuntu")
@@ -91,6 +106,11 @@ def test_a_transient_5xx_is_retried_and_the_page_uploaded(tmp_path, job):
             "page": f"<html>{page_name}</html>\n"}
 
 
+def _written(tmp_path, name):
+    path = tmp_path / name
+    return path.read_text(encoding="utf-8") if path.exists() else ""
+
+
 @pytest.mark.skipif(os.name == "nt", reason="workflow shell runs on Ubuntu")
 @pytest.mark.parametrize("job", sorted(JOBS))
 def test_a_refusal_fails_the_step_at_once_with_the_hubs_body(tmp_path, job):
@@ -99,15 +119,49 @@ def test_a_refusal_fails_the_step_at_once_with_the_hubs_body(tmp_path, job):
     assert len(uploads) == 1
     assert "publish failed: HTTP 400" in done.stderr
     assert '{"error":"refused"}' in done.stderr
+    assert not _record_file(tmp_path, job).exists() and not _written(tmp_path, "output")
 
 
 @pytest.mark.skipif(os.name == "nt", reason="workflow shell runs on Ubuntu")
 @pytest.mark.parametrize("job", sorted(JOBS))
-def test_a_hub_that_never_answers_fails_after_the_window(tmp_path, job):
-    done, uploads = _publish(tmp_path, job, "transport")
-    assert done.returncode == 1, done.stdout + done.stderr
-    assert len(uploads) == 8
+@pytest.mark.parametrize("age, code", [(None, 0), (3600, 1)])
+def test_an_unanswered_window_is_green_first_and_red_later(tmp_path, job, age, code):
+    earlier = int(time.time()) - (age or 0)
+    done, uploads = _publish(tmp_path, job, "transport", record=f"{earlier} {earlier}\n" if age else None)
+    assert (done.returncode, len(uploads)) == (code, 8), done.stdout + done.stderr
     assert "publish failed after 8 attempts in 255s: cannot reach" in done.stderr
+    assert _written(tmp_path, "output") == "outage-changed=true\n"
+    assert int(_record_file(tmp_path, job).read_text(encoding="utf-8").split()[0]) >= earlier
+    if code:
+        assert "unavailable since" in done.stderr
+    else:
+        for said in (done.stdout.split("::warning::")[1], _written(tmp_path, "summary")):
+            assert JOBS[job][2]["slug"] in said and "Connection reset" in said and "next hourly run" in said and "<" not in said
+
+
+@pytest.mark.skipif(os.name == "nt", reason="workflow shell runs on Ubuntu")
+@pytest.mark.parametrize("job", sorted(JOBS))
+@pytest.mark.parametrize("record, output", [("1 2\n", "outage-changed=true\n"), ("", "")])
+def test_a_hub_already_serving_the_page_clears_the_record(tmp_path, job, record, output):
+    done, uploads = _publish(tmp_path, job, "200", record=record, served=True)
+    assert (done.returncode, uploads) == (0, []), done.stdout + done.stderr
+    assert (_record_file(tmp_path, job).read_text(encoding="utf-8"), _written(tmp_path, "output")) == ("", output)
+
+
+@pytest.mark.parametrize("job", sorted(JOBS))
+def test_the_outage_record_is_carried_across_runs(job):
+    steps = WORKFLOW["jobs"][job]["steps"]
+    restore, save = _caches(job)
+    [publish] = [s for s in steps if s.get("name") == "Publish to docs-hub"]
+    assert "if" not in restore
+    assert steps.index(restore) < steps.index(publish) < steps.index(save)
+    # A red publish step must still save, or the next run cannot tell how long the outage has lasted.
+    assert save["if"] == f"!cancelled() && steps.{publish['id']}.outputs.outage-changed == 'true'"
+    assert save["with"]["path"] == restore["with"]["path"]
+    prefix = restore["with"]["restore-keys"]
+    assert save["with"]["key"].startswith(prefix) and restore["with"]["key"].startswith(prefix)
+    others = [_caches(other)[0]["with"]["restore-keys"] for other in JOBS if other != job]
+    assert not any(other.startswith(prefix) or prefix.startswith(other) for other in others)
 
 
 @pytest.mark.skipif(os.name == "nt", reason="workflow shell runs on Ubuntu")

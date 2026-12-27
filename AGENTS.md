@@ -443,7 +443,10 @@ hand carries one.
 Deliberate failures: a nonzero `fetch_aa.py` exit turns the scheduled run red
 instead of committing a mangled capture; the suite runs before the commit, so a
 capture that breaks the page leaves the last good capture committed and the
-last good page live. A cross-route value disagreement is never a failure: that
+last good page live. A docs-hub outage that outlasts the upload's retry leaves
+the run green with the upload reported outstanding, and turns it red when a run
+30 minutes or more later still finds the hub unavailable; a refusal is red at once
+(CONTRIBUTING.md "CI"). A cross-route value disagreement is never a failure: that
 hour's only scheduled commit is `chore(capture): …`, with nothing estimated or
 interpolated.
 

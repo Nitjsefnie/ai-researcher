@@ -59,7 +59,7 @@ def fetches(record):
 
 def _fault(answer, url, body):
     if answer == "transport":
-        raise ConnectionResetError(errno.ECONNRESET, "Connection reset by peer")
+        raise urllib.error.URLError(ConnectionResetError(errno.ECONNRESET, "Connection reset by peer"))
     if not 200 <= int(answer) < 300:
         raise urllib.error.HTTPError(url, int(answer), "fixture", email.message.Message(), io.BytesIO(body))
 

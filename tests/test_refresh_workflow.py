@@ -505,7 +505,7 @@ class GateTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
         # it byte-for-byte against HEAD's page -- the embedded stamp is one
         # of those bytes. Divergence sets hub_stale, as does a failed
         # fetch: republishing a page that was already current costs one
-        # hub version, while a real outage fails red at the write job's
+        # hub version, while a lasting outage fails red at the write job's
         # publish step.
         run = flattened(step(self.wf, "Did anything move?")["run"])
 
@@ -1789,7 +1789,7 @@ def _live_env(tmp_path, live, page=None):
 @pytest.mark.parametrize('job', ['hub', 'rankings-hub'])
 @pytest.mark.parametrize('live,code,expected', [
     ('same', '200', 0), ('flaky', '200', 0), ('stale', '200', 0), ('fail', '200', 0),
-    ('stale', '503', 1), ('stale', 'transport', 1)])
+    ('stale', '503', 0), ('stale', 'transport', 0), ('stale', '400', 1)])
 def test_publish_step_removes_temp_files(tmp_path, job, live, code, expected):
     """Raw publish steps clean scratch on skip, upload, refusal and transport failure."""
     # pylint: disable=protected-access
@@ -1876,7 +1876,7 @@ def test_rankings_quiet_hour_recovers_a_failed_upload(tmp_path):
     artifact.write_bytes(original)
     assert _rankings_hub_runs('success', 'success', 'success', verdict='true')
     done = _workflowrun.run_step(repo, hub, env)
-    assert done.returncode == 1, done.stdout + done.stderr
+    assert done.returncode == 0, done.stdout + done.stderr
     assert 'publish failed after 8 attempts in 255s: HTTP 503' in done.stderr
     quiet = tmp_path / 'quiet'
     quiet.mkdir()
@@ -2094,7 +2094,7 @@ def test_hubs_without_artifact_are_green(tmp_path, job):
     ('landed', 'stale', '200', '{"error":"refused"}', 1, 1),
     ('landed', 'stale', '200', '{"error":false}', 0, 1),
     ('landed', 'stale', '200', '{"error":null}', 0, 1),
-    ('landed', 'stale', 'transport', '{}', 1, 8),
+    ('landed', 'stale', 'transport', '{}', 0, 8),
 ])
 def test_rankings_hub_upload_verdicts(tmp_path, main, live, code, body, expected, uploads):
     """Publish verified main bytes, skip duplicates, and surface hub refusals."""
@@ -2147,7 +2147,7 @@ def test_rankings_hub_upload_verdicts(tmp_path, main, live, code, body, expected
     record = _hubfake.install(stub)
     env = {**os.environ, 'PATH': str(stub) + os.pathsep + os.environ['PATH'], 'GITHUB_WORKSPACE': str(ROOT),
            'TEST_PYTHON': sys.executable, 'RUNNER_TEMP': str(runner),
-           'GITHUB_STEP_SUMMARY': str(tmp_path / 'summary'),
+           'GITHUB_STEP_SUMMARY': str(tmp_path / 'summary'), 'GITHUB_OUTPUT': str(tmp_path / 'output'),
            'DOCS_HUB_API_KEY': 'fixture', **_live_env(tmp_path, live, page),
            'AI_RESEARCHER_UPLOAD_CODE': code, 'AI_RESEARCHER_UPLOAD_BODY': body,
            'GITHUB_REPOSITORY': 'fixture/rankings', 'GIT_CONFIG_GLOBAL': str(config),

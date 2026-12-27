@@ -331,6 +331,19 @@ docs-hub key only in its upload step, which runs `scripts/publish_docs.py` from
 the run's own commit and retries a 429, a 5xx, a timeout or a dropped
 connection inside `scripts/ci/download.py`'s backoff window.
 
+A hub unavailable through that whole window leaves the step green the first
+time, with a warning annotation and a step summary line saying the upload is
+outstanding until the next hourly run, and red once it is found unavailable
+`OUTAGE_BOUND_SECONDS` (30 minutes) or more after that, naming since when. A
+refusal fails at once. The run cannot read this from the hub, which cannot
+be relied on to answer in an outage, or from the committed page's age, so each hub job keeps
+its own record of when the outage was first and last seen in the Actions cache,
+restored before the upload and saved when the upload step changes it, a red one
+included. An accepted upload, or a hub already serving the page, empties the
+record. A record last seen more than `OUTAGE_GAP_SECONDS` (6 hours) ago belongs
+to an earlier outage, because a frontier outage can end with no later run of
+that job to empty it.
+
 `download.py --run` retries a command inside the same window on any nonzero
 exit by default. `--retry-on STATUS,...` narrows that to the statuses named.
 `--retry-stderr REGEX` narrows it further to attempts whose stderr matches,
@@ -401,8 +414,8 @@ inside the 300 s window.
 For a build-only frontier change, `workflow_dispatch` with `force: true`
 rebuilds and republishes even when the fresh capture would render the identical
 page. The workflow also repairs a stale live frontier page on an unchanged
-capture; its header explains both the rendered no-change gate and the
-republish check.
+capture. AGENTS.md "Update cadence" and `scripts/capture_gate.py` explain the
+rendered no-change gate, and the workflow's header the republish check.
 
 One hourly-flow case reads differently since #200: AA's two routes are
 independently cached and can serve two generations of the same data, and the
