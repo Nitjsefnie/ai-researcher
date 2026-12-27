@@ -11,23 +11,9 @@ name: refresh
 # Neither runs an artifact byte; their only tree code is the retry helper and download action.
 # Both hub publications verify against main and skip identical pages (issue #206).
 #
-# The rendered gate (issue #94) compares builds from HEAD's captures and the
-# fresh captures. It normalizes the source-commit stamp, capture date and raw
-# digest so invisible provenance churn does not trigger a publish.
-#
-# The gate compares each fresh speed cell against the last committed value at
-# diff_aa.py's SPEED_TOL threshold. Jitter carries the committed value; a
-# missing value or larger movement commits. It also reconciles the rendered
-# agentWallTimeSec, which the differ classifies as derived. Small changes can
-# lag until their cumulative movement crosses the threshold; generation holds
-# freeze a model's rendered speeds for their duration.
-#
-# Both the model leaderboard and Coding Agent Index feed each gate build, so
-# a rendered change from either capture is news.
-#
-# A build.py change can leave the capture unchanged and both gate builds equal
-# while the live page is stale. The `force` input rebuilds and publishes; the
-# republish gate also republishes when the live page is behind main.
+# What the render gate compares, what turns a run red and how the sources join:
+# AGENTS.md and CONTRIBUTING.md "CI". The `force` input covers a build change
+# that leaves the captures unchanged while the live page is stale.
 #
 # THE LIVE PAGE IS THE REPUBLISH GATE'S MEMORY (issue #206). Its source-commit
 # stamp (from AI_RESEARCHER_AA_SOURCE_COMMIT) names the main commit it was built
@@ -72,30 +58,6 @@ name: refresh
 # green without commit, push or publish when they differ; the next run retries.
 # Off-main dispatches drop earlier. A run queued behind a main update retains
 # its creation-time GITHUB_SHA and correctly concedes as a moved-base run.
-#
-# fetch_aa.py exits nonzero when the flight payload or the model schema changes
-# shape, when the methodology page's Intelligence Index composition cannot be
-# read or this run's reads do not confirm it, or when the per-evaluation costs
-# stop summing to the published total. Those are the designed signals to go
-# re-read the leaderboard and the methodology page by hand; a red run here
-# means read them, not retry.
-#
-# THERE IS NO ROUTE-DISAGREEMENT STATE (issue #200). AA's two routes are
-# independently cached and a capture can straddle an update, but the detail
-# route's embedded corpus is MEASURED to be the stale one (its regeneration
-# timestamps do not identify it). Nothing to dispute, retry or heal: the
-# leaderboard publishes every value it carries, the detail route fills only
-# what it omits (a FILL, not a disagreement; fetch_aa.py never exits 3). A
-# moved AA capture contributes its "chore(capture): ..." subject.
-#
-# The three trending trackers stage their own changed snapshots independently of
-# AA and each other. Rankings builds from the run's base history plus those
-# fresh snapshots before anything lands. Each successful, changed source
-# participates independently in the joined commit; a fetch or build failure
-# leaves its payload out while the other sources can land. One deploy-key
-# push delivers the bundle, then the frontier hub ties to its tip and the
-# rankings hub verifies main's page bytes before publication. A mid-run merge
-# or failed push self-heals next hour. No tracker feeds the frontier page.
 
 on:
   schedule:
@@ -296,7 +258,7 @@ jobs:
             echo "proceed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # The rendered gate (see the header): build the page from HEAD's
+          # The rendered gate (scripts/capture_gate.py): build the page from HEAD's
           # captures and from the fresh ones, normalize the build-machine
           # provenance out of both, reconcile sub-threshold speed re-samples
           # against HEAD's committed values, and call it moved only when the
@@ -358,7 +320,7 @@ jobs:
           # verbatim, proven 2026-09-29) and compares it byte for byte with
           # HEAD's, stamp included. Divergence or a failed fetch (after
           # download.py's retries, issue #426) sets hub_stale: a needless
-          # republish costs one hub version, while a real outage fails red at
+          # republish costs one hub version, while a lasting outage fails red at
           # the publish step. hub_cause records WHICH set it, for the summary
           # (issue #239): a failed fetch compared no page. The republish
           # decision reads hub_stale alone.
@@ -939,6 +901,13 @@ jobs:
           name: push-data
           path: ${{ runner.temp }}/push-data
 
+      - name: Restore the hub outage record
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/hub-outage.txt
+          key: hub-outage-frontier-models-${{ github.run_id }}
+          restore-keys: hub-outage-frontier-models-
+
       - name: Publish to docs-hub
         id: hub
         env:
@@ -988,6 +957,7 @@ jobs:
             if cmp -s "$live_page" "${RUNNER_TEMP}/publish-payload/tree/out/frontier-models.html"; then
               echo "The hub already serves this run's page (source commit ${live_stamp}) — nothing uploaded." >> "$GITHUB_STEP_SUMMARY"
               echo "Nothing uploaded: the hub already serves this page."
+              [ ! -s "${RUNNER_TEMP}/hub-outage.txt" ] || { : > "${RUNNER_TEMP}/hub-outage.txt"; echo "outage-changed=true" >> "$GITHUB_OUTPUT"; }
               exit 0
             fi
           fi
@@ -997,14 +967,25 @@ jobs:
           # no code this block does not already trust. It sends the key only
           # to the pinned https hub, retries a 429, a 5xx, a timeout or a
           # dropped connection through scripts/ci/download.py (issue #402), and
-          # fails on any other refusal or a 2xx error field, printing the body.
+          # fails at once on a refusal or a 2xx error field, printing the body.
+          # An outage outlasting the retry is green the first time and red once
+          # it lasts, as the record cached between runs tells (issue #543).
           python3 "${GITHUB_WORKSPACE}/scripts/publish_docs.py" \
             "${RUNNER_TEMP}/publish-payload/tree/out/frontier-models.html" --slug ai-researcher/frontier-models \
             --title 'Frontier models — intelligence vs cost per task' --tags benchmarks,comparison,interactive,ai \
-            --project ai-researcher --from ai-researcher
+            --project ai-researcher --from ai-researcher \
+            --outage-record "${RUNNER_TEMP}/hub-outage.txt"
           # No ref move follows (issue #206): the upload response above is
           # the hub's receipt, and the page it stored carries the stamp --
           # the record the next run's republish gate reads.
+
+      - name: Save the hub outage record
+        if: >-
+          !cancelled() && steps.hub.outputs.outage-changed == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/hub-outage.txt
+          key: hub-outage-frontier-models-${{ github.run_id }}-${{ github.run_attempt }}
 
   hf-fetch:
     name: Fetch and stage the Hugging Face top 10
@@ -1162,6 +1143,13 @@ jobs:
           name: rankings-page
           path: ${{ runner.temp }}/rankings-page
 
+      - name: Restore the hub outage record
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/hub-outage.txt
+          key: hub-outage-trending-rankings-${{ github.run_id }}
+          restore-keys: hub-outage-trending-rankings-
+
       - name: Publish to docs-hub
         id: hub
         env:
@@ -1201,14 +1189,25 @@ jobs:
             if cmp -s "$live_page" "${RUNNER_TEMP}/rankings-page/trending-rankings.html"; then
               echo "The hub already serves this run's rankings — nothing uploaded." >> "$GITHUB_STEP_SUMMARY"
               echo "Nothing uploaded: the hub already serves this page."
+              [ ! -s "${RUNNER_TEMP}/hub-outage.txt" ] || { : > "${RUNNER_TEMP}/hub-outage.txt"; echo "outage-changed=true" >> "$GITHUB_OUTPUT"; }
               exit 0
             fi
           fi
-          # The upload is the hub job's: scripts/publish_docs.py and its retry.
+          # The upload is the hub job's: scripts/publish_docs.py, its retry and
+          # its outage record.
           python3 "${GITHUB_WORKSPACE}/scripts/publish_docs.py" \
             "${RUNNER_TEMP}/rankings-page/trending-rankings.html" --slug ai-researcher/trending-rankings \
             --title 'Trending rankings — Hugging Face, OpenRouter & GitHub top 10 over time' --tags trending,rankings,ai \
-            --project ai-researcher --from ai-researcher
+            --project ai-researcher --from ai-researcher \
+            --outage-record "${RUNNER_TEMP}/hub-outage.txt"
+
+      - name: Save the hub outage record
+        if: >-
+          !cancelled() && steps.hub.outputs.outage-changed == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/hub-outage.txt
+          key: hub-outage-trending-rankings-${{ github.run_id }}-${{ github.run_attempt }}
 
   or-fetch:
     name: Fetch and stage the OpenRouter top 10

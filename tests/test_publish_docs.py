@@ -4,10 +4,13 @@ import io
 import json
 import pathlib
 import sys
+import time
 import unittest
 import urllib.error
 import urllib.parse
 from unittest import mock
+
+import pytest
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent.parent / "scripts"
 sys.path[:0] = [str(SCRIPTS), str(SCRIPTS / "ci")]
@@ -57,9 +60,6 @@ class MultipartTests(unittest.TestCase):
 
 
 class PublishTests(unittest.TestCase):
-    # pylint: disable=too-many-public-methods
-    # One behaviour, one test: each refusal row is a named test sharing the
-    # same assert_refused contract, as in test_browser.py.
     def setUp(self):
         self.page = pathlib.Path(__file__).resolve().parent / "_page.html"
         self.page.write_bytes(PAGE)
@@ -100,92 +100,33 @@ class PublishTests(unittest.TestCase):
             return publish_docs.publish(str(self.page), {"slug": "a/b"},
                                         "secret-key", base), err.getvalue()
 
-    def assert_refused(self, base):
-        """The credential never leaves: no network call, exit 2, a one-line
-        diagnostic naming the URL and requiring https on the pinned hub host."""
-        urlopen = mock.MagicMock(return_value=Response(200, b"{}"))
+    def test_a_base_url_off_the_https_hub_is_refused_before_any_network_call(self):
+        for base in (
+                "http://127.0.0.1:9999",
+                f"http://{HUB_HOST}",  # the right host: the scheme check alone refuses it
+                "127.0.0.1:9999",
+                "https:",  # no netloc: the host pin refuses it too
+                "https://evil.com",  # the key would go to whoever controls that host
+                "ftp://host",
+                "",
+                "http://[::1",  # urlsplit raises ValueError on it
+                f"https://{HUB_HOST}:notaport",  # .hostname silently drops a bad port
+                f"https://{HUB_HOST}:99999"):
+            urlopen = mock.MagicMock(return_value=Response(200, b"{}"))
+            with self.subTest(base=base):
+                code, err = self.publish_to(base, urlopen)
+                self.assertEqual(code, 2)
+                self.assertIn(base, err)
+                self.assertIn("https", err)
+                self.assertIn(HUB_HOST, err)
+                urlopen.assert_not_called()
 
-        code, err = self.publish_to(base, urlopen)
-
-        self.assertEqual(code, 2)
-        self.assertIn(base, err)
-        self.assertIn("https", err)
-        self.assertIn(HUB_HOST, err)
-        urlopen.assert_not_called()
-
-    def test_http_base_url_is_refused_before_any_network_call(self):
-        self.assert_refused("http://127.0.0.1:9999")
-
-    def test_cleartext_to_the_hub_host_is_refused_before_any_network_call(self):
-        # Cleartext to the RIGHT host: netloc is fine and the hostname pin
-        # passes, so this row alone decides the scheme limb — without it,
-        # every wrong-scheme row is also wrong-host and deleting the scheme
-        # check stays green.
-        self.assert_refused(f"http://{HUB_HOST}")
-
-    def test_schemeless_base_url_is_refused_before_any_network_call(self):
-        # No scheme: urlsplit finds neither a scheme nor a netloc to trust.
-        self.assert_refused("127.0.0.1:9999")
-
-    def test_https_scheme_with_no_netloc_is_refused_before_any_network_call(self):
-        # The empty-netloc shape (`https:` parses with hostname=None) refuses
-        # observably. The netloc limb deciding it is defense-in-depth — the
-        # hostname pin co-refuses this input, so deleting the netloc limb
-        # alone stays green — and is kept deliberately; this row pins the
-        # refusal, not which limb produces it.
-        self.assert_refused("https:")
-
-    def test_wrong_host_is_refused_before_any_network_call(self):
-        # A well-formed https URL at a different host is still a leak: the
-        # credential would be handed to whoever controls that host.
-        self.assert_refused("https://evil.com")
-
-    def test_ftp_base_url_is_refused_before_any_network_call(self):
-        self.assert_refused("ftp://host")
-
-    def test_empty_base_url_is_refused_before_any_network_call(self):
-        self.assert_refused("")
-
-    def test_unparseable_base_url_is_refused_before_any_network_call(self):
-        # A malformed URL (here: an unclosed IPv6 bracket) must take the
-        # documented refusal, not propagate urlsplit's ValueError.
-        self.assert_refused("http://[::1")
-
-    def test_nonnumeric_port_is_refused_before_any_network_call(self):
-        # urlsplit accepts a nonnumeric port and .hostname silently drops
-        # it, so the pinned-host check passed and the request died in
-        # urlopen as an http.client.InvalidURL traceback.
-        self.assert_refused(f"https://{HUB_HOST}:notaport")
-
-    def test_out_of_range_port_is_refused_before_any_network_call(self):
-        self.assert_refused(f"https://{HUB_HOST}:99999")
-
-    def test_uppercase_https_scheme_is_accepted(self):
-        # urlsplit lowercases the scheme, so HTTPS:// is a healthy path.
-        def urlopen(req, timeout=None):
-            return Response(200, json.dumps({"ok": True, "version": 7}).encode())
-
-        code, _ = self.publish_to("HTTPS://DOCS.NITJSEFNI.EU", urlopen)
-        self.assertEqual(code, 0)
-
-    def test_uppercase_host_is_accepted(self):
-        # The pin compares parsed.hostname, which urlsplit lowercases — a
-        # case-normalized spelling of the hub must not be refused.
-        def urlopen(req, timeout=None):
-            return Response(200, json.dumps({"ok": True, "version": 7}).encode())
-
-        code, _ = self.publish_to("https://DOCS.NITJSEFNI.EU", urlopen)
-        self.assertEqual(code, 0)
-
-    def test_explicit_valid_port_is_accepted(self):
-        # The port read must refuse only MALFORMED ports: an explicit valid
-        # one is an ordinary https base, so a fix that refuses every port
-        # cannot pass this row.
-        def urlopen(req, timeout=None):
-            return Response(200, json.dumps({"ok": True, "version": 7}).encode())
-
-        code, _ = self.publish_to(f"https://{HUB_HOST}:443", urlopen)
-        self.assertEqual(code, 0)
+    def test_an_equivalent_spelling_of_the_hub_is_accepted(self):
+        # urlsplit lowercases scheme and host, and only a MALFORMED port refuses.
+        for base in ("HTTPS://DOCS.NITJSEFNI.EU", "https://DOCS.NITJSEFNI.EU", f"https://{HUB_HOST}:443"):
+            with self.subTest(base=base):
+                code, _ = self.publish_to(base, lambda req, timeout=None: Response(200, b"{}"))
+                self.assertEqual(code, 0)
 
     def test_sends_the_key_as_a_header_and_reports_success(self):
         seen = {}
@@ -201,18 +142,6 @@ class PublishTests(unittest.TestCase):
         # Never a query parameter or an argument: headers stay out of logs.
         self.assertEqual(seen["key"], "secret-key")
         self.assertIsNotNone(seen["timeout"])
-
-    def test_http_error_is_a_failure_not_a_traceback(self):
-        def urlopen(req, timeout=None):
-            # HTTPError's `hdrs` is typed as an email.message.Message; a bare
-            # dict works at runtime but is not what the signature promises.
-            raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized",
-                                         email.message.Message(),
-                                         io.BytesIO(b'{"error":"bad key"}'))
-
-        with mock.patch.object(sys, "stderr", io.StringIO()) as err:
-            self.assertEqual(self.publish(urlopen), 1)
-        self.assertIn("HTTP 401", err.getvalue())
 
     def test_unreachable_hub_is_a_failure_not_a_traceback(self):
         def urlopen(req, timeout=None):
@@ -231,21 +160,13 @@ class PublishTests(unittest.TestCase):
             self.assertEqual(self.publish(urlopen), 1)
         self.assertIn("non-JSON", err.getvalue())
 
-    def test_json_error_field_fails_even_on_a_2xx(self):
-        def urlopen(req, timeout=None):
-            return Response(200, json.dumps({"error": "slug rejected"}).encode())
-
-        self.assertEqual(self.publish(urlopen), 1)
-
-    def test_a_5xx_then_success_is_retried_once(self):
-        urlopen, calls = self.scripted(503, 200)
-        self.assertEqual(self.publish(urlopen), 0)
-        self.assertEqual((len(calls), self.sleeps), (2, [5]))
-
-    def test_a_429_is_retried(self):
-        urlopen, calls = self.scripted(429, 200)
-        self.assertEqual(self.publish(urlopen), 0)
-        self.assertEqual((len(calls), self.sleeps), (2, [5]))
+    def test_a_5xx_or_429_then_success_is_retried_once(self):
+        for status in (503, 429):
+            with self.subTest(status=status):
+                self.sleeps.clear()
+                urlopen, calls = self.scripted(status, 200)
+                self.assertEqual(self.publish(urlopen), 0)
+                self.assertEqual((len(calls), self.sleeps), (2, [5]))
 
     def test_a_timeout_or_dropped_connection_is_retried(self):
         for fault in (urllib.error.URLError("connection refused"),
@@ -341,53 +262,77 @@ class MainTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(seen["url"], publish_docs.DEFAULT_URL + "/api/publish")
 
-    def test_http_url_override_is_refused_before_the_network(self):
-        urlopen = mock.MagicMock(return_value=Response(200, b"{}"))
 
-        with mock.patch.object(sys, "argv", self.argv()), \
-                mock.patch.dict(publish_docs.os.environ,
-                                {"DOCS_HUB_API_KEY": "secret-key",
-                                 "DOCS_HUB_URL": "http://127.0.0.1:9999"}), \
-                mock.patch.object(publish_docs.urllib.request, "urlopen", urlopen), \
-                mock.patch.object(sys, "stderr", io.StringIO()) as err:
-            code = publish_docs.main()
+NOW = 1_800_000_000
+MINUTE, HOUR = 60, 3600
 
-        self.assertEqual(code, 2)
-        self.assertIn("http://127.0.0.1:9999", err.getvalue())
-        urlopen.assert_not_called()
 
-    def test_wrong_host_url_override_is_refused_before_the_network(self):
-        urlopen = mock.MagicMock(return_value=Response(200, b"{}"))
+def _upload(tmp_path, monkeypatch, capsys, before, answer, base=publish_docs.DEFAULT_URL):
+    """Run main() at NOW against a hub giving `answer`; return (exit, record, outputs, summary, printed)."""
+    page, record = tmp_path / "page.html", tmp_path / "hub-outage.txt"
+    page.write_bytes(PAGE)
+    if before is not None:
+        record.write_text(before, encoding="utf-8")
+    sleeps = []
+    monkeypatch.setattr(download.time, "sleep", sleeps.append)
+    monkeypatch.setattr(download.time, "monotonic", lambda: sum(sleeps))
+    monkeypatch.setattr(download.time, "time", lambda: NOW)
 
-        with mock.patch.object(sys, "argv", self.argv()), \
-                mock.patch.dict(publish_docs.os.environ,
-                                {"DOCS_HUB_API_KEY": "secret-key",
-                                 "DOCS_HUB_URL": "https://evil.com"}), \
-                mock.patch.object(publish_docs.urllib.request, "urlopen", urlopen), \
-                mock.patch.object(sys, "stderr", io.StringIO()) as err:
-            code = publish_docs.main()
+    def urlopen(req, timeout=None):
+        if isinstance(answer, int) and answer != 200:
+            raise urllib.error.HTTPError(req.full_url, answer, "refused", email.message.Message(), io.BytesIO())
+        return Response(200, b"{}" if answer == 200 else answer)
 
-        self.assertEqual(code, 2)
-        self.assertIn("https://evil.com", err.getvalue())
-        self.assertIn(HUB_HOST, err.getvalue())
-        urlopen.assert_not_called()
+    monkeypatch.setattr(publish_docs.urllib.request, "urlopen", urlopen)
+    for name, value in (("DOCS_HUB_API_KEY", "secret-key"), ("DOCS_HUB_URL", base),
+                        ("GITHUB_OUTPUT", str(tmp_path / "output")),
+                        ("GITHUB_STEP_SUMMARY", str(tmp_path / "summary"))):
+        monkeypatch.setenv(name, value)
+    monkeypatch.setattr(sys, "argv", ["publish_docs.py", str(page), "--slug", "a/b", "--title", "T",
+                                      "--from", "ai-researcher", "--outage-record", str(record)])
+    code = publish_docs.main()
+    read = [path.read_text(encoding="utf-8") if path.exists() else None
+            for path in (record, tmp_path / "output", tmp_path / "summary")]
+    return code, *read, capsys.readouterr()
 
-    def test_unparseable_url_override_is_refused_before_the_network(self):
-        # The same input the repro hits through the environment: today the
-        # ValueError escapes main() as a traceback with exit 1.
-        urlopen = mock.MagicMock(return_value=Response(200, b"{}"))
 
-        with mock.patch.object(sys, "argv", self.argv()), \
-                mock.patch.dict(publish_docs.os.environ,
-                                {"DOCS_HUB_API_KEY": "secret-key",
-                                 "DOCS_HUB_URL": "http://[::1"}), \
-                mock.patch.object(publish_docs.urllib.request, "urlopen", urlopen), \
-                mock.patch.object(sys, "stderr", io.StringIO()) as err:
-            code = publish_docs.main()
+def _record(first_ago, last_ago):
+    return f"{NOW - first_ago} {NOW - last_ago}\n"
 
-        self.assertEqual(code, 2)
-        self.assertIn("http://[::1", err.getvalue())
-        urlopen.assert_not_called()
+
+@pytest.mark.parametrize("before, code, first_ago", [
+    (None, 0, 0), ("junk", 0, 0), (f"{NOW}\n", 0, 0), (_record(10 * MINUTE, 10 * MINUTE), 0, 10 * MINUTE),
+    (_record(30 * MINUTE, 10 * MINUTE), 1, 30 * MINUTE), (_record(48 * HOUR, 6 * HOUR), 1, 48 * HOUR),
+    (_record(48 * HOUR, 6 * HOUR + 1), 0, 0),
+])
+def test_an_exhausted_window_is_red_once_the_outage_has_lasted(tmp_path, monkeypatch, capsys,
+                                                               before, code, first_ago):
+    done, record, output, summary, printed = _upload(tmp_path, monkeypatch, capsys, before, 503)
+    assert (done, record, output) == (code, _record(first_ago, 0), "outage-changed=true\n")
+    since = f"unavailable since {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(NOW - first_ago))}"
+    if code:
+        assert since in printed.err and "::warning::" not in printed.out
+    else:
+        for said in (str(summary), printed.out.split("::warning::")[1]):
+            assert all(part in said for part in ("a/b", "503", "next hourly run", since)), said
+
+
+HELD = _record(10 * MINUTE, 10 * MINUTE)
+CHANGED = "outage-changed=true\n"
+
+
+@pytest.mark.parametrize("before, answer, code, after, output", [
+    (HELD, 401, 1, HELD, None), (HELD, b"<html>", 1, HELD, None), (HELD, b'{"error":"x"}', 1, HELD, None),
+    (HELD, 200, 0, "", CHANGED), ("junk", 200, 0, "", CHANGED), ("", 200, 0, "", None), (None, 200, 0, None, None),
+])
+def test_only_an_accepted_upload_clears_a_record(tmp_path, monkeypatch, capsys, before, answer, code, after, output):
+    done, record, written, _, _ = _upload(tmp_path, monkeypatch, capsys, before, answer)
+    assert (done, record, written) == (code, after, output)
+
+
+def test_a_refused_base_url_leaves_the_record(tmp_path, monkeypatch, capsys):
+    done, record, output, _, printed = _upload(tmp_path, monkeypatch, capsys, HELD, 200, "http://127.0.0.1")
+    assert (done, record, output) == (2, HELD, None) and "http://127.0.0.1" in printed.err
 
 
 if __name__ == "__main__":

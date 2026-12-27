@@ -20,7 +20,12 @@ followed — an environment override cannot point the credential at a
 cleartext destination or a different host.
 
 The upload retries a 429, a 5xx, a timeout or a dropped connection through
-scripts/ci/download.py's backoff window.
+scripts/ci/download.py's backoff window. A spent window exits 1, unless
+--outage-record names a file to carry the outage from one run to the next:
+the run that first finds the hub unavailable then exits 0, reporting the
+upload as outstanding, and a run finding it still unavailable
+OUTAGE_BOUND_SECONDS later exits 1. An accepted upload empties the record.
+Refusals exit nonzero and leave it alone.
 """
 from __future__ import annotations
 
@@ -29,6 +34,7 @@ import importlib
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -43,6 +49,11 @@ DEFAULT_URL = "https://docs.nitjsefni.eu"
 # never restated as a literal that could drift away from it.
 DEFAULT_HOST = urllib.parse.urlsplit(DEFAULT_URL).hostname
 UPLOAD_TIMEOUT = 60  # seconds, urllib's timeout for each socket operation
+# Two runs can start minutes apart, and a job re-run starts at once; the bound
+# puts red past both and short of the next hourly run.
+OUTAGE_BOUND_SECONDS = 30 * 60
+# An outage can end with no run uploading anything to empty the record.
+OUTAGE_GAP_SECONDS = 6 * 60 * 60
 
 
 def multipart(fields: dict[str, str], filename: str,
@@ -63,7 +74,8 @@ def multipart(fields: dict[str, str], filename: str,
     return body, f"multipart/form-data; boundary={boundary}"
 
 
-def publish(path: str, fields: dict[str, str], key: str, base: str) -> int:
+def publish(path: str, fields: dict[str, str], key: str, base: str,
+            record: Path | None = None) -> int:
     # The credential must never be sent over a connection the caller did not
     # pin to the https hub: an environment override to a cleartext, broken
     # or foreign-host URL would otherwise carry the key in a request header
@@ -101,7 +113,8 @@ def publish(path: str, fields: dict[str, str], key: str, base: str) -> int:
     try:
         status, raw = download.retrying(attempt, req.full_url)
     except download.RetriesExhausted as exc:
-        return _failed(f"publish failed {exc}", exc.__cause__, base)
+        _failed(f"publish failed {exc}", exc.__cause__, base)
+        return 1 if record is None else _outage(record, fields["slug"], exc.__cause__)
     except OSError as exc:
         return _failed("publish failed", exc, base)
 
@@ -115,6 +128,9 @@ def publish(path: str, fields: dict[str, str], key: str, base: str) -> int:
     print(json.dumps(payload, indent=1))
     # A 2xx with an error field is still a failure; the hub uses both.
     if 200 <= status < 300 and not payload.get("error"):
+        if record is not None and record.exists() and record.stat().st_size:
+            record.write_text("", encoding="utf-8")
+            _append("GITHUB_OUTPUT", "outage-changed=true")
         return 0
     print(f"publish failed: HTTP {status} with an error field", file=sys.stderr)
     return 1
@@ -132,6 +148,42 @@ def _failed(prefix: str, exc: BaseException | None, base: str) -> int:
     return 1
 
 
+def utc(seconds: int) -> str:
+    return time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(seconds))
+
+
+def _append(variable: str, line: str) -> None:
+    """Append to the Actions file `variable` names, when there is one."""
+    if path := os.environ.get(variable):
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+
+
+def _outage(record: Path, slug: str, error: object) -> int:
+    """Record a spent window as `first last` epoch seconds; 1 once it has lasted."""
+    now = int(time.time())
+    try:
+        first, last = map(int, record.read_text(encoding="utf-8").split())
+    except (OSError, ValueError):
+        first, last = now, now
+    if now - last > OUTAGE_GAP_SECONDS:
+        first = now
+    record.write_text(f"{first} {now}\n", encoding="utf-8")
+    _append("GITHUB_OUTPUT", "outage-changed=true")
+    if now - first >= OUTAGE_BOUND_SECONDS:
+        print(f"the hub has been unavailable since {utc(first)}: {slug} is not published",
+              file=sys.stderr)
+        return 1
+    # A URLError prints in angle brackets, which the summary's Markdown drops as a tag.
+    if not isinstance(error, urllib.error.HTTPError):
+        error = getattr(error, "reason", error)
+    message = (f"The upload of {slug} is outstanding ({error}): the hub has been unavailable "
+               f"since {utc(first)}, and the next hourly run publishes it.")
+    print(f"::warning::{message}")
+    _append("GITHUB_STEP_SUMMARY", message)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Publish one built page to docs-hub.")
     ap.add_argument("file", help="the built HTML page")
@@ -141,6 +193,8 @@ def main() -> int:
                     help="the authoring agent")
     ap.add_argument("--tags", default="", help="comma-separated")
     ap.add_argument("--project", default="")
+    ap.add_argument("--outage-record", type=Path,
+                    help="carries a hub outage between runs")
     args = ap.parse_args()
 
     key = os.environ.get("DOCS_HUB_API_KEY", "")
@@ -154,7 +208,7 @@ def main() -> int:
         "tags": args.tags,
         "project": args.project,
         "from": args.from_agent,
-    }, key, os.environ.get("DOCS_HUB_URL", DEFAULT_URL))
+    }, key, os.environ.get("DOCS_HUB_URL", DEFAULT_URL), args.outage_record)
 
 
 if __name__ == "__main__":
