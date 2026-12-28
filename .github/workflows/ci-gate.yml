@@ -185,6 +185,7 @@ jobs:
     uses: ./.github/workflows/audit.yml  # zizmor: ignore[self-repository]
     permissions:
       contents: read
+      issues: write
 
   actionlint:
     needs: classify
