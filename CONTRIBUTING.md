@@ -274,11 +274,13 @@ ones. `claim` watches issue comments: `/claim` assigns the commenter to an
 unassigned open issue, and `/unclaim` and `/release` remove the commenter's own
 assignment — self-service issue claiming for contributors without write access.
 
-On pushes and pull requests, `ci-gate.yml` calls `lint.yml`, `types.yml`
-and `codeql.yml` after classifying the paths. This keeps a single set of
-trigger rules. The `types` leg names its job `pyright` so a failed check
-identifies the tool. CodeQL groups runs by pull request so a newer revision
-can cancel work on an older one.
+On pushes and pull requests, `ci-gate.yml` calls `lint.yml`, `types.yml` and
+`codeql.yml` after classifying the paths. This keeps a single set of trigger
+rules. The `types` leg names its job `pyright` so a failed check identifies
+the tool. It runs pyright directly rather than through type-ratchet: any
+pyright error fails the job, so there is no error count to record or lower.
+CodeQL groups runs by pull request so a newer revision can cancel work on an
+older one.
 
 Dependabot groups version and security updates separately to keep CodeQL's
 init and analyze pins in sync for both kinds of update. The version group
