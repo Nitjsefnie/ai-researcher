@@ -48,14 +48,15 @@ reasoning model costs more than its sticker price — the point of using it.
 
 | axis | y | source | unit |
 |---|---|---|---|
-| coding | Coding Agent Index v2.0 | `/agents/coding-agents` | agent + model |
+| coding | Coding Agent Index | `/agents/coding-agents` | agent + model |
 | intelligence | Intelligence Index | leaderboard + model detail | model |
 | agentic | GDPval-AA v2.1 (Elo) | Elo: leaderboard + model detail; cost: `/evaluations/gdpval-aa`, its inline records or the data file its manifest names | model |
 | parameters | Intelligence Index vs parameters | leaderboard + model detail | model |
 
-- **Coding Agent Index**: FrontierCode v1.1, Terminal-Bench 4.0,
-  SWE-Atlas-QnA-AA at equal weight. `indexScore` and `mean.costUsd` sit on ONE
-  record, so nothing is reweighted. The unit is agent+model+harness (Claude Code
+- **Coding Agent Index**: AA's component benchmarks at equal weight; the page
+  names them, versions included, from the captured rows' `evals`
+  (`coding_benchmarks`). `indexScore` and `mean.costUsd` sit on ONE record, so
+  nothing is reweighted. The unit is agent+model+harness (Claude Code
   on Opus 5 (xhigh) ≠ Codex on the same model): AA measured the harness too.
 - **Intelligence Index**: the composition (evaluations, weights, version) is
   read each run from AA's `/methodology/intelligence-benchmarking` page, never

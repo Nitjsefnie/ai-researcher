@@ -269,7 +269,7 @@ class AgentRowTests(unittest.TestCase):
 
 
 class SourceFieldTests(unittest.TestCase):
-    """The fields AA's records carry today reach the page (issue #555)."""
+    """The fields AA's records carry today reach the page (issues #555, #556)."""
 
     def test_the_committed_capture_fills_every_expected_column(self):
         models, agents = (json.loads(path.read_text(encoding="utf-8")) for path in (build.RAW, build.AGENTS_RAW))
@@ -278,6 +278,15 @@ class SourceFieldTests(unittest.TestCase):
         for row in rows:
             row["tps"] = None
         self.assertEqual(build.empty_columns(rows), ["model tps"])
+
+    def test_the_coding_section_names_the_captured_benchmarks(self):
+        names = {e["evaluationDatasetSlug"] for row in json.loads(build.AGENTS_RAW.read_text(encoding="utf-8"))
+                 for e in row["evals"]}
+        section = _build_in_temp_dir().split('<section id="coding">')[1].split("</p>")[0]
+        self.assertEqual([name for name in names if name not in section], [])
+        hostile = [{"evals": [{"evaluationDatasetSlug": "<b>__DATA__"}]}]
+        self.assertEqual(build.coding_benchmarks(hostile), "&lt;b&gt;&#95;&#95;DATA&#95;&#95;")
+        self.assertEqual(build.coding_benchmarks([{}]), build.EM_DASH)
 
 
 class GeneratedArtifactTests(unittest.TestCase):

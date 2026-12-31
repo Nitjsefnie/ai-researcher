@@ -430,6 +430,14 @@ def empty_columns(rows):
             if all(r[column] in (None, "") for r in rows if r["kind"] == kind)]
 
 
+def coding_benchmarks(agents):
+    """The benchmarks the captured runs were scored on, as AA's rows name them,
+    in HTML that can carry no template marker."""
+    names = dict.fromkeys(name for a in agents for e in a.get("evals") or ()
+                          if (name := nested_text(e, "evaluationDatasetSlug")))
+    return html.escape(", ".join(names)).replace("_", "&#95;") or EM_DASH
+
+
 def metric_of(row, metric):
     """The score/cost pair a metric renders for a row, mirroring the page's
     metricOf(). The parameters axis is not a pair in the payload -- it pairs
@@ -1221,8 +1229,8 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
     provenance = ("Capture <code>" + digest.hexdigest() + "</code> &mdash; sha256 over "
                   + inputs_note + commit_note)
     # No value substituted before the payload can carry a marker: the stamp is
-    # a validated date, the commit a validated SHA, and
-    # render_static_tbodies refuses a marker. The payload,
+    # a validated date, the commit a validated SHA, coding_benchmarks escapes
+    # its underscores and render_static_tbodies refuses a marker. The payload,
     # which captured strings flow through, goes in LAST.
     frontier_tbody, main_tbody = render_static_tbodies(rows)
     # Resolve the adjacent state/provenance slots in one pass over the page.
@@ -1230,6 +1238,7 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
                    + "</p>\n    <p>" + provenance)
     OUT.write_text(TEMPLATE.replace("__GENERATION_HOLD__</p>\n    <p>__PROVENANCE__", footer_note)
                    .replace("__CAPTURED__", captured)
+                   .replace("__CODING_BENCHMARKS__", coding_benchmarks(agents))
                    .replace("__TBODY_FRONTIER__", frontier_tbody)
                    .replace("__TBODY_MAIN__", main_tbody)
                    .replace("__DATA__", payload),
@@ -1339,7 +1348,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 
   <section id="coding">
     <h2>1 &middot; Coding Agent Index</h2>
-    <p class="sub">FrontierCode v1.1, Terminal-Bench 4.0 and SWE-Atlas-QnA-AA, equally weighted. The unit here is an
+    <p class="sub">__CODING_BENCHMARKS__, equally weighted. The unit here is an
       <b>agent plus a model</b> &mdash; Claude Code on Opus 5 (xhigh) is a different row from Codex on the
       same model &mdash; because the harness is part of what is being measured. Score and cost are both
       AA's, read off one run, so nothing is reweighted to put them on the same axis.
