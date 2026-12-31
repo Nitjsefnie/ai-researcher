@@ -468,7 +468,9 @@ How `fetch_aa.py` merges and disputes `data/aa-raw-models.json`. AGENTS.md
 carries the rules these implement (single source, leaderboard-wins precedence,
 the cost-shape guard, keep both versions of an inconsistency); this section is
 binding detail for anyone touching the capture's merge, dispute or look-back
-code.
+code. Every layer identifies a model by `fetch_aa_parse.record_key`: its record
+`id`, else its slug, since AA lists each effort variant of a model as a record
+of its own under one shared slug (issue #554).
 
 **Routes.** The leaderboard ships scored records in `initialModels` beside a
 three-field `models` index and omits `licenseName`, `releaseDate` and the cost
@@ -541,12 +543,12 @@ run's detail route > the previous committed capture's carried detail fill.
 **In-run dispute layer.** AA serves the leaderboard from its own Vercel cache,
 so the run's two looks, `DISPUTE_LOOK_SPACING_SECONDS` (180 seconds) apart, can
 land on different generations while a publish window is live. Each look is
-fingerprinted by `generation_key`: a 16-hex sha256 prefix over the slug-sorted
+fingerprinted by `generation_key`: a 16-hex sha256 prefix over the key-sorted
 records normalized on the leaderboard field universe minus the never-red
 speed/latency family; absent, null, `""` and `$undefined` fold to one missing
 marker before any comparison, and a cost object compares as the scalar of its
-own `cost.total`. One fingerprint on the same slug set → the plain merge, byte
-for byte. Two fingerprints, or one fingerprint on different slug sets (a model
+own `cost.total`. One fingerprint on the same model set → the plain merge, byte
+for byte. Two fingerprints, or one fingerprint on different model sets (a model
 present in one look and absent from the other: an inconsistency between the
 generations, issue #211) → the capture holds both, and leaderboard records
 carry `genVariants`: one flat map per generation whose fields are that
@@ -651,7 +653,7 @@ overwrites it, and a model present in that capture's **firm set** (records
 without the `crossRunMerged` marker) and absent from this run's fetch, or the
 reverse, is merged and marked disputed: kept, both generations shown, red,
 paired.
-- Presence-only: the previous corpus participates only through the diff slugs,
+- Presence-only: the previous corpus participates only through the diff keys,
   and shared models take no previous-generation slot here.
 - A record merged from the previous capture carries `crossRunMerged: true`: this
   run's fetch did not serve it, and the marker lets the NEXT run read its
@@ -676,7 +678,7 @@ evidence. A detail read matching neither gives shared models no detail fills
 from that run; the final look-back pass can restore their previous fills.
 Without the cross-run look-back, a run whose looks agree writes no `genVariants`
 key anywhere and is byte-identical to the single-generation capture; with it,
-the same holds when the two slug sets agree, no generation hold renders and no
+the same holds when the two model sets agree, no generation hold renders and no
 detail fill needs carrying. A caught presence flip or generation revisit writes
 the disputed shape above.
 

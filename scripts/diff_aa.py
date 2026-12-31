@@ -3,7 +3,7 @@
 
 `git diff data/aa-raw-models.json` is useless for a refresh review: AA re-samples
 throughput and latency on every crawl, so ~half the records churn on numbers that
-mean nothing for this page. This differ compares captures *by model slug* and sorts
+mean nothing for this page. This differ compares captures *by model record* and sorts
 every changed field into a class, then reports only the classes that can change
 what the page says:
 
@@ -52,7 +52,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from build import build_agent_rows, build_rows, display_name, undominated  # noqa: E402  # pylint: disable=wrong-import-position
+from build import build_agent_rows, build_rows, display_name, record_id, undominated  # noqa: E402  # pylint: disable=wrong-import-position
 from page_format import SPEED_TOL  # noqa: E402  # pylint: disable=wrong-import-position
 
 RAW = ROOT / "data" / "aa-raw-models.json"
@@ -172,17 +172,19 @@ def normalize_cost_shape(flat):
 
 
 def key(m):
-    """The identity a record is compared under, across captures.
-
-    `slug` first, not the id fetch_aa.py pairs the model routes by: a
-    capture read from git history can hold records with no `id`. id and name
-    are fallbacks for a record that carries no slug.
-    """
+    """The identity a record is compared under when some record of either
+    capture has no id, as one read from git history can hold: its slug, else
+    its id or name. AA's effort variants of one model share a slug."""
     for field in ("slug", "id", "name"):
         value = m.get(field)
         if isinstance(value, str) and value:
             return value
     raise SystemExit("a record carries no slug, id or name -- schema changed")
+
+
+def identity_of(records):
+    """What keys all of `records`: the id, as in fetch_aa.py, when each has one."""
+    return record_id if all(record_id(m) for m in records) else key
 
 
 def load(spec, name="aa-raw-models.json", missing_ok=False):
@@ -662,14 +664,9 @@ def print_report(args):
                       "aa-raw-coding-agents.json", missing_ok=True)
     new_agents = load(getattr(args, "new_agents", None) or args.new,
                       "aa-raw-coding-agents.json", missing_ok=True)
-    # Keyed by SLUG, not the id merge_captures pairs
-    # the model routes by: an id-keyed report could
-    # not compare a record that has no `id`, as a
-    # capture read from git history (`git:REV`) can
-    # hold. key() falls back to id or name only for
-    # a record that carries no slug.
-    old_by_id = {key(m): m for m in old}
-    new_by_id = {key(m): m for m in new}
+    identity = identity_of(old + new)
+    old_by_id = {identity(m): m for m in old}
+    new_by_id = {identity(m): m for m in new}
 
     print(f"old: {args.old}  ({len(old)} models)")
     print(f"new: {args.new}  ({len(new)} models)")
@@ -759,7 +756,7 @@ def print_report(args):
     if speed_moves:
         print(f"\n== rendered speed re-sampled by more than "
               f"{args.speed_tol * 100:.0f}%: {len(speed_moves)} value(s), "
-              f"{len({key(m) for m, _, _, _ in speed_moves})} model(s)")
+              f"{len({identity(m) for m, _, _, _ in speed_moves})} model(s)")
         for m, path, a, b in speed_moves:
             print(f"  {shown_name(m)}  "
                   f"[{one_line(m.get('modelCreatorName'))}]  "

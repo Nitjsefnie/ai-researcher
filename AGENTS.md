@@ -115,7 +115,9 @@ this total's breakdown and is dropped whole, whatever its route, leaving the
 scalar until the routes converge (the alternatives are a stale total or hours
 of red).
 
-**Membership** is leaderboard ∪ detail corpus: a detail record joins by itself
+**Membership** is leaderboard ∪ detail corpus. AA lists each effort variant of a
+model as a record of its own under one shared slug, and every one is a model
+here, keyed by its record `id` (`fetch_aa_parse.record_key`). A detail record joins by itself
 only when no leaderboard look lists its slug and none carries its `id` (an
 id-less one is judged by slug alone), so the detail-only models are at most the
 detail page records the leaderboard lacks (none when measured). A detail record
@@ -210,7 +212,7 @@ CONTRIBUTING.md "Capture dispute layers"; read it before touching the
 capture's merge, dispute or look-back code, and whenever a page shows "held
 since" or the run prints the 7-day hold warning. In short:
 - **In-run**: the run's two leaderboard looks, 180 s apart, are fingerprinted
-  (`generation_key`); two fingerprints, or one on different slug sets, hold both
+  (`generation_key`); two fingerprints, or one on different model sets, hold both
   generations in `genVariants`. The detail and GDPval-AA evaluation reads each
   match a look on the record ids both carry, never on the slug (the routes can
   list different effort variants under one slug), and on the dispute-capable

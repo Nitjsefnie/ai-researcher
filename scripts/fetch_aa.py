@@ -46,6 +46,7 @@ CODING_ROW_FLOOR = fetch_aa_parse.CODING_ROW_FLOOR
 balanced_array = fetch_aa_parse.balanced_array
 coding_agent_rows = fetch_aa_parse.coding_agent_rows
 named_version = fetch_aa_parse.named_version
+record_key = fetch_aa_parse.record_key
 richest_models_array = fetch_aa_parse.richest_models_array
 
 ROOT_FOR_IMPORT = pathlib.Path(__file__).resolve().parent.parent
@@ -259,9 +260,9 @@ def label(m: dict) -> str:
     Deliberately not `name` alone: these messages fire precisely WHEN AA's
     schema moved, and `name` is one of the fields it has already deleted once
     -- which turned a real diagnostic into "None: cost breakdown lost its
-    evaluations". `slug` is the join key, so it is the last thing to go.
+    evaluations". The name comes first: effort variants share a slug.
     """
-    for key in ("slug", "name", "shortName"):
+    for key in ("name", "shortName", "slug"):
         value = m.get(key)
         if isinstance(value, str) and value:
             return value
@@ -435,22 +436,22 @@ def normalize_for_comparison(value):
     return value
 
 
-def generation_key(records: list[dict], universe: set[str], order: str = "slug") -> str:
+def generation_key(records: list[dict], universe: set[str]) -> str:
     """One corpus generation's fingerprint: a 16-hex sha256 prefix over the
-    `order`-sorted records normalized on `universe - NEVER_RED_FIELDS`.
+    key-sorted records normalized on `universe - NEVER_RED_FIELDS`.
 
     Equal keys mean every shared field carries the same published value,
     so grouping the reads by key is the dispute test; the speed and latency
     family is excluded first, because it moves every hour by design and
     never means a generation. The key is order-stable: records are sorted
-    by `order` and the field dict is built in sorted order, so two runs that
-    read the same bytes compute the same key.
+    by record_key and the field dict is built in sorted order, so two runs
+    that read the same bytes compute the same key.
     """
     fields = sorted(universe - NEVER_RED_FIELDS - {CARRIED_DETAIL_KEY})
     normalized = [
         {f: normalize_for_comparison(rec.get(f)) for f in fields}
         for rec in sorted((r for r in records if isinstance(r, dict)),
-                          key=lambda r: str(r.get(order, "")))
+                          key=lambda r: record_key(r) or "")
     ]
     blob = json.dumps(normalized, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
@@ -535,7 +536,7 @@ def _conflicting(values) -> bool:
 
 
 def cross_generation_merge(corpora: list[list[dict]], universe: set[str] | None = None) -> list[dict]:
-    """Union the per-generation corpora by slug and hold every generation.
+    """Union the per-generation corpora by record_key and hold every generation.
 
     The corpora arrive in any order; canonical order is ASCENDING
     generation_key, so corpora with differing keys give identical bytes
@@ -562,14 +563,11 @@ def cross_generation_merge(corpora: list[list[dict]], universe: set[str] | None 
     if universe is None:
         universe = leaderboard_universe(corpora)
     ranked = sorted(corpora, key=lambda c: generation_key(c, universe))
-    by_slug = [{m["slug"]: m for m in corpus if isinstance(m.get("slug"), str)}
-               for corpus in ranked]
-    slugs = sorted(set().union(*by_slug))
+    by_key = [{key: m for m in corpus if (key := record_key(m))} for corpus in ranked]
     rows = []
     disputed = False
-    for slug in slugs:
-        present = [(i, by_slug[i][slug]) for i in range(len(ranked))
-                   if slug in by_slug[i]]
+    for key in sorted(set().union(*by_key)):
+        present = [(i, corpus[key]) for i, corpus in enumerate(by_key) if key in corpus]
         plain = dict(present[0][1])
         for _, rec in present[1:]:
             for k, v in rec.items():
@@ -585,8 +583,7 @@ def cross_generation_merge(corpora: list[list[dict]], universe: set[str] | None 
                                and any(_conflicting(list(col))
                                        for col in columns)))
         disputed = disputed or record_disputed
-        rows.append((plain, [by_slug[i][slug] if slug in by_slug[i] else None
-                             for i in range(len(ranked))]))
+        rows.append((plain, [corpus.get(key) for corpus in by_key]))
     if not disputed:
         return [plain for plain, _ in rows]
     return [dict(plain, genVariants=[variant_fields(rec) if rec is not None
@@ -608,7 +605,7 @@ GENERATION_STATE_FILE = "aa-generation-state.json"
 REMEMBERED_GENERATION_LIMIT = 1000
 HELD_SPEED_FIELDS = frozenset({"outputSpeed", "intelligenceIndexTimePerTask"})
 HELD_FIELDS = frozenset(DISPUTE_CAPABLE) | HELD_SPEED_FIELDS | {"scores", "gdpval"} | {
-    "slug", "name", "shortName", "modelCreatorName", "parameters",
+    "id", "slug", "name", "shortName", "modelCreatorName", "parameters",
     "isOpenWeights", "deprecated", "isReasoning", "intelligenceIndexIsEstimated",
     "licenseName", "releaseDate", CROSS_RUN_KEY,
 }
@@ -654,7 +651,7 @@ def load_generation_state(prev_records):
 
 def held_records(records):
     out = []
-    for rec in sorted(records, key=lambda r: r.get("slug", "")):
+    for rec in sorted(records, key=lambda r: record_key(r) or ""):
         saved = {k: rec[k] for k in sorted(HELD_FIELDS) if k in rec}
         cost = saved.get("intelligenceIndexCostPerTask")
         if isinstance(cost, dict):
@@ -671,12 +668,12 @@ def held_records(records):
 def render_revisit_hold(held, current):
     """Freeze held fields; retain every other field from the current capture."""
     corpora = [held["generations"][key] for key in sorted(held["generations"])]
-    by_slug = [{r["slug"]: r for r in corpus} for corpus in corpora]
-    current_by_slug = {r["slug"]: r for r in current}
+    by_key = [{record_key(r): r for r in corpus} for corpus in corpora]
+    current_by_key = {record_key(r): r for r in current}
     out = []
-    for slug in sorted(set().union(*by_slug)):
-        carried = [corpus[slug] for corpus in by_slug if slug in corpus]
-        plain = {k: v for k, v in current_by_slug.get(slug, {}).items()
+    for ident in sorted(key for key in set().union(*by_key) if key):
+        carried = [corpus[ident] for corpus in by_key if ident in corpus]
+        plain = {k: v for k, v in current_by_key.get(ident, {}).items()
                  if k not in HELD_FIELDS}
         plain.update(carried[0])
         for rec in carried[1:]:
@@ -686,8 +683,8 @@ def render_revisit_hold(held, current):
                         and normalize_for_comparison(value) is not None):
                     plain[key] = value
             fill_gdpval_elo(plain, rec)
-        plain["genVariants"] = [variant_fields(corpus[slug]) if slug in corpus else {}
-                                for corpus in by_slug]
+        plain["genVariants"] = [variant_fields(corpus[ident]) if ident in corpus else {}
+                                for corpus in by_key]
         out.append(plain)
     return out, corpora
 
@@ -737,7 +734,7 @@ def revisit_merge(models, prev_records, run_corpora, state):
 
 class CrossRun(typing.NamedTuple):
     """The cross-run presence layer's summary for one capture (issue #211):
-    the slugs each presence direction caught, sorted. `dropped` -- the
+    the models each presence direction caught, by label(). `dropped` -- the
     previous capture's firm set carries them, this run's fetch does not;
     merged back and marked. `readded` -- this run serves them, the firm set
     lacks them; kept, disputed by the empty previous-generation slot."""
@@ -752,7 +749,7 @@ def cross_run_presence_merge(models, prev_records, run_corpora):
     reverse -- is MERGED and marked disputed, never quietly dropped or
     re-added, so the published set does not flip hour to hour.
     Presence-only: the previous corpus participates only through the
-    diff slugs, so a shared model raises no cross-run value dispute
+    diff keys, so a shared model raises no cross-run value dispute
     and takes no previous-generation slot.
 
     A record the previous capture held only by CROSS_RUN_KEY is dispute
@@ -772,25 +769,24 @@ def cross_run_presence_merge(models, prev_records, run_corpora):
     for rec in prev_records:
         if not isinstance(rec, dict):
             continue
-        slug = rec.get("slug")
-        if not isinstance(slug, str) or not slug:
+        key = record_key(rec)
+        if key is None:
             continue
-        canonical[slug] = {k: v for k, v in rec.items()
-                           if k not in SYNTHETIC_FIELDS}
+        canonical[key] = {k: v for k, v in rec.items()
+                          if k not in SYNTHETIC_FIELDS}
         if not rec.get(CROSS_RUN_KEY):
-            firm.add(slug)
+            firm.add(key)
 
-    current_slugs = {m.get("slug") for m in models}
-    dropped = sorted(firm - current_slugs)
-    readded = sorted(current_slugs - firm)
+    current = {record_key(m): m for m in models}
+    dropped = sorted(firm - current.keys())
+    readded = current.keys() - firm - {None}
     # An unusable previous capture holds no presence evidence: an empty
-    # file, or one whose records all lack a usable slug or all carry the
-    # marker, would read every slug as a readd against it -- the wrong
-    # reading of a file the layer cannot key, not a dispute to hold.
+    # file, or one whose records all lack a usable key or all carry the
+    # marker, would read every model as a readd against it.
     if not prev_records or not firm or not (dropped or readded):
         return models, CrossRun([], [])
 
-    prev_corpus = [canonical[slug] for slug in dropped]
+    prev_corpus = [canonical[key] for key in dropped]
     universe = leaderboard_universe(run_corpora + [prev_corpus])
     run_keys = [generation_key(c, universe) for c in run_corpora]
     prev_key = generation_key(prev_corpus, universe)
@@ -799,10 +795,9 @@ def cross_run_presence_merge(models, prev_records, run_corpora):
     # generation, and either position renders identically.
     prev_position = sum(1 for k in run_keys if k < prev_key)
 
-    readded_set = set(readded)
     out = []
     for m in models:
-        if m.get("slug") not in readded_set:
+        if record_key(m) not in readded:
             out.append(m)
             continue
         m = dict(m)
@@ -810,14 +805,15 @@ def cross_run_presence_merge(models, prev_records, run_corpora):
         m["genVariants"] = (list(run_slots[:prev_position]) + [{}]
                             + list(run_slots[prev_position:]))
         out.append(m)
-    for slug in dropped:
-        base = dict(canonical[slug])
+    for key in dropped:
+        base = dict(canonical[key])
         base[CROSS_RUN_KEY] = True
         base["genVariants"] = ([{}] * prev_position
-                               + [variant_fields(canonical[slug])]
+                               + [variant_fields(canonical[key])]
                                + [{}] * (len(run_corpora) - prev_position))
         out.append(base)
-    return out, CrossRun(dropped, readded)
+    return out, CrossRun(sorted(label(canonical[key]) for key in dropped),
+                         sorted(label(current[key]) for key in readded))
 
 
 def carry_detail_fills(models, prev_records, universe, detail=()):
@@ -932,7 +928,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
     with its own id (issues #200, #520).
 
     Issue #208 adds the second, spaced leaderboard look. The DISPUTE DECISION
-    compares THE LOOKS on their shared slugs over the leaderboard universe:
+    compares THE LOOKS on their shared keys over the leaderboard universe:
     a run whose looks agree is one generation and merges exactly as before,
     byte for byte. A run whose looks disagree holds both -- each generation's
     corpus is that generation's own look, widened by the detail page only
@@ -983,23 +979,19 @@ def capture(cached_base: str | None, cached_detail: str | None,
     look2 = read_models(cited, cached_base)
 
     universe = leaderboard_universe([look1, look2])
-    slugs = [
-        {m.get("slug") for m in look if isinstance(m.get("slug"), str)}
-        for look in (look1, look2)]
+    slugs = {m.get("slug") for m in look1 + look2}
+    keys = [{record_key(m) for m in look} for look in (look1, look2)]
 
-    def keyed(records, keep, fields=universe, key="slug"):
-        """generation_key over the records whose `key` is in `keep` -- the
-        restriction that makes two reads comparable: the looks' shared slugs,
+    def keyed(records, keep, fields=universe):
+        """generation_key over the records whose record_key is in `keep` -- the
+        restriction that makes two reads comparable: the looks' shared keys,
         or the ids a look shares with the detail or evaluation read. A model
         AA added or retired between the looks is an inconsistency between the
         generations (issue #211), kept in the union and disputed by presence."""
         return generation_key(
-            [r for r in records
-             if isinstance(r.get(key), str) and r.get(key) in keep],
-            fields, key)
+            [r for r in records if record_key(r) in keep], fields)
 
-    looks_agree = (keyed(look1, slugs[0] & slugs[1])
-                   == keyed(look2, slugs[0] & slugs[1]))
+    looks_agree = keyed(look1, keys[0] & keys[1]) == keyed(look2, keys[0] & keys[1])
 
     def ids(records):
         return {record_id(r) for r in records} - {None}
@@ -1021,7 +1013,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
         def agrees(look):
             shared = ids(look) & source_ids
             return (bool(shared)
-                    and keyed(look, shared, fields, "id") == keyed(source, shared, fields, "id"))
+                    and keyed(look, shared, fields) == keyed(source, shared, fields))
 
         return [agrees(look1), agrees(look2)]
 
@@ -1030,7 +1022,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
                     if evaluation is not None else [False, False])
 
     run_corpora: list[list[dict]]
-    if looks_agree and slugs[0] == slugs[1]:
+    if looks_agree and keys[0] == keys[1]:
         # One leaderboard generation: today's merge, byte for byte, with
         # the detail route filling what the leaderboard omits whatever
         # generation the detail corpus itself is (issue #200).
@@ -1044,7 +1036,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
         # withheld, even when the detail corpus counted a second generation.
         withheld = (False, False)
     else:
-        # The looks disagree on a published value, or on WHICH SLUGS the
+        # The looks disagree on a published value, or on WHICH MODELS the
         # generation carries (issue #211): a model present in one look and
         # absent from the other is an inconsistency between the two
         # generations, not a corpus union to take quietly.
@@ -1077,7 +1069,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
     look_ids = ids(look1 + look2)
     detail_only = sorted(
         (dict(rec) for rec in detail if isinstance(rec.get("slug"), str) and record_id(rec) not in look_ids
-         and not any(rec["slug"] in look for look in slugs)), key=lambda rec: rec["slug"])
+         and rec["slug"] not in slugs), key=lambda rec: rec["slug"])
     for rec in detail_only:
         creator = rec.get("creator")
         if ("modelCreatorName" not in rec and isinstance(creator, dict)
@@ -1167,7 +1159,7 @@ def main() -> None:
     ap.add_argument("--gdpval-html", help="use a cached copy of the GDPval-AA HTML")
     ap.add_argument("--gdpval-data", help="use a cached copy of the GDPval-AA data file")
     ap.add_argument("--cross-run-lookback", action="store_true",
-                    help="hold a slug-set diff against the previous "
+                    help="hold a model-set diff against the previous "
                          "committed capture as a cross-run presence "
                          "dispute (issue #211); pass it where the working "
                          "copy of data/aa-raw-models.json IS that capture "
@@ -1218,9 +1210,9 @@ def main() -> None:
           f"{disputed} models carry disputed values")
     cross_run = captured.cross_run
     if cross_run.dropped or cross_run.readded:
-        def names(slugs):
-            return ", ".join(slugs[:10]) + (", ..." if len(slugs) > 10
-                                            else "")
+        def names(models):
+            return ", ".join(models[:10]) + (", ..." if len(models) > 10
+                                             else "")
         print(f"cross-run presence: {len(cross_run.dropped)} model(s) "
               f"merged from the previous capture "
               f"({names(cross_run.dropped)}); "
