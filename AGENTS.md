@@ -432,8 +432,8 @@ is retired.
   committing. An identical page adds no AA change, version or notification
   while the live page is current; after a failed or missed publish, the next
   run's live-page check (served page vs main's page, byte for byte, embedded
-  source-commit stamp included) republishes. The stamp file moves when the DATA
-  moves, not every calendar day.
+  source-commit stamp included, the hub's own privacy link aside) republishes.
+  The stamp file moves when the DATA moves, not every calendar day.
 - **On demand** ("update the table", "did GPT-6 land yet"): run the three
   pipeline commands by hand; the workflow is not the only route.
 - **Drift check at session start**: re-run `fetch_aa.py`, diff the model count
