@@ -1,6 +1,6 @@
 {
   "trees": {
-    "tests/": 27543
+    "tests/": 27542
   },
   "schema_version": 1,
   "baseline": {
@@ -9,8 +9,8 @@
     "scripts/ci/check_ratchets.py": 618,
     "scripts/ci/install_chromium.py": 636,
     "scripts/ci/perf_budgets.py": 723,
-    "scripts/diff_aa.py": 799,
-    "scripts/fetch_aa.py": 1242,
+    "scripts/diff_aa.py": 796,
+    "scripts/fetch_aa.py": 1234,
     "tests/test_browser.py": 2718,
     "tests/test_build.py": 2354,
     "tests/test_build_rankings.py": 567,
@@ -20,8 +20,8 @@
     "tests/test_ci_instruction_budgets.py": 503,
     "tests/test_ci_perf_budgets.py": 778,
     "tests/test_ci_ratchets.py": 1454,
-    "tests/test_diff_aa.py": 1212,
-    "tests/test_fetch_aa.py": 2332,
+    "tests/test_diff_aa.py": 1211,
+    "tests/test_fetch_aa.py": 2296,
     "tests/test_refresh_workflow.py": 2568
   }
 }
