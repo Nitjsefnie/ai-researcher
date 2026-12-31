@@ -50,6 +50,7 @@
   h1{font-size:34px;line-height:1.15;color:var(--text-primary);font-weight:600;letter-spacing:-.015em;margin-bottom:12px}
   .lede{font-size:15.5px;max-width:860px;margin-bottom:26px}
   a{color:var(--accent)}
+  code{overflow-wrap:anywhere}
 
   .method{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px}
   .method .label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
@@ -389,7 +390,7 @@
       capture's generation order. Agreeing values render once, unchanged;
       an em-dash side marks a generation that does not carry the model at
       all (issue #211).</p>
-    <p>Capture <code>c82f00c4919a6bee2eeb28b117300c88aafc863d24b4e25635026a2bc1a5a8c0</code> &mdash; sha256 over data/aa-raw-models.json -- the merged, dispute-bearing capture of AA's leaderboard looks, model detail route and GDPval-AA evaluation route, holding every generation a dispute caught -- then data/aa-raw-coding-agents.json, whole files concatenated in that order. Source commit <code>80c0b890de0cd7ee8ab45795349665ff96df217b</code>.</p>
+    <p>Capture <code>c82f00c4919a6bee2eeb28b117300c88aafc863d24b4e25635026a2bc1a5a8c0</code> &mdash; sha256 over data/aa-raw-models.json -- the merged, dispute-bearing capture of AA's leaderboard looks, model detail route and GDPval-AA evaluation route, holding every generation a dispute caught -- then data/aa-raw-coding-agents.json, whole files concatenated in that order. Source commit <code>fc0f0ec2537dbec610411886b96e409684c67cd6</code>.</p>
     <p>&copy; 2026 Peter Z (Nitjsefnie) &middot;
       <a href="https://github.com/Nitjsefnie/ai-researcher/blob/main/LICENSE">MITNC-1.1 licence</a></p>
   </div>
@@ -613,6 +614,10 @@ const DATA = {"rows":[{"name":"Claude Opus 5.6 (Medium, Default Fallback)","base
   // buys a WIDER chart rather than a proportionally taller one -- and the extra
   // horizontal room is exactly what the label placer needs.
   let W=980, H=560; const L=62, Rr=22, T=20, B=52;
+  // A phone's plot has no room for every tick or for the axis title's unit,
+  // which the card's caption and the tick labels also carry.
+  const ticksOf=(px,x0,x1)=>px/(x1-x0)<120?[1]:[1,2,5];
+  const axisTitle=(text,px)=>px<360?text.replace(/ \(.*\)/,""):text;
 
   // A chart label identifies exactly one row (#85): two rows on one chart
   // never render the same text. Labels prefer the build-time compact form
@@ -671,7 +676,7 @@ const DATA = {"rows":[{"name":"Claude Opus 5.6 (Medium, Default Fallback)","base
     const el=(n,a)=>{const e=document.createElementNS(NS,n);
       for(const k in a) e.setAttribute(k,a[k]); return e;};
 
-    W=Math.max(720,Math.round(svg.parentElement.getBoundingClientRect().width));
+    W=Math.max(280,Math.round(svg.parentElement.getBoundingClientRect().width));
     // Fit the plot to the viewport less the docs-hub header (measured at 110px)
     // and 50px of breathing room, so the whole chart is on screen without
     // scrolling and does not butt against the edge.
@@ -712,7 +717,7 @@ const DATA = {"rows":[{"name":"Claude Opus 5.6 (Medium, Default Fallback)","base
     ty.textContent="Intelligence Index →"; svg.appendChild(ty);
 
     for(let e=Math.floor(x0); e<=Math.ceil(x1); e++){
-      for(const m of [1,2,5]){
+      for(const m of ticksOf(px,x0,x1)){
         const c=m*Math.pow(10,e), lx=Math.log10(c);
         if(lx<x0||lx>x1) continue;
         svg.appendChild(el("line",{x1:X(c),y1:T,x2:X(c),y2:T+py,
@@ -725,12 +730,10 @@ const DATA = {"rows":[{"name":"Claude Opus 5.6 (Medium, Default Fallback)","base
     svg.appendChild(el("line",{x1:L,y1:T+py,x2:L+px,y2:T+py,
       stroke:"var(--axis)","stroke-width":1}));
     const tx=el("text",{x:L+px/2,y:H-13,"text-anchor":"middle"});
-    tx.textContent="Cost per task (USD, log scale) →"; svg.appendChild(tx);
+    tx.textContent=axisTitle("Cost per task (USD, log scale) →",px); svg.appendChild(tx);
 
-    // Frontier: straight segments between consecutive points. (A stepped
-    // staircase is the technically truer "attainment surface" -- at a given
-    // budget, the most you can get -- but it reads as broken rather than as a
-    // trend, so the direct line wins.)
+    // Frontier: straight segments between consecutive points; a stepped
+    // staircase is truer but reads as broken rather than as a trend.
     // The pass's frontier arrives already computed (#109): frontierMetric is a
     // pure function of (rows, key), and render used to re-run it here over the
     // very rows this receives.
@@ -781,10 +784,8 @@ const DATA = {"rows":[{"name":"Claude Opus 5.6 (Medium, Default Fallback)","base
       const ny=Math.max(a.y,Math.min(p.y,a.y+a.h));
       return (p.x-nx)**2 + (p.y-ny)**2 < 81;
     };
-    // Exact segment-vs-rectangle (Liang-Barsky). This was point-sampling along
-    // the segment, which aliases: a line clipping a box corner between two
-    // samples reads as clear, and one did at 1280px wide. Sampling cannot be
-    // made safe by shrinking the step -- only by not sampling.
+    // Exact segment-vs-rectangle (Liang-Barsky): sampling along the segment
+    // misses a line that clips a box corner between two samples.
     const hitsSeg=(a,[x1,y1,x2,y2])=>{
       let t0=0, t1=1;
       const dx=x2-x1, dy=y2-y1;
@@ -994,7 +995,7 @@ const DATA = {"rows":[{"name":"Claude Opus 5.6 (Medium, Default Fallback)","base
     while(chart.firstChild) chart.removeChild(chart.firstChild);
     const el=(n,a)=>{const e=document.createElementNS(NS,n);
       for(const k in a) e.setAttribute(k,a[k]); return e;};
-    const w=Math.max(720,Math.round(chart.parentElement.getBoundingClientRect().width));
+    const w=Math.max(280,Math.round(chart.parentElement.getBoundingClientRect().width));
     const h=Math.max(380,(window.innerHeight||900)-160), l=62, rr=22, t=20, b=52;
     const px=w-l-rr, py=h-t-b;
     chart.setAttribute("viewBox","0 0 "+w+" "+h);
@@ -1032,7 +1033,7 @@ const DATA = {"rows":[{"name":"Claude Opus 5.6 (Medium, Default Fallback)","base
       transform:"rotate(-90 14 "+(t+py/2)+")"});
     ylabel.textContent=(key==="parameters"?"Intelligence Index":cfg.label)+" →";
     chart.appendChild(ylabel);
-    for(let e=Math.floor(x0);e<=Math.ceil(x1);e++) for(const mult of [1,2,5]){
+    for(let e=Math.floor(x0);e<=Math.ceil(x1);e++) for(const mult of ticksOf(px,x0,x1)){
       const c=mult*Math.pow(10,e), lx=Math.log10(c);
       if(lx<x0||lx>x1) continue;
       chart.appendChild(el("line",{x1:X(c),y1:t,x2:X(c),y2:t+py,
@@ -1045,9 +1046,9 @@ const DATA = {"rows":[{"name":"Claude Opus 5.6 (Medium, Default Fallback)","base
     chart.appendChild(el("line",{x1:l,y1:t+py,x2:l+px,y2:t+py,
       stroke:"var(--axis)","stroke-width":1}));
     const xlabel=el("text",{x:l+px/2,y:h-13,"text-anchor":"middle"});
-    xlabel.textContent=key==="parameters"
+    xlabel.textContent=axisTitle(key==="parameters"
       ? "Total parameters (billions, log scale) →"
-      : "Cost per "+cfg.label.replace(" (Elo)","")+" task (USD, log scale) →";
+      : "Cost per "+cfg.label.replace(" (Elo)","")+" task (USD, log scale) →",px);
     chart.appendChild(xlabel);
 
     // The pass's frontier arrives already computed (#109); the Set keeps the
