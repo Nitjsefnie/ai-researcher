@@ -886,14 +886,9 @@ class BrowserInteractionTests(unittest.TestCase):
                 page.close()
 
     def test_missing_lab_renders_as_em_dash_on_every_surface(self):
-        # A coding-agent run whose capture record carries no creator
-        # (today's Devin Fusion CLI rows: display carries agent/model but no
-        # creator) must render the em dash everywhere -- never a blank
-        # option, cell or export field (AGENTS.md). The page is this
-        # test's own deterministic fixture and every expectation -- which
-        # rows exist and how many match -- derives from it, never from the
-        # ambient capture, so AA republishing a different Devin run count
-        # leaves the guarantee intact and the suite green.
+        # A coding-agent run whose capture record names no model creator must
+        # render the em dash everywhere -- never a blank option, cell or
+        # export field (AGENTS.md).
         devin_runs = [
             {"id": "devin-probe-1",
              "agentName": "Devin Fusion CLI Probe Run One",
@@ -918,10 +913,7 @@ class BrowserInteractionTests(unittest.TestCase):
                                           "agentWallTimeSec": 690.0}},
         ]
 
-        # No creator key in display -- the ambient shape of a run whose
-        # model's lab AA has not published -- so every Devin row's creator
-        # is "" and must render as the em dash. The probe agents and models
-        # carry "Probe Lab", the present-lab contrast.
+        # The probe agents and models carry "Probe Lab", the present-lab contrast.
         agents = list(_PROBE_AGENTS) + devin_runs
         models = _probe_models(6)
         devin_count = len(devin_runs)
@@ -1703,6 +1695,16 @@ class BrowserInteractionTests(unittest.TestCase):
         hi, lo = max(l1, l2), min(l1, l2)
         return (hi + 0.05) / (lo + 0.05)
 
+    def test_the_page_fits_a_phone_with_readable_chart_text(self):
+        page = self.browser.new_page(viewport={"width": 390, "height": 844})
+        page.goto(build.OUT.as_uri())
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 390)
+        sizes = page.locator("svg[id^='svg-']").evaluate_all("""charts => charts.map(svg => Math.min(
+          ...Array.from(svg.querySelectorAll('text'), text => parseFloat(getComputedStyle(text).fontSize))
+        ) * svg.getBoundingClientRect().width / svg.viewBox.baseVal.width)""")
+        page.close()
+        self.assertGreaterEqual(min(sizes), 8, f"rendered text heights: {sizes}")
+
     def test_light_theme_text_surfaces_meet_wcag_aa_contrast(self):
         # Light-theme table headers (--muted on --surface-1) and the frontier
         # tags (--accent on the same surface) must clear the 4.5:1 WCAG AA floor
@@ -1840,11 +1842,8 @@ class PerfBudgetTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        # The class builds its own page into a temp dir under ROOT and
-        # keeps build.OUT pointed there for the class's lifetime -- the
-        # journey test navigates build.OUT.as_uri() and gates
-        # build.OUT.read_bytes(). The real out/frontier-models.html is
-        # never touched; tearDownClass restores the module path.
+        # The page is built into a temp dir under ROOT, where build.OUT
+        # points until tearDownClass restores it.
         # The source stamp is stripped for the build so the bytes this
         # class gates are the canonical stamp-less build, whatever the
         # ambient environment carries. The capture behind the build is
