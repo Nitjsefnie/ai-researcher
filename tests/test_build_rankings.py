@@ -364,6 +364,8 @@ class RankingsTests(RankingsFixture):
                   svgWidth: bounds.width,
                   containerWidth: containerBounds.width,
                   svgRight: bounds.right,
+                  textHeight: Math.min(...Array.from(svg.querySelectorAll('text'), text =>
+                    parseFloat(getComputedStyle(text).fontSize))) * bounds.width / svg.viewBox.baseVal.width,
                   containerRight: containerBounds.right,
                   scrollWidth: container.scrollWidth,
                   clientWidth: container.clientWidth,
@@ -384,12 +386,10 @@ class RankingsTests(RankingsFixture):
                 self.assertLessEqual(
                     chart["scrollWidth"], chart["clientWidth"] + 1,
                     f"chart scrolls horizontally; {message}")
-                self.assertLessEqual(
-                    chart["svgRight"], chart["containerRight"] + 0.5,
-                    f"SVG right edge is clipped; {message}")
-                self.assertTrue(
-                    chart["newestVisible"],
-                    f"newest commit points are clipped; {message}")
+                self.assertLessEqual(chart["svgRight"], chart["containerRight"] + 0.5, message)
+                self.assertTrue(chart["newestVisible"], f"newest commit points are clipped; {message}")
+                if width == 390:
+                    self.assertGreaterEqual(chart["textHeight"], 8, message)
 
         latest_point = page.locator(
             f"#hugging-face .point[data-commit='{latest_hf}']").first

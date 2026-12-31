@@ -176,6 +176,8 @@ svg text { fill: var(--text-secondary); font-size: 12px; }
 .key { display: inline-block; width: 24px; flex: 0 0 24px;
   border-top: 2px solid var(--series); }
 .key.dashed { border-top-style: dashed; }
+.timestamp-tick[hidden] { display: none; }
+@media (max-width: 900px) { svg { max-width: 640px; } .leader, .end-label { display: none; } }
 .tooltip { position: fixed; z-index: 10; background: var(--surface-1);
   color: var(--text-primary); border: 1px solid var(--axis); border-radius: 4px;
   padding: .75rem; pointer-events: none; max-width: min(440px, calc(100vw - 32px));
@@ -197,8 +199,35 @@ theme.addEventListener('click', () => {
   document.documentElement.dataset.theme = dark ? 'light' : 'dark';
   theme.textContent = dark ? 'Use dark theme' : 'Use light theme';
 });
+// On a small screen the plot narrows and the legend alone names the lines.
+const narrow = matchMedia('(max-width: 900px)');
+function fitToScreen(svg) {
+  const viewBox = svg.getAttribute('viewBox');
+  const ticks = Array.from(svg.querySelectorAll('.timestamp-tick'));
+  const plot = Number(svg.querySelector('.grid').getAttribute('x2')) - 60;
+  const moves = [];
+  for (const node of svg.querySelectorAll('*'))
+    for (const name of ['x', 'x1', 'x2', 'cx', 'd'])
+      if (name === 'd' ? node.matches('.series') : Number(node.getAttribute(name)) >= 60)
+        if (node.hasAttribute(name)) moves.push([node, name, node.getAttribute(name)]);
+  function fit() {
+    const scale = narrow.matches ? Math.min(1, 380 / plot) : 1;
+    const at = x => 60 + (x - 60) * scale;
+    for (const [node, name, value] of moves)
+      node.setAttribute(name, name === 'd'
+        ? value.replace(/([ML])([\\d.]+)/g, (_, step, x) => step + at(Number(x)))
+        : at(Number(value)));
+    svg.setAttribute('viewBox', narrow.matches ? viewBox.replace(/^0 0 \\S+/, '0 0 484') : viewBox);
+    const every = Math.ceil(84 / (plot * scale / Math.max(1, ticks.length - 1)));
+    ticks.forEach((tick, index) =>
+      tick.toggleAttribute('hidden', (ticks.length - 1 - index) % every !== 0));
+  }
+  narrow.addEventListener('change', fit);
+  fit();
+}
 for (const chart of document.querySelectorAll('.chart')) {
   const svg = chart.querySelector('svg');
+  fitToScreen(svg);
   const points = Array.from(chart.querySelectorAll('.point'));
   const tip = chart.querySelector('.tooltip');
   const crosshair = chart.querySelector('.crosshair');
