@@ -217,6 +217,13 @@ def num(v):
     return v if isinstance(v, (int, float)) else None
 
 
+def nested_text(record, *path):
+    """The non-empty string at `path` inside nested mappings, else None."""
+    for key in path:
+        record = record.get(key) if isinstance(record, dict) else None
+    return record if isinstance(record, str) and record else None
+
+
 def cost_per_task(m):
     """AA's measured cost per task, USD.
 
@@ -321,19 +328,14 @@ def build_rows(models):
             "lic": m.get("licenseName") if isinstance(m.get("licenseName"), str) else None,
             "ctx": num(m.get("contextWindowTokens")),
             "rel": m.get("releaseDate") if isinstance(m.get("releaseDate"), str) else None,
-            "tps": round(m["medianOutputTokensPerSecond"], 1) if num(m.get("medianOutputTokensPerSecond")) else None,
+            "tps": round(m["outputSpeed"], 1) if num(m.get("outputSpeed")) else None,
             "secs": round(m["intelligenceIndexTimePerTask"], 1) if num(m.get("intelligenceIndexTimePerTask")) else None,
             "pin": num(m.get("price1mInputTokens")),
             "pout": num(m.get("price1mOutputTokens")),
         }
-        # fetch_aa.py's dispute layer: when the capture caught AA serving two
-        # inconsistent generations, the disputed records carry `genVariants` --
-        # one flat map per generation in canonical order, whose fields are THAT
-        # generation's published values. The row carries them as `gv` with every
-        # map's keys in the canonical field order (canonical_variant_maps says why).
-        # A quiet capture has no key and no `gv`: the payload is byte-identical
-        # to one built without the dispute layer. Agent rows never carry it --
-        # the agents capture has one in-run source.
+        # fetch_aa.py's dispute layer: a disputed record's `genVariants` is one
+        # flat map per generation, that generation's published values. A quiet
+        # capture has none, and its payload no `gv`; agent rows never carry it.
         if m.get("genVariants"):
             row["gv"] = canonical_variant_maps(m["genVariants"])
         rows.append(row)
@@ -353,27 +355,13 @@ def build_agent_rows(agents, models):
     so there is no weight to undo and no way for the two halves to drift apart.
     """
     # Weights status is a property of the MODEL a run used, and the agent
-    # capture does not carry it. `hostModelSlug` is provider-prefixed
-    # ("anthropic_claude-sonnet-4-6"), so match on the slug with and without
-    # that prefix. Some runs use models the captured corpus has no row
-    # for at all -- unreleased codenames like "spiffy-blimp350" -- and those
-    # stay None rather than being defaulted to proprietary, which would be a
-    # claim AA never made.
-    weights = {m["slug"]: bool(m.get("isOpenWeights"))
-               for m in models if isinstance(m.get("slug"), str)}
-
-    def open_weights(host_slug):
-        if not isinstance(host_slug, str):
-            return None
-        parts = host_slug.split("_")
-        # Provider prefixes are one OR two segments ("openai_gpt-5-6-sol",
-        # "alibaba_cloud_qwen3-7-plus"), so try every suffix rather than
-        # assuming a fixed depth.
-        for i in range(len(parts)):
-            candidate = "_".join(parts[i:])
-            if candidate in weights:
-                return weights[candidate]
-        return None
+    # capture does not carry it, so match the run's model, else its release, by
+    # name. Some runs use models the captured corpus has no row for at all --
+    # unreleased codenames like "spiffy-blimp350", or several models at once --
+    # and those stay None: "proprietary" would be a claim AA never made.
+    weights: dict[str | None, bool] = {
+        name: bool(m.get("isOpenWeights")) for m in models
+        for name in (nested_text(m, "name"), nested_text(m, "release", "name")) if name}
 
     rows = []
     for a in agents:
@@ -384,10 +372,10 @@ def build_agent_rows(agents, models):
             continue
         label = a.get("displayLabel") or ""
         base, eff = split_effort(label)
-        display = a.get("display")
-        display = display if isinstance(display, dict) else {}
-        creators = display.get("creator")
-        creators = creators if isinstance(creators, dict) else {}
+        creators = a.get("modelCreators")
+        labs = [nested_text(c, "name") for c in creators] if isinstance(creators, list) else []
+        run_model = nested_text(a, "display", "model")
+        release = nested_text(a, "model", "release", "shortName")
         rows.append({
             # The reader-facing name, same as model rows: the dict-form
             # effort text is decoded out of it, and the RAW label survives
@@ -401,8 +389,9 @@ def build_agent_rows(agents, models):
             "agent": a.get("agentName") or None,
             # The LAB filter groups by who made the MODEL, so a Claude Code run
             # on GLM-5.2 files under Z.ai rather than Anthropic -- the harness
-            # is named separately in the row and the tooltip.
-            "creator": creators.get("model") or "",
+            # is named separately in the row and the tooltip. A run routed over
+            # several labs' models names them all.
+            "creator": " + ".join(lab for lab in labs if lab),
             "country": "",
             "ii": None,
             "cost": None,
@@ -412,7 +401,7 @@ def build_agent_rows(agents, models):
                 "agentic": None,
             },
             "params": None,
-            "open": open_weights(a.get("hostModelSlug")),
+            "open": weights.get(run_model, weights.get(release)),
             "dep": bool(a.get("isUnavailable")),
             "est": False,
             "reas": False,
@@ -427,6 +416,18 @@ def build_agent_rows(agents, models):
     rows.sort(key=lambda r: (-r["metrics"]["coding"]["score"],
                              r["metrics"]["coding"]["cost"], r["name"]))
     return rows
+
+
+# The columns some row of each kind always fills: one empty in every row is a
+# field AA renamed (issue #555), which the empty-axis guard cannot see.
+FILLED_COLUMNS = {"model": ("creator", "params", "lic", "ctx", "rel", "tps", "secs", "pin", "pout"),
+                  "agent": ("agent", "creator", "open", "secs")}
+
+
+def empty_columns(rows):
+    """Every "kind column" of FILLED_COLUMNS that no row of its kind fills."""
+    return [f"{kind} {column}" for kind, columns in FILLED_COLUMNS.items() for column in columns
+            if all(r[column] in (None, "") for r in rows if r["kind"] == kind)]
 
 
 def metric_of(row, metric):
@@ -1178,21 +1179,11 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
             if r["params"] is not None and r["metrics"]["intelligence"] is not None
         ),
     }
-    # A rendered axis with nothing on it means the capture moved under us --
-    # a renamed field, a dropped cost slug. The page must not be published in
-    # that state: an empty scatter reads as "nothing qualifies" rather than
-    # "the pipeline broke". The page renders FOUR axes: metricCounts
-    # quantifies the three score/cost ones, parameterCount the fourth, which
-    # pairs the Intelligence Index with model size rather than with a cost
-    # -- so the enumeration here covers both stats, and a stale
-    # capture (AA's totalParameters rename) fails red instead of publishing
-    # an empty parameters chart.
-    #
-    # The hold-or-refuse decision is guard_empty_axes', from the route
-    # evidence fetch_aa.py recorded beside the capture (issue #441): a hold
-    # raises WindowHold, which scripts/capture_gate.py reports as the hour
-    # unchanged -- the last good page stays live, AA's capture neither
-    # commits nor publishes -- until AA's routes converge; a refusal exits nonzero.
+    # A rendered axis with nothing on it means the capture moved under us (a
+    # renamed field, a dropped cost slug), and an empty scatter would read as
+    # "nothing qualifies". metricCounts covers the three score/cost axes,
+    # parameterCount the fourth. guard_empty_axes holds or refuses from the
+    # route evidence fetch_aa.py recorded beside the capture (issue #441).
     rendered = {**stats["metricCounts"], "parameters": stats["parameterCount"]}
     guard_empty_axes([axis for axis, n in rendered.items() if not n],
                      read_route_evidence(RAW.parent))
@@ -1229,12 +1220,10 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
                    "concatenated in that order.")
     provenance = ("Capture <code>" + digest.hexdigest() + "</code> &mdash; sha256 over "
                   + inputs_note + commit_note)
-    # The tbody substitutions run between the captured stamp and the payload:
-    # the stamp's value is a validated ISO date and the provenance commit a
-    # validated SHA, so nothing either carries can splice the bodies, and the
-    # payload -- inserted LAST, exactly because captured strings flow through
-    # it -- can never re-splice a rendered tbody. render_static_tbodies has
-    # already refused any rendered body that carries a marker.
+    # No value substituted before the payload can carry a marker: the stamp is
+    # a validated date, the commit a validated SHA, and
+    # render_static_tbodies refuses a marker. The payload,
+    # which captured strings flow through, goes in LAST.
     frontier_tbody, main_tbody = render_static_tbodies(rows)
     # Resolve the adjacent state/provenance slots in one pass over the page.
     footer_note = (generation_hold_note(RAW.parent, generation_state)
@@ -1254,6 +1243,8 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
           f"{len(intelligence_rows) - len(front)} superseded by metric")
     print(f"  of {dep} vendor-retired models, {retired_and_beaten} are also beaten on the "
           f"numbers ({retired_summary(rows, retired_front)})")
+    if empty := empty_columns(rows):
+        print(f"::warning::no row fills these page columns, so AA likely renamed their fields: {', '.join(empty)}")
 
 
 TEMPLATE = r"""<!DOCTYPE html>
@@ -1539,7 +1530,7 @@ const DATA = __DATA__;
   // An empty lab (some coding-agent runs do not name one) is not a category:
   // skip it here so no blank entry reaches the dropdown, and show() renders
   // it as the em dash on every surface that reads it.
-  const labs = [...new Set(R.map(r => r.creator))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+  const labs = [...new Set(R.flatMap(r => r.creator.split(" + ")))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
   for (const l of labs) {
     const o = document.createElement("option");
     o.value = l; o.textContent = l; $("fLab").appendChild(o);
@@ -1558,7 +1549,7 @@ const DATA = __DATA__;
       (unknownWeights(r) ? st.unk : (r.open ? st.open : st.prop)) &&
       (!st.only || pins.has(r.name)) &&
       (!st.reas || r.reas) &&
-      (!st.lab || r.creator === st.lab) &&
+      (!st.lab || r.creator.split(" + ").includes(st.lab)) &&
       (!q || r.name.toLowerCase().includes(q) || r.creator.toLowerCase().includes(q)));
   }
 

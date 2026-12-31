@@ -127,7 +127,7 @@ class FreshWindowHold(Exception):
 
 # The rendered speed fields the gate reconciles, and where each is rendered.
 # Two of them are diff_aa.py's own SPEED_SHOWN fields -- build.py:356-357
-# carries the models capture's medianOutputTokensPerSecond ("tps") and
+# carries the models capture's outputSpeed ("tps") and
 # intelligenceIndexTimePerTask ("secs") onto model rows, and the differ
 # thresholds those re-samples as news-only-past-SPEED_TOL. agentWallTimeSec
 # (build.py:443-444, the coding capture's "secs") is NOT in SPEED_SHOWN: the
@@ -136,7 +136,7 @@ class FreshWindowHold(Exception):
 # because the page renders it -- an intentional gate-side strictness, not
 # tool agreement.
 SPEED_KEYS_MODELS = frozenset(
-    {"medianOutputTokensPerSecond", "intelligenceIndexTimePerTask"})
+    {"outputSpeed", "intelligenceIndexTimePerTask"})
 SPEED_KEYS_AGENTS = frozenset({"agentWallTimeSec"})
 
 

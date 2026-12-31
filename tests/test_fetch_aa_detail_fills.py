@@ -132,7 +132,7 @@ def test_detail_keys_fill_only_absence(field, value):
 
 def test_leaderboard_universe_absence_stays_absent():
     current = [{"slug": "a", "id": "a-id"}]
-    previous = [{"slug": "a", "id": "a-id", "contextWindowTokens": 100000, "medianOutputTokensPerSecond": 100, "intelligenceIndexCostPerTask": 0.75}]
+    previous = [{"slug": "a", "id": "a-id", "contextWindowTokens": 100000, "outputSpeed": 100, "intelligenceIndexCostPerTask": 0.75}]
     universe = set(previous[0])
     assert fetch_aa.carry_detail_fills(current, previous, universe) == current
 
@@ -394,14 +394,14 @@ class TestGenerationRevisitSpeeds(unittest.TestCase):
     FIRST, SECOND = 50, 40
 
     def assert_held_speeds(self, first, second):
-        rendered = {"medianOutputTokensPerSecond", "intelligenceIndexTimePerTask"}
+        rendered = {"outputSpeed", "intelligenceIndexTimePerTask"}
         unused: dict = {key: 777 for key in fetch_aa.NEVER_RED_FIELDS - rendered}
         self.harness.run_hour(self.FIRST, **first, **unused)
         self.harness.run_hour(self.SECOND, **second, **unused)
         models, _ = self.harness.run_hour(self.FIRST, **first, **unused)
         state_bytes = self.harness.state_path.read_bytes()
         rows = build.build_rows(models)
-        self.assertEqual(rows[0]["tps"], first.get("medianOutputTokensPerSecond"))
+        self.assertEqual(rows[0]["tps"], first.get("outputSpeed"))
         self.assertEqual(rows[0]["secs"], first.get("intelligenceIndexTimePerTask"))
         for ii, speed in [(self.FIRST, first), (self.SECOND, second)] * 2:
             current, _ = self.harness.run_hour(ii, **speed, **unused)
@@ -419,18 +419,18 @@ class TestGenerationRevisitSpeeds(unittest.TestCase):
         self.assertTrue(captured.disputed)
 
     def test_held_speeds_above_tolerance_are_frozen_per_generation(self):
-        self.assert_held_speeds({"medianOutputTokensPerSecond": 150, "intelligenceIndexTimePerTask": 150}, {"medianOutputTokensPerSecond": 100, "intelligenceIndexTimePerTask": 100})
+        self.assert_held_speeds({"outputSpeed": 150, "intelligenceIndexTimePerTask": 150}, {"outputSpeed": 100, "intelligenceIndexTimePerTask": 100})
 
     def test_held_speeds_missing_from_canonical_generation_stay_absent(self):
-        self.assert_held_speeds({}, {"medianOutputTokensPerSecond": 100, "intelligenceIndexTimePerTask": 100})
+        self.assert_held_speeds({}, {"outputSpeed": 100, "intelligenceIndexTimePerTask": 100})
 
     def test_held_speeds_missing_from_other_generation_stay_canonical(self):
-        self.assert_held_speeds({"medianOutputTokensPerSecond": 150, "intelligenceIndexTimePerTask": 150}, {})
+        self.assert_held_speeds({"outputSpeed": 150, "intelligenceIndexTimePerTask": 150}, {})
 
     def test_unheld_speed_movement_above_tolerance_still_publishes(self):
-        before, _ = self.harness.run_hour(40, medianOutputTokensPerSecond=150, intelligenceIndexTimePerTask=150)
+        before, _ = self.harness.run_hour(40, outputSpeed=150, intelligenceIndexTimePerTask=150)
         state_bytes = self.harness.state_path.read_bytes()
-        after, _ = self.harness.run_hour(40, medianOutputTokensPerSecond=100, intelligenceIndexTimePerTask=100)
+        after, _ = self.harness.run_hour(40, outputSpeed=100, intelligenceIndexTimePerTask=100)
         self.assertIsNone(self.harness.state()["held"])
         self.assertEqual(self.harness.state_path.read_bytes(), state_bytes)
         self.assertNotEqual(before, after)

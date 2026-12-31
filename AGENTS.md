@@ -248,14 +248,17 @@ included. `coding_agent_rows` takes every object carrying `indexScore` and
 
 **Two row universes, one table.** Rows carry a `kind`: `model` rows have the
 intelligence, agentic and parameter axes, `agent` rows have coding, and neither
-has the other's columns. An agent row inherits weights status by matching
-`hostModelSlug` to the captured model's `slug`; runs on models AA has no row for
-(unreleased codenames) are **unknown**, drawn hollow, never defaulted to
-proprietary (that would assert something AA never said).
+has the other's columns. An agent row inherits weights status by matching its
+model name, else its release name, to a captured model's `name` or release
+name; runs on models AA has no row for (unreleased codenames, several models at
+once) are **unknown**, drawn hollow, never defaulted to proprietary (that would
+assert something AA never said). Its lab is every `modelCreators` name.
 
 Secondary columns, from the same record: per-1M input/output price, output
 tokens/sec, context window, release date, weights license, open-weights flag,
-deprecation flag.
+deprecation flag. A column of `FILLED_COLUMNS` that no row fills means AA renamed
+its field: `build.py` prints a `::warning::` naming it, an annotation on the
+scheduled run.
 
 The **efficient frontier** (models where nothing cheaper scores at least as
 high) is the analytical payload; everything off it is strictly dominated.

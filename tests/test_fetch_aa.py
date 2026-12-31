@@ -1267,7 +1267,7 @@ def host_priced_payload(host_ii: float, host_cost: object,
 def _look(slug, ii=40.0, cost=2.0, speed=120.0, **extra):
     rec = {"slug": slug, "name": slug, "intelligenceIndex": ii,
            "intelligenceIndexCostPerTask": cost,
-           "medianOutputTokensPerSecond": speed, "contextWindowTokens": 200000,
+           "outputSpeed": speed, "contextWindowTokens": 200000,
            "price1mInputTokens": 0.5, "price1mOutputTokens": 1.5}
     rec.update(extra)
     return rec
@@ -1450,14 +1450,14 @@ class MultiLookCaptureTests(unittest.TestCase):
         # mutant that stopped subtracting NEVER_RED_FIELDS in
         # generation_key would count a second generation every
         # hour. Both looks here differ ONLY on
-        # medianOutputTokensPerSecond; the capture must hold the
+        # outputSpeed; the capture must hold the
         # quiet shape end to end: one generation, no genVariants
         # on any model, and the detail fills in place.
         host = {"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}
-        look1 = [host, leaderboard_record(intelligenceIndex=51, medianOutputTokensPerSecond=120.0)]
+        look1 = [host, leaderboard_record(intelligenceIndex=51, outputSpeed=120.0)]
         captured, sleeps, stub = self.capture_two_looks(
-            [flight_html(look_payload(51, medianOutputTokensPerSecond=120.0)),
-             flight_html(look_payload(51, medianOutputTokensPerSecond=999.0))])
+            [flight_html(look_payload(51, outputSpeed=120.0)),
+             flight_html(look_payload(51, outputSpeed=999.0))])
 
         self.assertEqual(stub.calls, [fetch_aa.METHODOLOGY_URL, fetch_aa.URL, self.DETAIL_URL, fetch_aa.URL])
         self.assertEqual(sleeps, [fetch_aa.DISPUTE_LOOK_SPACING_SECONDS])
@@ -1502,12 +1502,12 @@ class MultiLookCaptureTests(unittest.TestCase):
         look1 = [host,
                  leaderboard_record(intelligenceIndex=51,
                                     intelligenceIndexCostPerTask=None,
-                                    medianOutputTokensPerSecond=120.0),
+                                    outputSpeed=120.0),
                  solar]
         look2 = [host,
                  leaderboard_record(intelligenceIndex=51,
                                     intelligenceIndexCostPerTask="$undefined",
-                                    medianOutputTokensPerSecond=999.0)]
+                                    outputSpeed=999.0)]
         return page(look1), page(look2)
 
     def test_a_slug_set_flip_between_looks_is_a_presence_dispute(self):
@@ -1905,7 +1905,7 @@ class CrossRunCaptureTests(unittest.TestCase):
         look = [host,
                 leaderboard_record(intelligenceIndex=51,
                                    intelligenceIndexCostPerTask=None,
-                                   medianOutputTokensPerSecond=120.0),
+                                   outputSpeed=120.0),
                 solar]
         return page(look), page(look)
 
@@ -1932,7 +1932,7 @@ class CrossRunCaptureTests(unittest.TestCase):
                  "intelligenceIndexCostPerTask": "$undefined"},
                 leaderboard_record(intelligenceIndex=51,
                                    intelligenceIndexCostPerTask=None,
-                                   medianOutputTokensPerSecond=120.0)]
+                                   outputSpeed=120.0)]
         captured = self.capture_with_prev(self.flip_pages(), prev)
 
         self.assertTrue(captured.disputed)
@@ -2253,7 +2253,7 @@ class TestGenerationRevisit(unittest.TestCase):
     def test_ordinary_repeat_keeps_state_bytes_and_ignores_payload_churn(self):
         self.run_hour(40)
         frozen = self.state_path.read_bytes()
-        self.run_hour(40, day=2, medianOutputTokensPerSecond=999,
+        self.run_hour(40, day=2, outputSpeed=999,
                       intelligenceIndexTimePerTask=123, unusedPayload="churn")
         self.assertEqual(self.state_path.read_bytes(), frozen)
 

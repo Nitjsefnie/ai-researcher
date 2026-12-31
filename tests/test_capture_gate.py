@@ -136,7 +136,7 @@ def with_tps(models: bytes, value: float) -> bytes:
     parsed = json.loads(models)
     for m in parsed:
         if build.metric_record(m, "intelligence") is not None:
-            m["medianOutputTokensPerSecond"] = value
+            m["outputSpeed"] = value
             return json.dumps(parsed, indent=1).encode()
     raise AssertionError("no rendered model row in the fixture capture")
 
@@ -208,8 +208,8 @@ class CaptureGateTests(unittest.TestCase):
         head = with_tps(FIXTURE_MODELS, 100.0)
         parsed = json.loads(with_tps(FIXTURE_MODELS, 110.0))
         for m in parsed:
-            if m.get("medianOutputTokensPerSecond") == 110.0:
-                del m["medianOutputTokensPerSecond"]
+            if m.get("outputSpeed") == 110.0:
+                del m["outputSpeed"]
         fresh = json.dumps(parsed, indent=1).encode()
         with head_serving(head, FIXTURE_AGENTS), \
              mock.patch.object(capture_gate, "read_fresh_captures",
@@ -409,7 +409,7 @@ class GenerationStateStagingTests(unittest.TestCase):
     def stage_hour(self, ii, *, speed=150, day=1):
         # A published missing marker wins; an omitted detail key can carry.
         extra: dict = {
-            "medianOutputTokensPerSecond": speed,
+            "outputSpeed": speed,
             "intelligenceIndexTimePerTask": speed, "scores": {"gdpval-aa-normalized": 900.0}, "id": "fixture-model-id"}
         detail = {"id": "fixture-model-id", "parameters": 1000000000, "intelligenceIndexCostPerTask": {
             "cost": {"total": 0.75}, "evaluations": test_fetch_aa.v5_evaluations(0.75)}}
@@ -613,16 +613,16 @@ class ReconcileSpeedTests(unittest.TestCase):
             100.0 * (1 + capture_gate.SPEED_TOL) * 1.0001)
 
     def test_the_joint_walk_reaches_nested_values_and_scopes_keys(self):
-        head = {"a": [{"medianOutputTokensPerSecond": 100.0}],
+        head = {"a": [{"outputSpeed": 100.0}],
                 "intelligenceIndexTimePerTask": 40.0,
                 "b": {"cost": 1.2}}
-        fresh = {"a": [{"medianOutputTokensPerSecond": 110.0}],
+        fresh = {"a": [{"outputSpeed": 110.0}],
                  "intelligenceIndexTimePerTask": 41.0,
                  "b": {"agentWallTimeSec": 901.0, "cost": 1.2}}
         out = capture_gate.reconcile_tree(head, fresh, capture_gate.SPEED_KEYS_MODELS)
 
         # Sub-threshold cells carry HEAD's value, wherever they sit.
-        self.assertEqual(out["a"][0]["medianOutputTokensPerSecond"], 100.0)
+        self.assertEqual(out["a"][0]["outputSpeed"], 100.0)
         self.assertEqual(out["intelligenceIndexTimePerTask"], 40.0)
         self.assertEqual(out["b"]["cost"], 1.2)
         # Key scoping is per capture: the models set does not touch the
@@ -643,7 +643,7 @@ class ReconcileSpeedTests(unittest.TestCase):
         # A key present in HEAD but missing fresh is simply absent -- the
         # fresh tree is never given values it did not have.
         self.assertEqual(
-            capture_gate.reconcile_tree({"medianOutputTokensPerSecond": 9.0},
+            capture_gate.reconcile_tree({"outputSpeed": 9.0},
                                         {}, keys),
             {})
         # Type-mismatched positions: fresh stands (commits).
