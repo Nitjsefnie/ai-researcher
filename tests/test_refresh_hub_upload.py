@@ -53,7 +53,7 @@ def _record_file(tmp_path, job):
 def _publish(tmp_path, job, code, fault=128, record=None, served=False):
     """Run the job's publish step once, its first ref fetch reporting `fault`; return (result, uploads)."""
     page_name, artifact, _ = JOBS[job]
-    page = f"<html>{page_name}</html>\n"
+    page = f"<html><body>{page_name}</body></html>\n"
     origin = tmp_path / "origin"
     (origin / "out").mkdir(parents=True)
     (origin / f"out/{page_name}.html").write_text(page, encoding="utf-8")
@@ -103,7 +103,7 @@ def test_a_transient_5xx_is_retried_and_the_page_uploaded(tmp_path, job):
             "key": "fixture", "timeout": publish_docs.UPLOAD_TIMEOUT,
             "fields": {**fields, "project": "ai-researcher", "from": "ai-researcher"},
             "filename": f"{page_name}.html", "type": "text/html",
-            "page": f"<html>{page_name}</html>\n"}
+            "page": f"<html><body>{page_name}</body></html>\n"}
 
 
 def _written(tmp_path, name):

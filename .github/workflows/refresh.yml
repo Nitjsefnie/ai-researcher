@@ -316,9 +316,9 @@ jobs:
           # The republish gate (issue #206): a failed or missed publish leaves
           # the hub stale while later captures stay identical, and "nothing
           # moved" would never repair it. On the unchanged path this run fetches
-          # the live page (the public /d/ route serves the stored bytes
-          # verbatim, proven 2026-09-29) and compares it byte for byte with
-          # HEAD's, stamp included. Divergence or a failed fetch (after
+          # the live page and compares it byte for byte with HEAD's, stamp
+          # included, after sed drops the privacy link the public /d/ route
+          # adds before </body> (issue #560). Divergence or a failed fetch (after
           # download.py's retries, issue #426) sets hub_stale: a needless
           # republish costs one hub version, while a lasting outage fails red at
           # the publish step. hub_cause records WHICH set it, for the summary
@@ -329,7 +329,7 @@ jobs:
           if [ "$changed" = false ] && [ "${{ inputs.force }}" != 'true' ]; then
             hub_page="$(mktemp)"
             if python3 scripts/ci/download.py https://docs.nitjsefni.eu/d/ai-researcher/frontier-models "$hub_page"; then
-              git show HEAD:out/frontier-models.html | cmp -s - "$hub_page" || hub_stale=true
+              git show HEAD:out/frontier-models.html | cmp -s - <(sed 's|<a href="/privacy">[^<]*</a></body>|</body>|' "$hub_page") || hub_stale=true
             else
               hub_stale=true
               hub_cause='fetch-failed'
@@ -941,7 +941,7 @@ jobs:
           fi
           # THE LIVE-PAGE GATE (issue #206): never spend a version when nothing
           # needs publishing. The hub already serving EXACTLY this run's page,
-          # stamp and every other byte, is a green skip. Any difference (hub
+          # stamp and every byte but its own privacy link, is a green skip. Any difference (hub
           # behind main, a failed or missed publish, an unstamped page) or a
           # failed fetch publishes: an extra version costs less than a stale
           # page. The summary names both stamps, so a republish hour says which
@@ -954,7 +954,7 @@ jobs:
             live_stamp="${live_stamp#Source commit <code>}"
             live_stamp="${live_stamp%</code>}"
             [ -n "$live_stamp" ] || live_stamp="an unstamped page"
-            if cmp -s "$live_page" "${RUNNER_TEMP}/publish-payload/tree/out/frontier-models.html"; then
+            if sed 's|<a href="/privacy">[^<]*</a></body>|</body>|' "$live_page" | cmp -s - "${RUNNER_TEMP}/publish-payload/tree/out/frontier-models.html"; then
               echo "The hub already serves this run's page (source commit ${live_stamp}) — nothing uploaded." >> "$GITHUB_STEP_SUMMARY"
               echo "Nothing uploaded: the hub already serves this page."
               [ ! -s "${RUNNER_TEMP}/hub-outage.txt" ] || { : > "${RUNNER_TEMP}/hub-outage.txt"; echo "outage-changed=true" >> "$GITHUB_OUTPUT"; }
@@ -1186,7 +1186,7 @@ jobs:
           # so the failure cannot publish uncommitted bytes.
           live_page="$(mktemp "${TMPDIR:-/tmp}/tmp.XXXXXXXXXX")"
           if python3 "${GITHUB_WORKSPACE}/scripts/ci/download.py" https://docs.nitjsefni.eu/d/ai-researcher/trending-rankings "$live_page"; then
-            if cmp -s "$live_page" "${RUNNER_TEMP}/rankings-page/trending-rankings.html"; then
+            if sed 's|<a href="/privacy">[^<]*</a></body>|</body>|' "$live_page" | cmp -s - "${RUNNER_TEMP}/rankings-page/trending-rankings.html"; then
               echo "The hub already serves this run's rankings — nothing uploaded." >> "$GITHUB_STEP_SUMMARY"
               echo "Nothing uploaded: the hub already serves this page."
               [ ! -s "${RUNNER_TEMP}/hub-outage.txt" ] || { : > "${RUNNER_TEMP}/hub-outage.txt"; echo "outage-changed=true" >> "$GITHUB_OUTPUT"; }

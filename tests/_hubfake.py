@@ -4,7 +4,7 @@ urlopen answers POST /api/publish from AI_RESEARCHER_UPLOAD_CODE (statuses or `t
 comma-separated, the last repeating) and AI_RESEARCHER_UPLOAD_BODY; backoff sleeps are
 instant. Each upload is one JSON line in the record; other requests fail. A live-page
 GET (download.py URL DEST, issue #426) answers AI_RESEARCHER_LIVE_CODE the same way,
-serving the file AI_RESEARCHER_LIVE_PAGE names; each such run's argv is a line in fetches.
+serving the file AI_RESEARCHER_LIVE_PAGE names with the hub's privacy link added; each such run's argv is a line in fetches.
 """
 import email.message
 import email.parser
@@ -70,7 +70,8 @@ def _urlopen(record, request, timeout=None):
         answers = os.environ.get("AI_RESEARCHER_LIVE_CODE", "200").split(",")
         _LIVE.append(request)
         _fault(answers[min(len(_LIVE), len(answers)) - 1], request, b"")
-        return _Response(200, Path(os.environ["AI_RESEARCHER_LIVE_PAGE"]).read_bytes())
+        return _Response(200, Path(os.environ["AI_RESEARCHER_LIVE_PAGE"]).read_bytes().replace(
+            b"</body>", b'<a href="/privacy">Privacy notice</a></body>'))
     assert (request.full_url, request.get_method()) == (PUBLISH_URL, "POST"), (
         request.full_url, request.get_method())
     head = f"Content-Type: {request.get_header('Content-type')}\r\n\r\n"

@@ -415,7 +415,7 @@ class GateTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
         run = flattened(raw)
 
         self.assertIn("docs.nitjsefni.eu/d/ai-researcher/frontier-models", run)
-        self.assertIn('cmp -s - "$hub_page" || hub_stale=true', run)
+        self.assertIn('"$hub_page") || hub_stale=true', run)
         self.assertNotIn("refs/heads/published", run)
         self.assertNotIn("origin/published", run)
 
@@ -485,7 +485,7 @@ class GateTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
 
         idx_fetch = run.index("https://docs.nitjsefni.eu/d/ai-researcher/frontier-models")
         idx_stamp = run.index("Source commit <code>")
-        idx_cmp = run.index('cmp -s "$live_page"')
+        idx_cmp = run.index('"$live_page" | cmp -s -')
         idx_skip = run.index("nothing uploaded", idx_cmp)
         idx_exit = run.index("exit 0", idx_skip)
         idx_upload = run.index(PUBLISH_CMD)
@@ -499,11 +499,10 @@ class GateTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
 
     def test_the_unchanged_path_checks_the_hubs_live_page(self):
         # Issue 74's hub check is now the ONLY republish check (issue #206):
-        # on the unchanged path the gate fetches the hub's live page (the
-        # public /d/ route serves the stored bytes verbatim, proven
-        # byte-identical to the committed page (2026-09-29)) and compares
-        # it byte-for-byte against HEAD's page -- the embedded stamp is one
-        # of those bytes. Divergence sets hub_stale, as does a failed
+        # on the unchanged path the gate fetches the hub's live page, drops
+        # the privacy link the hub adds (issue #560) and compares it
+        # byte-for-byte against HEAD's page -- the embedded stamp is one of
+        # those bytes. Divergence sets hub_stale, as does a failed
         # fetch: republishing a page that was already current costs one
         # hub version, while a lasting outage fails red at the write job's
         # publish step.
@@ -514,7 +513,7 @@ class GateTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
         self.assertLess(run.index('[ "$changed" = false ]'),
                         run.index("docs.nitjsefni.eu/d/ai-researcher"))
         self.assertIn("git show HEAD:out/frontier-models.html", run)
-        self.assertIn('cmp -s - "$hub_page" || hub_stale=true', run)
+        self.assertIn('"$hub_page") || hub_stale=true', run)
         self.assertIn("else hub_stale=true", run)
         self.assertIn('[ "$hub_stale" = true ]', run)
         # Each divergence cause gets its own truthful summary line (issue
@@ -690,7 +689,7 @@ class ExecutedHoldProbeTests(unittest.TestCase):
     HEAD_FILES = {
         "data/aa-raw-models.json": "head\n",
         "data/cost-breakdown-window.txt": "in-run generations: 1\n",
-        "out/frontier-models.html": "page\n",
+        "out/frontier-models.html": "page</body>\n",
     }
     FRESH, FRESH_EVIDENCE = "fresh\n", ("in-run generations: 3\ndetail fills withheld: yes\n"
                                         "evaluation costs withheld: no\n")
@@ -982,15 +981,15 @@ STUB_PYTHON3 = """\
 # byte-faithful to the real scripts/capture_gate.py, whose diagnostics go
 # to stderr (measured: exit 1, 0 bytes on stdout) -- so a failed probe or
 # gate leaves the step's command substitution empty exactly as the real
-# script does. download.py's live-page fetch writes HEAD's page when
-# HUB_SAME=1, a stale page when HUB_SAME=0, and fails when HUB_SAME=fail --
+# script does. download.py's live-page fetch writes HEAD's page, the
+# hub's privacy link added, when HUB_SAME=1, a stale page when HUB_SAME=0, and fails when HUB_SAME=fail --
 # the step's else hub_stale=true arm; every fetch is recorded. The held
 # summary's `-c` count read runs the real interpreter on the scratch data/.
 [ "$1" = -c ] && exec "$REAL_PYTHON3" "$@"
 if [ "$1" = scripts/ci/download.py ]; then
   printf '%s\\n' "$3" >> "$STUB_CALLS"
   [ "$HUB_SAME" = fail ] && exit 1
-  if [ "$HUB_SAME" = 1 ]; then printf 'page\\n' > "$3"; else printf 'old\\n' > "$3"; fi
+  if [ "$HUB_SAME" = 1 ]; then printf 'page<a href="/privacy">Privacy notice</a></body>\\n' > "$3"; else printf 'old\\n' > "$3"; fi
   exit 0
 fi
 if [ "$2" = "--fresh-held" ] && [ -n "$HELD_OUT" ]; then
@@ -1795,7 +1794,7 @@ def test_publish_step_removes_temp_files(tmp_path, job, live, code, expected):
     # pylint: disable=protected-access
     harness = _SeededOrigin()
     page_name = 'frontier-models' if job == 'hub' else 'trending-rankings'
-    content = '<html>page</html>\n'
+    content = '<html><body>page</body></html>\n'
     config, base, _origin, repo, _seed_env = harness._seed_origin(
         tmp_path, {f'out/{page_name}.html': content})
     runner = tmp_path / 'runner'
@@ -2111,7 +2110,7 @@ def test_rankings_hub_upload_verdicts(tmp_path, main, live, code, body, expected
     git(repo, 'add', 'out/trending-rankings.html')
     git(repo, 'commit', '-q', '-m', 'base')
     base = git(repo, 'rev-parse', 'HEAD').strip()
-    committed.write_bytes(b'<html>rankings</html>\n')
+    committed.write_bytes(b'<html><body>rankings</body></html>\n')
     git(repo, 'add', 'out/trending-rankings.html')
     git(repo, 'commit', '-q', '-m', 'page landed with a new SHA')
     assert git(repo, 'rev-parse', 'HEAD').strip() != base
@@ -2128,7 +2127,7 @@ def test_rankings_hub_upload_verdicts(tmp_path, main, live, code, body, expected
     runner = tmp_path / 'runner'
     page = runner / 'rankings-page/trending-rankings.html'
     page.parent.mkdir(parents=True)
-    page.write_bytes(b'<html>rankings</html>\n')
+    page.write_bytes(b'<html><body>rankings</body></html>\n')
     stub = tmp_path / 'bin'
     stub.mkdir()
     if main in ('empty-head', 'unreadable-head'):
@@ -2484,7 +2483,7 @@ class ExecutedHubTrackerOrderingTests(unittest.TestCase):
         self._context('joined', self.source, stub)
         runner = pathlib.Path(self.contexts['joined'][1]['RUNNER_TEMP'])
         self.contexts['joined'][1]['GITHUB_SHA'] = self.base
-        self.page = b'<html>new AA page</html>\n'
+        self.page = b'<html><body>new AA page</body></html>\n'
         payload = runner / 'publish-payload'
         files = {**ExecutedCommitMessageTests.MOVED_FILES,
                  'out/frontier-models.html': self.page.decode()}
