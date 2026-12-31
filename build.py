@@ -1675,6 +1675,10 @@ const DATA = __DATA__;
   // buys a WIDER chart rather than a proportionally taller one -- and the extra
   // horizontal room is exactly what the label placer needs.
   let W=980, H=560; const L=62, Rr=22, T=20, B=52;
+  // A phone's plot has no room for every tick or for the axis title's unit,
+  // which the card's caption and the tick labels also carry.
+  const ticksOf=(px,x0,x1)=>px/(x1-x0)<120?[1]:[1,2,5];
+  const axisTitle=(text,px)=>px<360?text.replace(/ \(.*\)/,""):text;
 
   // A chart label identifies exactly one row (#85): two rows on one chart
   // never render the same text. Labels prefer the build-time compact form
@@ -1733,7 +1737,7 @@ const DATA = __DATA__;
     const el=(n,a)=>{const e=document.createElementNS(NS,n);
       for(const k in a) e.setAttribute(k,a[k]); return e;};
 
-    W=Math.max(720,Math.round(svg.parentElement.getBoundingClientRect().width));
+    W=Math.max(280,Math.round(svg.parentElement.getBoundingClientRect().width));
     // Fit the plot to the viewport less the docs-hub header (measured at 110px)
     // and 50px of breathing room, so the whole chart is on screen without
     // scrolling and does not butt against the edge.
@@ -1774,7 +1778,7 @@ const DATA = __DATA__;
     ty.textContent="Intelligence Index →"; svg.appendChild(ty);
 
     for(let e=Math.floor(x0); e<=Math.ceil(x1); e++){
-      for(const m of [1,2,5]){
+      for(const m of ticksOf(px,x0,x1)){
         const c=m*Math.pow(10,e), lx=Math.log10(c);
         if(lx<x0||lx>x1) continue;
         svg.appendChild(el("line",{x1:X(c),y1:T,x2:X(c),y2:T+py,
@@ -1787,12 +1791,10 @@ const DATA = __DATA__;
     svg.appendChild(el("line",{x1:L,y1:T+py,x2:L+px,y2:T+py,
       stroke:"var(--axis)","stroke-width":1}));
     const tx=el("text",{x:L+px/2,y:H-13,"text-anchor":"middle"});
-    tx.textContent="Cost per task (USD, log scale) →"; svg.appendChild(tx);
+    tx.textContent=axisTitle("Cost per task (USD, log scale) →",px); svg.appendChild(tx);
 
-    // Frontier: straight segments between consecutive points. (A stepped
-    // staircase is the technically truer "attainment surface" -- at a given
-    // budget, the most you can get -- but it reads as broken rather than as a
-    // trend, so the direct line wins.)
+    // Frontier: straight segments between consecutive points; a stepped
+    // staircase is truer but reads as broken rather than as a trend.
     // The pass's frontier arrives already computed (#109): frontierMetric is a
     // pure function of (rows, key), and render used to re-run it here over the
     // very rows this receives.
@@ -1843,10 +1845,8 @@ const DATA = __DATA__;
       const ny=Math.max(a.y,Math.min(p.y,a.y+a.h));
       return (p.x-nx)**2 + (p.y-ny)**2 < 81;
     };
-    // Exact segment-vs-rectangle (Liang-Barsky). This was point-sampling along
-    // the segment, which aliases: a line clipping a box corner between two
-    // samples reads as clear, and one did at 1280px wide. Sampling cannot be
-    // made safe by shrinking the step -- only by not sampling.
+    // Exact segment-vs-rectangle (Liang-Barsky): sampling along the segment
+    // misses a line that clips a box corner between two samples.
     const hitsSeg=(a,[x1,y1,x2,y2])=>{
       let t0=0, t1=1;
       const dx=x2-x1, dy=y2-y1;
@@ -2056,7 +2056,7 @@ const DATA = __DATA__;
     while(chart.firstChild) chart.removeChild(chart.firstChild);
     const el=(n,a)=>{const e=document.createElementNS(NS,n);
       for(const k in a) e.setAttribute(k,a[k]); return e;};
-    const w=Math.max(720,Math.round(chart.parentElement.getBoundingClientRect().width));
+    const w=Math.max(280,Math.round(chart.parentElement.getBoundingClientRect().width));
     const h=Math.max(380,(window.innerHeight||900)-160), l=62, rr=22, t=20, b=52;
     const px=w-l-rr, py=h-t-b;
     chart.setAttribute("viewBox","0 0 "+w+" "+h);
@@ -2094,7 +2094,7 @@ const DATA = __DATA__;
       transform:"rotate(-90 14 "+(t+py/2)+")"});
     ylabel.textContent=(key==="parameters"?"Intelligence Index":cfg.label)+" →";
     chart.appendChild(ylabel);
-    for(let e=Math.floor(x0);e<=Math.ceil(x1);e++) for(const mult of [1,2,5]){
+    for(let e=Math.floor(x0);e<=Math.ceil(x1);e++) for(const mult of ticksOf(px,x0,x1)){
       const c=mult*Math.pow(10,e), lx=Math.log10(c);
       if(lx<x0||lx>x1) continue;
       chart.appendChild(el("line",{x1:X(c),y1:t,x2:X(c),y2:t+py,
@@ -2107,9 +2107,9 @@ const DATA = __DATA__;
     chart.appendChild(el("line",{x1:l,y1:t+py,x2:l+px,y2:t+py,
       stroke:"var(--axis)","stroke-width":1}));
     const xlabel=el("text",{x:l+px/2,y:h-13,"text-anchor":"middle"});
-    xlabel.textContent=key==="parameters"
+    xlabel.textContent=axisTitle(key==="parameters"
       ? "Total parameters (billions, log scale) →"
-      : "Cost per "+cfg.label.replace(" (Elo)","")+" task (USD, log scale) →";
+      : "Cost per "+cfg.label.replace(" (Elo)","")+" task (USD, log scale) →",px);
     chart.appendChild(xlabel);
 
     // The pass's frontier arrives already computed (#109); the Set keeps the

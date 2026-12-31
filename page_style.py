@@ -45,6 +45,7 @@ STYLE = r"""  .viz-root, body {
   h1{font-size:34px;line-height:1.15;color:var(--text-primary);font-weight:600;letter-spacing:-.015em;margin-bottom:12px}
   .lede{font-size:15.5px;max-width:860px;margin-bottom:26px}
   a{color:var(--accent)}
+  code{overflow-wrap:anywhere}
 
   .method{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px}
   .method .label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
