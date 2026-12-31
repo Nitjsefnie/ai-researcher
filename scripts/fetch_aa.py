@@ -150,16 +150,17 @@ NEVER_RED_FIELDS = frozenset({
     "endToEndResponseTime",
     "intelligenceIndexTimePerTask",
     "medianEndToEndResponseTimeSeconds",
-    "medianOutputTokensPerSecond",
     "medianReasoningTimeSeconds",
     "medianTimeToFirstAnswerTokenSeconds",
     "medianTimeToFirstTokenSeconds",
+    "outputSpeed",
     "quartile25OutputTokensPerSecond",
     "quartile25TimeToFirstTokenSeconds",
     "quartile75OutputTokensPerSecond",
     "quartile75TimeToFirstTokenSeconds",
     "timeToFirstAnswerToken",
     "timeToFirstChunkVariance",
+    "timeToFirstToken",
     "timescaleData",
 })
 
@@ -605,9 +606,7 @@ CARRIED_DETAIL_KEY = "carriedDetailFills"
 SYNTHETIC_FIELDS = frozenset({"genVariants", CROSS_RUN_KEY, CARRIED_DETAIL_KEY})
 GENERATION_STATE_FILE = "aa-generation-state.json"
 REMEMBERED_GENERATION_LIMIT = 1000
-HELD_SPEED_FIELDS = frozenset({
-    "medianOutputTokensPerSecond", "intelligenceIndexTimePerTask",
-})
+HELD_SPEED_FIELDS = frozenset({"outputSpeed", "intelligenceIndexTimePerTask"})
 HELD_FIELDS = frozenset(DISPUTE_CAPABLE) | HELD_SPEED_FIELDS | {"scores", "gdpval"} | {
     "slug", "name", "shortName", "modelCreatorName", "parameters",
     "isOpenWeights", "deprecated", "isReasoning", "intelligenceIndexIsEstimated",

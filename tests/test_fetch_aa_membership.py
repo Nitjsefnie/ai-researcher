@@ -76,7 +76,7 @@ def detail_record(slug="current", ii=51):
 
 def leaderboard(ii=51):
     record = {k: v for k, v in detail_record(ii=ii).items() if k not in ("parameters", "licenseName", "releaseDate", "creator")}
-    record.update(intelligenceIndexCostPerTask=0.75, modelCreatorName="Leaderboard Lab", medianOutputTokensPerSecond=100)
+    record.update(intelligenceIndexCostPerTask=0.75, modelCreatorName="Leaderboard Lab", outputSpeed=100)
     return [{"slug": "host", "intelligenceIndexCostPerTask": None}, record]
 
 
@@ -268,7 +268,7 @@ def test_detail_only_lab_uses_only_a_string_creator_name(tmp_path, monkeypatch, 
     model = next(r for r in captured.models if r["slug"] == "retired")
     assert model.get("modelCreatorName") == expected
     assert ("modelCreatorName" in model) == (expected is not None)
-    assert "medianOutputTokensPerSecond" not in model
+    assert "outputSpeed" not in model
 
 
 def test_detail_only_explicit_lab_wins_over_creator_name(tmp_path, monkeypatch):
@@ -287,7 +287,7 @@ def test_build_renders_detail_only_retirement_lab_speed_and_mismatch(tmp_path, m
     raw.write_text(json.dumps(with_gdpval(captured.models)), encoding="utf-8")
     agents.write_text(json.dumps([{
         "id": "agent", "displayLabel": "Agent", "agentName": "Agent",
-        "hostModelSlug": "current", "indexScore": 0.5,
+        "indexScore": 0.5,
         "mean": {"costUsd": 1, "agentWallTimeSec": 10}}]), encoding="utf-8")
     (tmp_path / "captured-at.txt").write_text("2026-10-17\n", encoding="utf-8")
     for name, path in (("ROOT", tmp_path), ("RAW", raw),
@@ -363,7 +363,7 @@ def test_each_route_window_holds_or_refuses_by_its_recorded_evidence(tmp_path, m
     detail.write_text(page(detail_rows, "models"), encoding="utf-8")
     methodology.write_text(methodology_html(), encoding="utf-8")
     agents_payload = json.dumps({"rows": [
-        {"id": str(i), "displayLabel": f"Agent {i}", "hostModelSlug": "current",
+        {"id": str(i), "displayLabel": f"Agent {i}",
          "indexScore": 0.5, "mean": {"costUsd": 1}} for i in range(5)]})
     agents.write_text(f"<script>self.__next_f.push([1,{json.dumps(agents_payload)}])</script>", encoding="utf-8")
     output = tmp_path / "page.html"

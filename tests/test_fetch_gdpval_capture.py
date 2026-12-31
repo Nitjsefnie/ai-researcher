@@ -43,7 +43,7 @@ def test_join_uses_the_record_id_and_keeps_detail_only_rows(tmp_path, monkeypatc
 
 @pytest.mark.parametrize("observed,expected", [
     ({"id": "current-id", "intelligenceIndex": 51}, {51: 1.25}), ({"id": "current-id", "intelligenceIndex": 52}, {52: 1.25}), ({"id": "current-id", "price1mInputTokens": 1}, {51: 1.25, 52: 1.25}),
-    ({"id": "current-id", "intelligenceIndex": 53}, {}), ({"id": "current-id", "intelligenceIndex": 51, "medianOutputTokensPerSecond": 999}, {51: 1.25}),
+    ({"id": "current-id", "intelligenceIndex": 53}, {}), ({"id": "current-id", "intelligenceIndex": 51, "outputSpeed": 999}, {51: 1.25}),
 ], ids=["match-first", "match-second", "match-both", "match-neither", "never-red"])
 def test_evaluation_cost_joins_only_matching_in_run_generations(tmp_path, monkeypatch, observed, expected):
     first, second = leaderboard(51), leaderboard(52)

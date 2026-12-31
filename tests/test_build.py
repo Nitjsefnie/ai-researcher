@@ -125,15 +125,15 @@ def agent_fixture(
     label: str = "Fixture Agent - Fixture Model (high)",
     score: float | None = 0.64,
     cost: float | None = 2.5,
-    host_slug: str | None = "fixturelab_fixture-model",
+    model: str = "Fixture Model (high)",
     wall_time: float | None = 900.0,
 ):
     return {
         "id": label,
         "displayLabel": label,
         "agentName": label.split(" - ")[0],
-        "hostModelSlug": host_slug,
-        "display": {"creator": {"agent": "Fixture Agents", "model": "Fixture Lab"}},
+        "display": {"model": model},
+        "modelCreators": [{"name": "Fixture Lab"}],
         "indexScore": score,
         "mean": {"costUsd": cost, "agentWallTimeSec": wall_time},
     }
@@ -146,12 +146,8 @@ def route_pair() -> tuple[dict, dict]:
     with its per-evaluation breakdown. Shared values agree exactly;
     contextWindowTokens is "$undefined" on the leaderboard route -- AA's
     encoding of an absent field -- where the detail route has measured it.
-    intelligenceIndexEvaluations is a shared LIST: the real corpus ships the
-    key on 678/679 records, 502 empty arrays and 176 populated in this branch's
-    base capture (177 populated at main HEAD), so the merge's fill-only-absent
-    walk meets a list on every live capture -- the fixture still carries
-    elements rather than empty arrays because elements pin that
-    deterministically, where an empty list proves nothing."""
+    intelligenceIndexEvaluations is a shared LIST with elements, which the
+    merge's fill-only-absent walk must keep."""
     return (
         {
             "slug": "fixture-model", "id": "fixture-id",
@@ -242,23 +238,20 @@ class AgentRowTests(unittest.TestCase):
 
         self.assertEqual(rows[0]["creator"], "Fixture Lab")
 
-    def test_weights_status_is_inherited_from_the_model_by_slug(self):
-        models = [model_fixture(slug="fixture-model", open_weights=True)]
+    def test_a_run_over_several_labs_models_names_every_lab(self):
+        agent = {**agent_fixture(), "modelCreators": [{"name": "Google"}, {"name": "OpenAI"}]}
+        self.assertEqual(build.build_agent_rows([agent], [])[0]["creator"], "Google + OpenAI")
 
-        rows = build.build_agent_rows([agent_fixture()], models)
-
-        self.assertIs(rows[0]["open"], True)
-
-    def test_a_two_segment_provider_prefix_still_resolves(self):
-        models = [model_fixture(slug="qwen3-7-plus", open_weights=True)]
-        agent = agent_fixture(host_slug="alibaba_cloud_qwen3-7-plus")
-
-        self.assertIs(build.build_agent_rows([agent], models)[0]["open"], True)
+    def test_weights_status_is_inherited_by_model_name_else_release_name(self):
+        model = {**model_fixture(open_weights=True), "release": {"name": "Fixture Model"}}
+        other_effort = {**agent_fixture(model="Fixture Model (low)"),
+                        "model": {"release": {"shortName": "Fixture Model"}}}
+        for agent in (agent_fixture(), other_effort):
+            self.assertIs(build.build_agent_rows([agent], [model])[0]["open"], True)
 
     def test_a_model_absent_from_the_leaderboard_is_unknown_not_proprietary(self):
-        # Unreleased codenames ("spiffy-blimp350") have no leaderboard row.
-        # Defaulting them to proprietary would assert something AA never said.
-        agent = agent_fixture(host_slug="meta_spiffy-blimp350")
+        # Proprietary would assert something AA never said of a codename.
+        agent = agent_fixture(model="spiffy-blimp350")
 
         self.assertIsNone(build.build_agent_rows([agent], [model_fixture()])[0]["open"])
 
@@ -273,6 +266,18 @@ class AgentRowTests(unittest.TestCase):
 
         self.assertEqual(rows[0]["base"], "Fixture Agent - Fixture Model")
         self.assertEqual(rows[0]["eff"], "high")
+
+
+class SourceFieldTests(unittest.TestCase):
+    """The fields AA's records carry today reach the page (issue #555)."""
+
+    def test_the_committed_capture_fills_every_expected_column(self):
+        models, agents = (json.loads(path.read_text(encoding="utf-8")) for path in (build.RAW, build.AGENTS_RAW))
+        rows = build.build_rows(models) + build.build_agent_rows(agents, models)
+        self.assertEqual(build.empty_columns(rows), [])
+        for row in rows:
+            row["tps"] = None
+        self.assertEqual(build.empty_columns(rows), ["model tps"])
 
 
 class GeneratedArtifactTests(unittest.TestCase):
@@ -355,12 +360,8 @@ class GeneratedArtifactTests(unittest.TestCase):
         )
 
     def test_remote_strings_are_inert_in_the_inline_json_script(self):
-        # Template markers deliberately stay OUT of these strings: the captured
-        # strings also render into the STATIC table bodies, where a marker would
-        # be spliced by a later substitution -- so a build carrying one refuses
-        # outright (test_a_template_marker_in_a_captured_string_refuses_the_build),
-        # and a marker here would die before the payload assertions this test
-        # exists for.
+        # No template marker here: a build refuses one outright
+        # (test_a_template_marker_in_a_captured_string_refuses_the_build).
         lower = "</script><script>document.documentElement.dataset.auditLower=1</script>"
         mixed = "</ScRiPt><ScRiPt>document.documentElement.dataset.auditMixed=1</sCrIpT>"
         upper = "</SCRIPT><SCRIPT>document.documentElement.dataset.auditUpper=1</SCRIPT>"
@@ -376,7 +377,6 @@ class GeneratedArtifactTests(unittest.TestCase):
         model.update({
             "name": lower,
             "modelCreatorName": mixed,
-            "modelCreatorCountry": upper,
             "licenseName": ordinary,
             "releaseDate": exact,
         })
@@ -386,21 +386,16 @@ class GeneratedArtifactTests(unittest.TestCase):
             raw = root / "models.json"
             agents_raw = root / "coding-agents.json"
             output = root / "frontier-models.html"
-            # A second model with NO `name` exercises the shortName fallback,
-            # which AA's payload trim made a live path rather than a spare one
-            # -- and keeps that path under the same escaping check.
+            # A model with NO `name` takes the shortName fallback, escaped too.
             fallback = dict(model)
             fallback.pop("name")
             fallback["shortName"] = upper
             fallback["slug"] = "fixture-model-2"
             raw.write_text(json.dumps([model, fallback]), encoding="utf-8")
-            # Hermetic: without its own agent capture this would build against
-            # the committed one, so the escaping check would silently stop
-            # covering the half of the payload that comes from agent rows.
+            # Its own agent capture, so agent rows are under the check too.
             agents_raw.write_text(json.dumps([{
                 "id": "audit-agent", "displayLabel": lower, "agentName": mixed,
-                "hostModelSlug": "vendor_fixture-model",
-                "display": {"creator": {"agent": upper, "model": mixed}},
+                "modelCreators": [{"name": mixed}],
                 "indexScore": 0.64,
                 "mean": {"costUsd": 2.5, "agentWallTimeSec": 900.0},
             }]), encoding="utf-8")
@@ -423,9 +418,7 @@ class GeneratedArtifactTests(unittest.TestCase):
             payload = json.loads(embedded)
         except json.JSONDecodeError as exc:
             self.fail(f"embedded JSON is invalid: {exc}")
-        # Keyed by kind as well as name: the agent fixture deliberately reuses
-        # the same hostile label, and a name-only key lets one row shadow the
-        # other and silently drop half the assertions.
+        # Keyed by kind too: the agent fixture reuses the hostile label.
         rows = {(r["kind"], r["name"]): r for r in payload["rows"]}
         row = rows[("model", lower)]
         self.assertEqual(row["creator"], mixed)
@@ -608,9 +601,7 @@ class StaticTableRenderTests(unittest.TestCase):
             agents_raw.write_text(json.dumps([{
                 "id": "marker-agent", "displayLabel": "Marker Agent (high)",
                 "agentName": "Marker Agent",
-                "hostModelSlug": "vendor_fixture-model",
-                "display": {"creator": {"agent": "Marker Agents",
-                                        "model": "Fixture Lab"}},
+                "modelCreators": [{"name": "Fixture Lab"}],
                 "indexScore": 0.64,
                 "mean": {"costUsd": 2.5, "agentWallTimeSec": 900.0},
             }]), encoding="utf-8")
@@ -2080,7 +2071,7 @@ def disputed_model_fixture():
     Variant 2 drops `pin` entirely -- an absent key is a missing marker, and
     a missing-vs-value flip is a fill, never a dispute -- so the pin cell
     must render the single canonical value even in a disputed row. The
-    record's `medianOutputTokensPerSecond` is the never-red speed family:
+    record's `outputSpeed` is the never-red speed family:
     no variant carries it, and no cell of it may go red.
     """
     m = model_fixture()  # ii 51, cost 0.75
@@ -2088,7 +2079,7 @@ def disputed_model_fixture():
         "contextWindowTokens": 400000,
         "price1mInputTokens": 0.5,
         "price1mOutputTokens": 1.5,
-        "medianOutputTokensPerSecond": 120.0,
+        "outputSpeed": 120.0,
     })
     m["genVariants"] = [
         {"ii": 51, "cost": 0.75, "gdpvalCost": 8.0, "pin": 0.5, "pout": 1.5, "ctx": 400000},
@@ -2259,7 +2250,7 @@ class DisputeRenderTests(unittest.TestCase):
                          [None, 51])
 
     def test_the_speed_field_never_renders_as_a_dispute(self):
-        # medianOutputTokensPerSecond sits in fetch_aa.py's NEVER_RED_FIELDS:
+        # outputSpeed sits in fetch_aa.py's NEVER_RED_FIELDS:
         # it is not a variant field, so the tok/s cell renders the single
         # canonical number even in a disputed row, with no dispute class.
         rows = build.build_rows([disputed_model_fixture()])

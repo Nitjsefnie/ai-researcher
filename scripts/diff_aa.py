@@ -67,14 +67,14 @@ DEFAULT_TOL = 0.005
 # Re-measured every crawl; a different number is a new sample of the same thing,
 # not news. Matched against the LAST segment of the flattened field path.
 JITTER = re.compile(
-    r"(TokensPerSecond|TimeToFirst\w*Seconds|ResponseTimeSeconds"
-    r"|ReasoningTimeSeconds|OutputSpeed|[Tt]imePerTask)$"
+    r"(TokensPerSecond|[Tt]imeToFirst\w*|ResponseTimeSeconds"
+    r"|ReasoningTimeSeconds|[Oo]utputSpeed|[Tt]imePerTask)$"
 )
 
 # The only two re-sampled speed numbers build_rows() carries onto the page
 # (build.py: "tps" and "secs"). Every other jitter field is invisible downstream,
 # so a change in one cannot alter the artifact and is dropped without a threshold.
-SPEED_SHOWN = {"medianOutputTokensPerSecond", "intelligenceIndexTimePerTask"}
+SPEED_SHOWN = {"outputSpeed", "intelligenceIndexTimePerTask"}
 
 # Lab branding churn and AA's own UI state -- never a finding.
 COSMETIC = {

@@ -739,9 +739,8 @@ class BrowserInteractionTests(unittest.TestCase):
             {"id": "probe-agent-long", "displayLabel":
              "Probe Coding Agent With A Very Long Display Label",
              "agentName": "Probe Coding Agent Long CLI",
-             "hostModelSlug": "probe-model-0000",
-             "display": {"creator": {"agent": "Probe Agent Lab",
-                                     "model": "Probe Lab"}},
+             "display": {"model": "Probe Model 0000"},
+             "modelCreators": [{"name": "Probe Lab"}],
              "indexScore": 0.45, "mean": {"costUsd": 1.2,
                                           "agentWallTimeSec": 600.0}},
         ]
@@ -860,9 +859,8 @@ class BrowserInteractionTests(unittest.TestCase):
         agent = {
             "id": "cluster-agent", "displayLabel": "Cluster Agent",
             "agentName": "Cluster Agent CLI",
-            "hostModelSlug": "vendor_cluster-0",
-            "display": {"creator": {"agent": "Agent Lab",
-                                    "model": "Cluster Lab"}},
+            "display": {"model": "Cluster Model 00"},
+            "modelCreators": [{"name": "Cluster Lab"}],
             "indexScore": 0.64,
             "mean": {"costUsd": 2.5, "agentWallTimeSec": 900.0},
         }
@@ -900,7 +898,6 @@ class BrowserInteractionTests(unittest.TestCase):
             {"id": "devin-probe-1",
              "agentName": "Devin Fusion CLI Probe Run One",
              "displayLabel": "Devin Fusion CLI - Probe Run One",
-             "hostModelSlug": "probe-model-0000",
              "display": {"agent": "Devin Fusion CLI",
                          "model": "Probe Run One"},
              "indexScore": 0.61, "mean": {"costUsd": 3.1,
@@ -908,7 +905,6 @@ class BrowserInteractionTests(unittest.TestCase):
             {"id": "devin-probe-2",
              "agentName": "Devin Fusion CLI Probe Run Two",
              "displayLabel": "Devin Fusion CLI - Probe Run Two",
-             "hostModelSlug": "probe-model-0001",
              "display": {"agent": "Devin Fusion CLI",
                          "model": "Probe Run Two"},
              "indexScore": 0.52, "mean": {"costUsd": 2.3,
@@ -916,7 +912,6 @@ class BrowserInteractionTests(unittest.TestCase):
             {"id": "devin-probe-3",
              "agentName": "Devin Fusion CLI Probe Run Three",
              "displayLabel": "Devin Fusion CLI - Probe Run Three",
-             "hostModelSlug": "probe-model-0002",
              "display": {"agent": "Devin Fusion CLI",
                          "model": "Probe Run Three"},
              "indexScore": 0.44, "mean": {"costUsd": 1.7,
@@ -1135,8 +1130,7 @@ class BrowserInteractionTests(unittest.TestCase):
             "id": "audit-agent",
             "displayLabel": lower,
             "agentName": mixed,
-            "hostModelSlug": "vendor_audit-model",
-            "display": {"creator": {"agent": upper, "model": mixed}},
+            "modelCreators": [{"name": mixed}],
             "indexScore": 0.64,
             "mean": {"costUsd": 2.5, "agentWallTimeSec": 900.0},
         }
@@ -1186,9 +1180,7 @@ class BrowserInteractionTests(unittest.TestCase):
         agent = {
             "id": "hostile-agent", "displayLabel": "Hostile Agent",
             "agentName": "Hostile Agent CLI",
-            "hostModelSlug": "vendor_hostile-model",
-            "display": {"creator": {"agent": "Agent Lab",
-                                    "model": "Hostile Lab"}},
+            "modelCreators": [{"name": "Hostile Lab"}],
             "indexScore": 0.64,
             "mean": {"costUsd": 2.5, "agentWallTimeSec": 900.0},
         }
@@ -2099,16 +2091,14 @@ def _probe_models(count):
 _PROBE_AGENTS = [
     {"id": "probe-agent-1", "displayLabel": "Probe Agent One",
      "agentName": "Probe Agent One CLI",
-     "hostModelSlug": "probe-model-0000",
-     "display": {"creator": {"agent": "Probe Agent Lab",
-                             "model": "Probe Lab"}},
+     "display": {"model": "Probe Model 0000"},
+     "modelCreators": [{"name": "Probe Lab"}],
      "indexScore": 0.64, "mean": {"costUsd": 2.5,
                                   "agentWallTimeSec": 900.0}},
     {"id": "probe-agent-2", "displayLabel": "Probe Agent Two",
      "agentName": "Probe Agent Two CLI",
-     "hostModelSlug": "probe-model-0001",
-     "display": {"creator": {"agent": "Probe Agent Lab",
-                             "model": "Probe Lab"}},
+     "display": {"model": "Probe Model 0001"},
+     "modelCreators": [{"name": "Probe Lab"}],
      "indexScore": 0.55, "mean": {"costUsd": 1.9,
                                   "agentWallTimeSec": 700.0}},
 ]
@@ -2265,9 +2255,8 @@ def _variant_probe_model(model, variants):
 DISPUTED_FIXTURE_AGENTS = list(_PROBE_AGENTS) + [
     {"id": "probe-agent-3", "displayLabel": "Probe Agent Three",
      "agentName": "Probe Agent Three CLI",
-     "hostModelSlug": "probe-model-0000",
-     "display": {"creator": {"agent": "Probe Agent Lab",
-                             "model": "Probe Lab"}},
+     "display": {"model": "Probe Model 0000"},
+     "modelCreators": [{"name": "Probe Lab"}],
      "indexScore": 0.30, "mean": {"costUsd": 5.0,
                                   "agentWallTimeSec": 1200.0}},
 ]

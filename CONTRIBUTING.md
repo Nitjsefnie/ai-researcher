@@ -616,7 +616,7 @@ from theirs only in other fields matches them too.
   Other fields follow the current capture, so a hold does not manufacture
   payload removals in the differ; capture bytes may change while built rows
   stay fixed.
-- Both rendered speed fields (`medianOutputTokensPerSecond` and
+- Both rendered speed fields (`outputSpeed` and
   `intelligenceIndexTimePerTask`) stay frozen for the length of a hold,
   including canonical absence.
 - Alternating held members leaves the state and held render unchanged; a

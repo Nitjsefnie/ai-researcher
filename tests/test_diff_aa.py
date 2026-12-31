@@ -34,8 +34,8 @@ new: data/aa-raw-models.json  (616 models)
     mlcrOverall: — -> 0.555556
 
 == rendered speed re-sampled by more than 25%: 769 value(s), 471 model(s)
-  Muse Spark 1.2 (xhigh)  [Meta]  medianOutputTokensPerSecond: 40 -> 90
-  Motif 3  [Motif Technologies]  medianOutputTokensPerSecond: 30 -> 80
+  Muse Spark 1.2 (xhigh)  [Meta]  outputSpeed: 40 -> 90
+  Motif 3  [Motif Technologies]  outputSpeed: 30 -> 80
 
 == efficient frontier (expanded): 16 -> 17 of 136 -> 142 plotted
   + Grok 4.6 (xhigh)  II 60.0  $1.04/task
@@ -213,14 +213,14 @@ def capture(name, *, ident=None, intelligence: float | None = 51,
     return model
 
 
-def agent_capture(name, *, score=0.6, cost=2.0, host="fixturelab_incumbent"):
+def agent_capture(name, *, score=0.6, cost=2.0, model="Incumbent"):
     """One Coding Agent Index row, in AA's own shape."""
     return {
         "id": name.lower().replace(" ", "-"),
         "displayLabel": name,
         "agentName": name.split(" - ")[0],
-        "hostModelSlug": host,
-        "display": {"creator": {"agent": "Fixture Agents", "model": "Fixture Lab"}},
+        "display": {"model": model},
+        "modelCreators": [{"name": "Fixture Lab"}],
         "indexScore": score,
         "mean": {"costUsd": cost, "agentWallTimeSec": 900.0},
     }
@@ -230,9 +230,9 @@ class ClassifyTests(unittest.TestCase):
     def test_speed_fields_the_page_shows_are_jitter_and_the_rest_unused(self):
         # A jitter field the page renders gets a threshold; one it never shows
         # cannot change the artifact, so it is dropped outright.
-        self.assertEqual(diff_aa.classify("medianOutputTokensPerSecond"), "jitter")
+        self.assertEqual(diff_aa.classify("outputSpeed"), "jitter")
         self.assertEqual(diff_aa.classify("percentile95OutputTokensPerSecond"), "jitter-unused")
-        self.assertEqual(diff_aa.classify("medianTimeToFirstTokenSeconds"), "jitter-unused")
+        self.assertEqual(diff_aa.classify("timeToFirstToken"), "jitter-unused")
 
     def test_per_evaluation_leaves_are_never_significant(self):
         # The array element's slug is part of the path, the leaf still decides.
@@ -487,8 +487,8 @@ class ReportTests(unittest.TestCase):
         self.assertIn("RETIRED", report)
 
     def test_a_headline_move_is_significant_and_jitter_is_not(self):
-        old = [capture("Mover", intelligence=50, cost=1.0, medianOutputTokensPerSecond=100.0)]
-        new = [capture("Mover", intelligence=58, cost=1.0, medianOutputTokensPerSecond=180.0)]
+        old = [capture("Mover", intelligence=50, cost=1.0, outputSpeed=100.0)]
+        new = [capture("Mover", intelligence=58, cost=1.0, outputSpeed=180.0)]
 
         report = self.render(old, new)
 
@@ -496,7 +496,7 @@ class ReportTests(unittest.TestCase):
         # Rendered speed moved past the tolerance, so it is reported — but in
         # its own section, not interleaved with the real news.
         self.assertIn("== rendered speed re-sampled", report)
-        self.assertNotIn("medianOutputTokensPerSecond: 100 -> 180",
+        self.assertNotIn("outputSpeed: 100 -> 180",
                          report.split("== rendered speed")[0])
 
     def test_a_per_evaluation_resample_never_prints_the_array(self):
@@ -803,10 +803,10 @@ class DisputeSectionTests(unittest.TestCase):
         gv = [{"ii": 50.0, "cost": 0.75}, {"ii": 49.5, "cost": 0.80}]
 
         old = [capture("Alpha", intelligence=50, params=27,
-                       medianOutputTokensPerSecond=100.0),
+                       outputSpeed=100.0),
                capture("Ex", ident="ex", intelligence=49, params=10)]
         new = [dict(capture("Alpha", intelligence=50, params=5,
-                            medianOutputTokensPerSecond=180.0), genVariants=gv),
+                            outputSpeed=180.0), genVariants=gv),
                capture("Ex", ident="ex", intelligence=49, params=10)]
 
         message = diff_aa.as_commit_message(self.render(old, new))
@@ -957,16 +957,16 @@ class DisplayNameTests(unittest.TestCase):
         # The rendered-speed section's per-model lines are the other raw-name
         # sink the issue text does not name.
         old = [capture("Fast ({'reasoning_effort': 'high'})", intelligence=50,
-                       medianOutputTokensPerSecond=100.0)]
+                       outputSpeed=100.0)]
         new = [capture("Fast ({'reasoning_effort': 'high'})", intelligence=50,
-                       medianOutputTokensPerSecond=180.0)]
+                       outputSpeed=180.0)]
 
         report = self.render(old, new)
 
         self.assertNotIn("reasoning_effort", report)
         self.assertIn(
             "  Fast (high)  [Fixture Lab]  "
-            "medianOutputTokensPerSecond: 100 -> 180  (+80, +80.00%)", report)
+            "outputSpeed: 100 -> 180  (+80, +80.00%)", report)
 
     def test_the_differ_cleans_names_by_the_same_rule_build_does(self):
         # The shared-literal pin: the real capture's dict labels, through the
@@ -1086,7 +1086,7 @@ class ClassifierStructureTests(unittest.TestCase):
             "contextWindowTokens", "releaseDate", "price1mInputTokens",
             "price1mOutputTokens", "intelligenceIndexCostPerTask.cost.total",
             "scores.gdpval-aa-normalized", "gdpval", "gdpvalCostPerTask"}
-        shown_speed = {"medianOutputTokensPerSecond", "intelligenceIndexTimePerTask"}
+        shown_speed = {"outputSpeed", "intelligenceIndexTimePerTask"}
 
         for path in rendered:
             self.assertEqual(diff_aa.classify(path), "significant", path)
