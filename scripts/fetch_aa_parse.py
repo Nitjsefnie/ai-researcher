@@ -3,9 +3,14 @@ from __future__ import annotations
 
 import decimal
 import json
+import pathlib
 import re
 import sys
 import typing
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
+from build import record_id  # noqa: E402  # pylint: disable=wrong-import-position
 
 CODING_ROW_FLOOR = 5
 # AA's prose cites older generations without the full brand prefix.
@@ -44,8 +49,14 @@ def balanced_array(text: str, start: int) -> str | None:
     return None
 
 
+def record_key(record: dict) -> str | None:
+    """The id, else the slug variants share (#554)."""
+    slug = record.get("slug")
+    return record_id(record) or (slug if isinstance(slug, str) and slug else None)
+
+
 def richest_models_array(payload: str) -> list[dict]:
-    """Take the richest records from models or initialModels (issue #266)."""
+    """The richest records in models or initialModels (#266)."""
     best: list[dict] = []
     best_fields: set[str] = set()
     names: set[str] = set()
@@ -68,22 +79,21 @@ def richest_models_array(payload: str) -> list[dict]:
             f"({', '.join(sorted(best_fields)) or 'none'}); expected scored records "
             "with at least 20 fields, including intelligenceIndex, "
             "intelligenceIndexCostPerTask and contextWindowTokens")
-    # RSC back-references are not model records.
+    # Not RSC back-references.
     records = [m for m in best if isinstance(m, dict)]
-    # AA may repeat rows.
     seen: set[str] = set()
     unique = []
     for m in records:
-        # The leaderboard moved slug to release.slug (issue #417).
+        # The leaderboard: release.slug (#417).
         release = m.get("release")
         if (not isinstance(m.get("slug"), str) and isinstance(release, dict)
                 and isinstance(release.get("slug"), str)):
             m["slug"] = release["slug"]
-        slug = m.get("slug")
-        if isinstance(slug, str):
-            if slug in seen:
+        key = record_key(m)
+        if key is not None:
+            if key in seen:
                 continue
-            seen.add(slug)
+            seen.add(key)
         unique.append(m)
     return unique
 

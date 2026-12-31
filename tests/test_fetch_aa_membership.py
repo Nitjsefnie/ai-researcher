@@ -22,6 +22,42 @@ def test_initial_models_competes_with_models_by_richness_not_length(rich_key):
     assert fetch_aa.richest_models_array(payload) == [rich]
 
 
+def variant(effort, ii):
+    """One effort variant as the leaderboard lists it: its own id and name, the release's shared slug."""
+    return dict(leaderboard(ii)[1], id=f"opus-{effort}", name=f"Opus ({effort})", slug="opus")
+
+
+def test_effort_variants_under_one_release_slug_are_all_kept():
+    variants = [dict(variant(effort, ii), release={"slug": "opus"}) for effort, ii in (("medium", 58.9), ("max", 65.2))]
+    for record in variants:
+        del record["slug"]
+    payload = json.dumps({"initialModels": variants + variants[:1]}, separators=(",", ":"))
+    kept = fetch_aa.richest_models_array(payload)
+    assert [(record["id"], record["slug"]) for record in kept] == [("opus-medium", "opus"), ("opus-max", "opus")]
+
+
+def test_effort_variants_stay_apart_in_every_dispute_layer(tmp_path, monkeypatch):
+    def hour(max_iis, previous, efforts=("low", "medium")):
+        first, second = ([leaderboard()[0], *(variant(effort, 40) for effort in efforts), variant("max", ii)] for ii in max_iis)
+        captured = capture_pages(tmp_path, monkeypatch, first, second, [detail_record()], previous, state)
+        return captured, {r["name"]: [v.get("ii") for v in r.get("genVariants", [])] for r in captured.models if r["slug"] == "opus"}
+
+    state = {"remembered": [], "last": None, "held": None}
+    both = {"Opus (low)": [40, 40], "Opus (medium)": [40, 40], "Opus (max)": [65, 66]}
+    first, shown = hour((65, 65), None)
+    assert shown == {"Opus (low)": [], "Opus (medium)": [], "Opus (max)": []}
+    _, shown = hour((65, 66), None)
+    assert {name: sorted(iis) for name, iis in shown.items()} == both
+    moved, _ = hour((66, 66), first.models)
+    held, shown = hour((65, 65), moved.models)
+    assert held.revisit_action == "hold entered"
+    assert {name: sorted(iis) for name, iis in shown.items()} == both
+    state = {"remembered": [], "last": None, "held": None}
+    gone, shown = hour((65, 65), first.models, efforts=("medium",))
+    assert (gone.cross_run.dropped, gone.cross_run.readded) == (["Opus (low)"], [])
+    assert {name: bool(iis) for name, iis in shown.items()} == {"Opus (low)": True, "Opus (medium)": False, "Opus (max)": False}
+
+
 def test_no_scored_array_names_the_observed_arrays_and_fields():
     index = {"slug": "a", "name": "A", "releaseSlug": "a"}
     payload = json.dumps({"models": [index], "initialModels": []}, separators=(",", ":"))
@@ -211,7 +247,7 @@ def test_cross_run_presence_sees_union_as_served_evidence(tmp_path, monkeypatch)
     detail = [detail_record(), retired, detail_record("new", 30)]
     captured = capture_pages(tmp_path, monkeypatch, leaderboard(), leaderboard(), detail, previous)
     assert captured.cross_run.dropped == ["gone"]
-    assert captured.cross_run.readded == ["new"]
+    assert captured.cross_run.readded == ["New"]
     retired_now = next(r for r in captured.models if r["slug"] == "retired")
     assert "crossRunMerged" not in retired_now
     assert "genVariants" not in retired_now

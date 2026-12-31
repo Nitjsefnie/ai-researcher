@@ -565,12 +565,20 @@ def detail_record(**overrides: object) -> dict:
             **overrides}
 
 
+HOST = {"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}
+SOLAR = {"slug": "solar-pro-2", "name": "Solar Pro 2", "intelligenceIndex": 48.5,
+         "intelligenceIndexCostPerTask": None, "contextWindowTokens": 200000}
+
+
+def solar_page(*records: dict) -> str:
+    return flight_html(json.dumps({"intro": CITED, "models": [HOST, *records]}, separators=(",", ":")))
+
+
 def leaderboard_payload() -> str:
     """A leaderboard flight payload: the index version and the model
     array, one unpriced detail host plus the shared model. Compact JSON --
     the extractor anchors on that shape."""
-    host = {"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}
-    return json.dumps({"intro": CITED, "models": [host, leaderboard_record()]}, separators=(",", ":"))
+    return json.dumps({"intro": CITED, "models": [HOST, leaderboard_record()]}, separators=(",", ":"))
 
 
 def detail_payload(**record_overrides: object) -> str:
@@ -1484,31 +1492,11 @@ class MultiLookCaptureTests(unittest.TestCase):
         self.assertEqual(by_slug["fixture-model"]["intelligenceIndexCostPerTask"], 0.75)
 
     def presence_flip_pages(self):
-        """Two leaderboard pages shaped like the real alternating captures
-        this pins (305b827 / 75eb62b / c18d95a): every shared slug carries
-        IDENTICAL normalized values -- the cost field churns null on the
-        first look and "$undefined" on the second, which
-        normalize_for_comparison folds to one marker, and the speed family
-        re-samples -- while the slug sets differ by exactly one model:
-        solar-pro-2 present in the first look only."""
-        def page(records):
-            return flight_html(json.dumps({"intro": CITED, "models": records}, separators=(",", ":")))
-
-        host = {"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}
-        solar = {"slug": "solar-pro-2", "name": "Solar Pro 2",
-                 "intelligenceIndex": 48.5,
-                 "intelligenceIndexCostPerTask": None,
-                 "contextWindowTokens": 200000}
-        look1 = [host,
-                 leaderboard_record(intelligenceIndex=51,
-                                    intelligenceIndexCostPerTask=None,
-                                    outputSpeed=120.0),
-                 solar]
-        look2 = [host,
-                 leaderboard_record(intelligenceIndex=51,
-                                    intelligenceIndexCostPerTask="$undefined",
-                                    outputSpeed=999.0)]
-        return page(look1), page(look2)
+        """The alternating captures 305b827 / 75eb62b / c18d95a: the shared
+        models agree once null and "$undefined" fold and speed is ignored,
+        and solar-pro-2 is in the first look only."""
+        return (solar_page(leaderboard_record(intelligenceIndexCostPerTask=None, outputSpeed=120.0), SOLAR),
+                solar_page(leaderboard_record(intelligenceIndexCostPerTask="$undefined", outputSpeed=999.0)))
 
     def test_a_slug_set_flip_between_looks_is_a_presence_dispute(self):
         # Issue #211's real flip, pinned at the boundary the dispute decision
@@ -1529,7 +1517,6 @@ class MultiLookCaptureTests(unittest.TestCase):
         self.assertTrue(captured.disputed)
         self.assertEqual(captured.generations, 2)
         by_slug = {m["slug"]: m for m in captured.models}
-        self.assertIn("solar-pro-2", by_slug)
         solar = by_slug["solar-pro-2"]
         self.assertEqual(len(solar["genVariants"]), 2)
         self.assertEqual(sum(1 for v in solar["genVariants"] if v), 1)
@@ -1540,9 +1527,7 @@ class MultiLookCaptureTests(unittest.TestCase):
         self.assertTrue(all(fixture["genVariants"]))
 
     def test_the_presence_flip_corpus_is_order_independent(self):
-        # Canonical order is ascending generation_key, and a presence
-        # disagreement is two different slug sets, so the keys differ and
-        # the corpus does not depend on which look a run read first.
+        # Canonical order is ascending generation_key, whichever look came first.
         page1, page2 = self.presence_flip_pages()
         one, _, _ = self.capture_two_looks([page1, page2], intelligenceIndexCostPerTask=None)
         two, _, _ = self.capture_two_looks([page2, page1], intelligenceIndexCostPerTask=None)
@@ -1890,24 +1875,8 @@ class CrossRunCaptureTests(unittest.TestCase):
             return fetch_aa.capture(None, None, None, prev_records)
 
     def flip_pages(self):
-        """The reopened issue's live shape: BOTH looks serve solar-pro-2
-        (agreeing -- the in-run layer cannot see it) while the previous
-        capture's corpus lacks it. Same churned-value shape as
-        MultiLookCaptureTests.presence_flip_pages."""
-        def page(records):
-            return flight_html(json.dumps({"intro": CITED, "models": records}, separators=(",", ":")))
-
-        host = {"slug": "detail-host-model", "intelligenceIndexCostPerTask": "$undefined"}
-        solar = {"slug": "solar-pro-2", "name": "Solar Pro 2",
-                 "intelligenceIndex": 48.5,
-                 "intelligenceIndexCostPerTask": None,
-                 "contextWindowTokens": 200000}
-        look = [host,
-                leaderboard_record(intelligenceIndex=51,
-                                   intelligenceIndexCostPerTask=None,
-                                   outputSpeed=120.0),
-                solar]
-        return page(look), page(look)
+        """Both looks serve solar-pro-2, which the previous capture lacks."""
+        return (solar_page(leaderboard_record(intelligenceIndexCostPerTask=None, outputSpeed=120.0), SOLAR),) * 2
 
     def test_a_quiet_hour_with_a_matching_previous_capture_is_unchanged(self):
         # Threading a matching previous capture through a quiet hour must
@@ -1928,22 +1897,17 @@ class CrossRunCaptureTests(unittest.TestCase):
         self.assertEqual((with_prev.cross_run.dropped, with_prev.cross_run.readded), ([], []))
 
     def test_the_live_flip_is_caught_against_the_previous_capture(self):
-        prev = [{"slug": "detail-host-model",
-                 "intelligenceIndexCostPerTask": "$undefined"},
-                leaderboard_record(intelligenceIndex=51,
-                                   intelligenceIndexCostPerTask=None,
-                                   outputSpeed=120.0)]
+        prev = [HOST, leaderboard_record(intelligenceIndexCostPerTask=None, outputSpeed=120.0)]
         captured = self.capture_with_prev(self.flip_pages(), prev)
 
         self.assertTrue(captured.disputed)
-        self.assertEqual((captured.cross_run.dropped, captured.cross_run.readded), ([], ["solar-pro-2"]))
+        self.assertEqual((captured.cross_run.dropped, captured.cross_run.readded), ([], ["Solar Pro 2"]))
         by_slug = {m["slug"]: m for m in captured.models}
         solar = by_slug["solar-pro-2"]
         self.assertEqual(len(solar["genVariants"]), 2)
         self.assertEqual(sum(1 for v in solar["genVariants"] if not v), 1)
         self.assertEqual(solar["intelligenceIndex"], 48.5)
-        # The shared models take no previous-generation slot: no
-        # genVariants key exists on them at all.
+        # The shared models take no previous-generation slot.
         self.assertNotIn("genVariants", by_slug["fixture-model"])
         self.assertNotIn("genVariants", by_slug["detail-host-model"])
 
@@ -2273,7 +2237,7 @@ class TestGenerationRevisit(unittest.TestCase):
         self.assertEqual(list(self.root.glob("*.tmp")), [])
 
     def test_held_retirement_has_empty_slot_and_keeps_presence_layer(self):
-        extra = leaderboard_record(slug="extra-model", intelligenceIndex=25)
+        extra = leaderboard_record(slug="extra-model", id="extra-id", intelligenceIndex=25)
         self.run_hour(40)
         self.run_hour(50, extra_rows=[extra])
         self.run_hour(50, extra_rows=[extra])

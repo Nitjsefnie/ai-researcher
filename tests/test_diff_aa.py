@@ -468,6 +468,12 @@ class ReportTests(unittest.TestCase):
             subject,
             "chore(capture): 2 models, 4 frontier moves across 2 charts, +1/-0")
 
+    def test_effort_variants_sharing_a_slug_are_compared_apart(self):
+        low, top = capture("Opus (low)", intelligence=40, slug="opus"), capture("Opus (max)", intelligence=65, slug="opus")
+        report = self.render([low, top], [low])
+        self.assertIn("== models added: 0", report)
+        self.assertIn("== models removed: 1\n  - Opus (max)", report)
+
     def test_a_removed_model_is_reported(self):
         old = [capture("Incumbent"), capture("Doomed", ident="doomed")]
         new = [capture("Incumbent")]
@@ -1010,7 +1016,8 @@ class RealCaptureTests(unittest.TestCase):
     they are not made of; the committed capture can.
     """
 
-    def test_the_differ_survives_the_committed_capture(self):
+    @staticmethod
+    def report():
         path = str(build.RAW)
         args = argparse.Namespace(old=path, new=path,
                                   old_agents=None, new_agents=None,
@@ -1019,32 +1026,24 @@ class RealCaptureTests(unittest.TestCase):
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             diff_aa.print_report(args)
-        report = buffer.getvalue()
+        return buffer.getvalue()
+
+    def test_the_differ_survives_the_committed_capture(self):
+        report = self.report()
 
         self.assertIn("== models added: 0", report)
         self.assertIn("== models removed: 0", report)
 
     def test_every_committed_record_has_the_identity_the_differ_keys_on(self):
         models = json.loads(build.RAW.read_text(encoding="utf-8"))
-
-        keys = [diff_aa.key(m) for m in models]
-
+        keys = [diff_aa.identity_of(models)(m) for m in models]
         self.assertEqual(len(set(keys)), len(models))
 
     def test_a_commit_message_renders_from_the_committed_capture(self):
         # The same two steps the workflow runs: report, then render it as a
         # message. `--commit-msg` is handled in main(), so print_report alone
         # would not exercise the renderer.
-        path = str(build.RAW)
-        args = argparse.Namespace(old=path, new=path,
-                                  old_agents=None, new_agents=None,
-                                  speed_tol=0.25, tol=0.0, derived=False,
-                                  all=False, commit_msg=False)
-        buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
-            diff_aa.print_report(args)
-
-        message = diff_aa.as_commit_message(buffer.getvalue())
+        message = diff_aa.as_commit_message(self.report())
 
         self.assertRegex(message, r"^chore\(capture\): \d+ models")
         # DERIVED, never pinned. A test over live data asserting a live VALUE is
