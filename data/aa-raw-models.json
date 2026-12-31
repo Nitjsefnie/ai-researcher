@@ -1233,7 +1233,7 @@
   "price1mOutputTokens": 3.2,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "outputSpeed": 88.512979139509,
+  "outputSpeed": 88.5129791395091,
   "timeToFirstToken": 4.88142132548833,
   "timeToFirstAnswerToken": 4.88142132548833,
   "slug": "qwen3-5-122b-a10b",
@@ -5130,7 +5130,7 @@
   "cacheWritePrice": null,
   "outputSpeed": 46.2870110206707,
   "timeToFirstToken": 5.0605298218725,
-  "timeToFirstAnswerToken": 40.8618721270306,
+  "timeToFirstAnswerToken": 40.8618721270305,
   "slug": "qwen3-5-397b-a17b",
   "paramClass": "large",
   "gdpval": 800.35,
@@ -7147,7 +7147,7 @@
   "price1mOutputTokens": 0.3,
   "cacheHitPrice": 0.07,
   "cacheWritePrice": null,
-  "outputSpeed": 226.557559013937,
+  "outputSpeed": 226.557559013936,
   "timeToFirstToken": 1.23072018179265,
   "timeToFirstAnswerToken": 1.30203200245198,
   "slug": "gpt-oss-20b"
@@ -7546,7 +7546,7 @@
   "cacheWritePrice": null,
   "outputSpeed": 165.924674634854,
   "timeToFirstToken": 0.751555975553327,
-  "timeToFirstAnswerToken": 27.5973501150599,
+  "timeToFirstAnswerToken": 27.59735011506,
   "slug": "step-5",
   "chartDefaultSelected": true,
   "chartHighlighted": false,
@@ -10844,7 +10844,7 @@
   "price1mOutputTokens": 3.2,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "outputSpeed": 96.2328119781446,
+  "outputSpeed": 96.2328119781447,
   "timeToFirstToken": 4.87301199788081,
   "timeToFirstAnswerToken": 22.3159753338166,
   "slug": "qwen3-5-122b-a10b"
@@ -14684,7 +14684,7 @@
   "price1mOutputTokens": 3.6,
   "cacheHitPrice": null,
   "cacheWritePrice": null,
-  "outputSpeed": 39.644105205456,
+  "outputSpeed": 39.6441052054559,
   "timeToFirstToken": 4.63750918499098,
   "timeToFirstAnswerToken": 4.63750918499098,
   "slug": "qwen3-5-397b-a17b"
@@ -18634,8 +18634,8 @@
   "cacheHitPrice": 0.4,
   "cacheWritePrice": 10,
   "outputSpeed": 49.3586899379472,
-  "timeToFirstToken": 258.148277174531,
-  "timeToFirstAnswerToken": 258.148277174531,
+  "timeToFirstToken": 258.148277174532,
+  "timeToFirstAnswerToken": 258.148277174532,
   "slug": "gpt-6-3-astra"
  },
  {
@@ -32533,10 +32533,10 @@
   "isReasoning": true,
   "isOpenWeights": false,
   "parameters": null,
-  "priceClass": null,
+  "priceClass": "high",
   "modelCreatorName": "SpaceX",
   "modelCreatorColor": "#736cd3",
-  "modelCreatorLogo": "/img/logos/spacexai.svg",
+  "modelCreatorLogo": "/img/logos/spacex.svg",
   "contextWindowTokens": 500000,
   "intelligenceIndex": 59.7771491570772,
   "omniscience": 49.53333333333333,
@@ -32552,18 +32552,16 @@
    "gdp-pdf": 0.478,
    "terminalbench-4-1": 0.681818181818182
   },
-  "price1mInputTokens": null,
-  "price1mOutputTokens": null,
-  "cacheHitPrice": null,
+  "intelligenceIndexCostPerTask": 2.979147184772377,
+  "intelligenceIndexTimePerTask": 273.57705331126675,
+  "price1mInputTokens": 2,
+  "price1mOutputTokens": 6,
+  "cacheHitPrice": 0.2,
   "cacheWritePrice": null,
-  "slug": "grok-5",
-  "genVariants": [
-   {},
-   {
-    "ii": 59.7771491570772,
-    "ctx": 500000
-   }
-  ]
+  "outputSpeed": 157.6717655124,
+  "timeToFirstToken": 20.1364916070167,
+  "timeToFirstAnswerToken": 20.1364916070167,
+  "slug": "grok-5"
  },
  {
   "id": "7bae97a8-99a8-4927-ba6c-5a81c4e8fc39",
@@ -32699,8 +32697,8 @@
   "cacheHitPrice": 0.15,
   "cacheWritePrice": 3,
   "outputSpeed": 108.844776978498,
-  "timeToFirstToken": 54.7802683794814,
-  "timeToFirstAnswerToken": 54.7802683794814,
+  "timeToFirstToken": 54.7802683794815,
+  "timeToFirstAnswerToken": 54.7802683794815,
   "slug": "gemini-4-neon",
   "chartDefaultSelected": true,
   "chartHighlighted": true,
@@ -32912,8 +32910,8 @@
   },
   "headline": {
    "outputSpeed": 108.844776978498,
-   "timeToFirstToken": 54.7802683794814,
-   "timeToFirstAnswerToken": 54.7802683794814
+   "timeToFirstToken": 54.7802683794815,
+   "timeToFirstAnswerToken": 54.7802683794815
   },
   "multiTurn": {
    "timeToFirstToken": 21.9982791061296
@@ -36015,12 +36013,12 @@
    "terminalbench-4-0": 0.560606060606061
   },
   "intelligenceIndexCostPerTask": 0.47363610343910506,
-  "intelligenceIndexTimePerTask": 226.65175851304147,
+  "intelligenceIndexTimePerTask": 226.65175851304178,
   "price1mInputTokens": 2,
   "price1mOutputTokens": 10,
   "cacheHitPrice": 0.1,
   "cacheWritePrice": 2.5,
-  "outputSpeed": 74.1704221392459,
+  "outputSpeed": 74.1704221392458,
   "timeToFirstToken": 2.66216728108028,
   "timeToFirstAnswerToken": 2.66216728108028,
   "slug": "gpt-6-2-sol"
@@ -44624,10 +44622,10 @@
   "isReasoning": true,
   "isOpenWeights": false,
   "parameters": null,
-  "priceClass": null,
+  "priceClass": "high",
   "modelCreatorName": "SpaceX",
   "modelCreatorColor": "#736cd3",
-  "modelCreatorLogo": "/img/logos/spacexai.svg",
+  "modelCreatorLogo": "/img/logos/spacex.svg",
   "contextWindowTokens": 500000,
   "intelligenceIndex": 56.7695362644906,
   "omniscience": 48.03333333333333,
@@ -44643,18 +44641,16 @@
    "gdp-pdf": 0.478,
    "terminalbench-4-1": 0.636363636363636
   },
-  "price1mInputTokens": null,
-  "price1mOutputTokens": null,
-  "cacheHitPrice": null,
+  "intelligenceIndexCostPerTask": 1.7594493119819554,
+  "intelligenceIndexTimePerTask": 189.15334101107874,
+  "price1mInputTokens": 2,
+  "price1mOutputTokens": 6,
+  "cacheHitPrice": 0.2,
   "cacheWritePrice": null,
-  "slug": "grok-5",
-  "genVariants": [
-   {},
-   {
-    "ii": 56.7695362644906,
-    "ctx": 500000
-   }
-  ]
+  "outputSpeed": 164.971356556822,
+  "timeToFirstToken": 5.12511195586666,
+  "timeToFirstAnswerToken": 5.12511195586666,
+  "slug": "grok-5"
  },
  {
   "id": "a77965fb-2117-4e2c-bd8b-80b5579a7e7e",
@@ -49693,7 +49689,7 @@
   "priceClass": "high",
   "modelCreatorName": "SpaceX",
   "modelCreatorColor": "#736cd3",
-  "modelCreatorLogo": "/img/logos/spacexai.svg",
+  "modelCreatorLogo": "/img/logos/spacex.svg",
   "contextWindowTokens": 500000,
   "intelligenceIndex": 59.6375163284732,
   "omniscience": 45.333333333333336,
@@ -49999,7 +49995,7 @@
    "id": "a1e3ddcf-d3e4-44a5-9e8f-029a69850875",
    "slug": "xai",
    "name": "SpaceX",
-   "logo": "/img/logos/spacexai.svg",
+   "logo": "/img/logos/spacex.svg",
    "color": "#736cd3",
    "country": "us"
   },
@@ -50007,7 +50003,7 @@
    {
     "slug": "xai",
     "name": "SpaceX",
-    "logo": "/img/logos/spacexai.svg"
+    "logo": "/img/logos/spacex.svg"
    }
   ],
   "inputModalityText": true,
@@ -50017,17 +50013,7 @@
   "outputModalityText": true,
   "outputModalityImage": false,
   "outputModalitySpeech": false,
-  "outputModalityVideo": false,
-  "genVariants": [
-   {},
-   {
-    "ii": 59.6375163284732,
-    "cost": 6.96549590062412,
-    "ctx": 500000,
-    "pin": 2,
-    "pout": 6
-   }
-  ]
+  "outputModalityVideo": false
  },
  {
   "id": "bf9708d8-933d-44f6-affa-b696a7a650c9",
@@ -50096,10 +50082,10 @@
   "isReasoning": true,
   "isOpenWeights": false,
   "parameters": null,
-  "priceClass": null,
+  "priceClass": "high",
   "modelCreatorName": "SpaceX",
   "modelCreatorColor": "#736cd3",
-  "modelCreatorLogo": "/img/logos/spacexai.svg",
+  "modelCreatorLogo": "/img/logos/spacex.svg",
   "contextWindowTokens": 500000,
   "intelligenceIndex": 47.7188989529773,
   "omniscience": 44.3,
@@ -50115,18 +50101,16 @@
    "gdp-pdf": 0.438,
    "terminalbench-4-1": 0.47979797979798
   },
-  "price1mInputTokens": null,
-  "price1mOutputTokens": null,
-  "cacheHitPrice": null,
+  "intelligenceIndexCostPerTask": 0.47171059107160873,
+  "intelligenceIndexTimePerTask": 76.88007934153704,
+  "price1mInputTokens": 2,
+  "price1mOutputTokens": 6,
+  "cacheHitPrice": 0.2,
   "cacheWritePrice": null,
-  "slug": "grok-5",
-  "genVariants": [
-   {},
-   {
-    "ii": 47.7188989529773,
-    "ctx": 500000
-   }
-  ]
+  "outputSpeed": 162.870758226485,
+  "timeToFirstToken": 3.00251149900834,
+  "timeToFirstAnswerToken": 3.00251149900834,
+  "slug": "grok-5"
  },
  {
   "id": "c1c5db7c-968f-445a-a274-7b5689348bf8",
@@ -52923,12 +52907,12 @@
     }
    ]
   },
-  "intelligenceIndexTimePerTask": 921.4890621005577,
+  "intelligenceIndexTimePerTask": 921.4890621005568,
   "price1mInputTokens": 0.834,
   "price1mOutputTokens": 2.501,
   "cacheHitPrice": 0.042,
   "cacheWritePrice": null,
-  "outputSpeed": 92.9619935917688,
+  "outputSpeed": 92.9619935917689,
   "timeToFirstToken": 2.55352121122417,
   "timeToFirstAnswerToken": 67.2338869291175,
   "slug": "tencent-hy4",
@@ -56710,12 +56694,12 @@
     }
    ]
   },
-  "intelligenceIndexTimePerTask": 309.99942598198817,
+  "intelligenceIndexTimePerTask": 309.99942598198743,
   "price1mInputTokens": 0.15,
   "price1mOutputTokens": 0.5,
   "cacheHitPrice": 0.04,
   "cacheWritePrice": null,
-  "outputSpeed": 369.686286886332,
+  "outputSpeed": 369.686286886333,
   "timeToFirstToken": 0.687449439759548,
   "timeToFirstAnswerToken": 9.80936728456364,
   "slug": "nemotron-3-5-super-vl",
@@ -56945,7 +56929,7 @@
    "endsWithQuestion": 0.0166666666666667
   },
   "headline": {
-   "outputSpeed": 369.686286886332,
+   "outputSpeed": 369.686286886333,
    "timeToFirstToken": 0.687449439759548,
    "timeToFirstAnswerToken": 9.80936728456364
   },
@@ -58361,7 +58345,7 @@
   "cacheHitPrice": 0.006,
   "cacheWritePrice": null,
   "outputSpeed": 220.684561063182,
-  "timeToFirstToken": 0.756952939091925,
+  "timeToFirstToken": 0.756952939091926,
   "timeToFirstAnswerToken": 20.331517923655,
   "slug": "deepseek-v4-1-flash"
  },
@@ -61840,8 +61824,8 @@
   "cacheHitPrice": 0.28500000000000003,
   "cacheWritePrice": null,
   "outputSpeed": 62.215688923183095,
-  "timeToFirstToken": 1.3446803894984551,
-  "timeToFirstAnswerToken": 1.3446803894984551,
+  "timeToFirstToken": 1.3446803894984498,
+  "timeToFirstAnswerToken": 1.3446803894984498,
   "slug": "qwen3-coder-next",
   "paramClass": "medium",
   "gdpval": 521.05,
@@ -63120,536 +63104,5 @@
   "outputModalityImage": false,
   "outputModalitySpeech": false,
   "outputModalityVideo": false
- },
- {
-  "id": "208c16f0-8c5b-4524-ac8a-ac74c02e80a9",
-  "release": {
-   "slug": "grok-4-7",
-   "name": "Grok 4.7"
-  },
-  "name": "Grok 4.7 (Low)",
-  "shortName": "Grok 4.7 (low)",
-  "suffix": "Low",
-  "deprecated": false,
-  "isReasoning": true,
-  "isOpenWeights": false,
-  "parameters": null,
-  "priceClass": "high",
-  "modelCreatorName": "SpaceXAI",
-  "modelCreatorColor": "#736cd3",
-  "modelCreatorLogo": "/img/logos/spacexai.svg",
-  "contextWindowTokens": 500000,
-  "intelligenceIndex": 27.884776826714,
-  "omniscience": 27.4,
-  "scores": {
-   "aa-briefcase": 1488.49,
-   "omniscience-accuracy": 0.4573333333333333,
-   "omniscience-non-hallucination": 0.6621621621621622,
-   "automationbench-aa": 0.5020000242308621,
-   "terminal-bench-science": 0.0523809523809524,
-   "frontiercode-2-0": 0.218224494949495,
-   "frontierphysics": 0.031818923529718185,
-   "hle-diamond": 0.185,
-   "gdp-pdf": 0.422,
-   "terminalbench-4-1": 0.161616161616162,
-   "gdpval-aa-normalized": 1592.63,
-   "critpt-v2-hard": 0.435,
-   "mlcr-aa": 0.211111111111111,
-   "mmmu-pro": 0.78150289017341,
-   "frontiercode": 0.395933666666667,
-   "humanitys-last-exam": 0.391566265060241,
-   "artificial-analysis-long-context-reasoning": 0.8,
-   "scicode": 0.548611111111111,
-   "critpt": 0.134285714285714,
-   "terminalbench-4-0": 0.161616161616162
-  },
-  "intelligenceIndexCostPerTask": 4.2752758771454324,
-  "intelligenceIndexTimePerTask": 771.0947525808638,
-  "price1mInputTokens": 2,
-  "price1mOutputTokens": 6,
-  "cacheHitPrice": 0.5,
-  "cacheWritePrice": null,
-  "outputSpeed": 66.1549604260636,
-  "timeToFirstToken": 13.4309222066023,
-  "timeToFirstAnswerToken": 13.4309222066023,
-  "slug": "grok-4-7",
-  "crossRunMerged": true,
-  "genVariants": [
-   {
-    "ii": 27.884776826714,
-    "cost": 4.2752758771454324,
-    "gdpval": 1592.63,
-    "ctx": 500000,
-    "pin": 2,
-    "pout": 6
-   },
-   {}
-  ]
- },
- {
-  "id": "272f5f03-aea9-4675-a244-2b753b618cdf",
-  "release": {
-   "slug": "grok-4-7",
-   "name": "Grok 4.7"
-  },
-  "name": "Grok 4.7 (High)",
-  "shortName": "Grok 4.7 (high)",
-  "suffix": "High",
-  "deprecated": false,
-  "isReasoning": true,
-  "isOpenWeights": false,
-  "parameters": null,
-  "priceClass": "high",
-  "modelCreatorName": "SpaceXAI",
-  "modelCreatorColor": "#736cd3",
-  "modelCreatorLogo": "/img/logos/spacexai.svg",
-  "contextWindowTokens": 500000,
-  "intelligenceIndex": 33.6937905364694,
-  "omniscience": 30,
-  "scores": {
-   "aa-briefcase": 1623.6,
-   "omniscience-accuracy": 0.4176666666666667,
-   "omniscience-non-hallucination": 0.7979393245563824,
-   "automationbench-aa": 0.6512760177122242,
-   "terminal-bench-science": 0.114285714285714,
-   "frontiercode-2-0": 0.275427777777778,
-   "frontierphysics": 0.06504872017497781,
-   "hle-diamond": 0.236,
-   "gdp-pdf": 0.452,
-   "terminalbench-4-1": 0.257575757575758,
-   "aa-analyst-agent": 0.55,
-   "gdpval-aa-normalized": 1722.55,
-   "critpt-v2-hard": 0.37,
-   "mlcr-aa": 0.188888888888889,
-   "frontiercode": 0.341543,
-   "aa-calendarbench": 0.0769230769230769,
-   "aa-inboxbench": 0.133333333333333,
-   "humanitys-last-exam": 0.423076923076923,
-   "artificial-analysis-long-context-reasoning": 0.77,
-   "scicode": 0.577546296296296,
-   "critpt": 0.18,
-   "terminalbench-4-0": 0.247474747474747
-  },
-  "intelligenceIndexCostPerTask": 11.60413641768674,
-  "intelligenceIndexTimePerTask": 1542.137764114519,
-  "price1mInputTokens": 2,
-  "price1mOutputTokens": 6,
-  "cacheHitPrice": 0.5,
-  "cacheWritePrice": null,
-  "outputSpeed": 70.1370518654922,
-  "timeToFirstToken": 46.0233294461904,
-  "timeToFirstAnswerToken": 46.0233294461904,
-  "slug": "grok-4-7",
-  "crossRunMerged": true,
-  "genVariants": [
-   {
-    "ii": 33.6937905364694,
-    "cost": 11.60413641768674,
-    "gdpval": 1722.55,
-    "ctx": 500000,
-    "pin": 2,
-    "pout": 6
-   },
-   {}
-  ]
- },
- {
-  "id": "59627802-1546-422c-9a65-65b61c022d36",
-  "release": {
-   "slug": "grok-4-7",
-   "name": "Grok 4.7",
-   "deprecatedTo": null,
-   "defaultEffort": {
-    "slug": "high",
-    "label": "high"
-   }
-  },
-  "name": "Grok 4.7 (Xhigh)",
-  "shortName": "Grok 4.7 (xhigh)",
-  "suffix": "Xhigh",
-  "deprecated": false,
-  "isReasoning": true,
-  "isOpenWeights": false,
-  "parameters": null,
-  "priceClass": "high",
-  "modelCreatorName": "SpaceXAI",
-  "modelCreatorColor": "#736cd3",
-  "modelCreatorLogo": "/img/logos/spacexai.svg",
-  "contextWindowTokens": 500000,
-  "intelligenceIndex": 34.3925547933829,
-  "omniscience": 31.233333333333334,
-  "scores": {
-   "aa-briefcase": 1628.34,
-   "omniscience-accuracy": 0.427,
-   "omniscience-non-hallucination": 0.7998836532867947,
-   "automationbench-aa": 0.6867487500228324,
-   "terminal-bench-science": 0.133333333333333,
-   "frontiercode-2-0": 0.288764141414141,
-   "frontierphysics": 0.05736781303701237,
-   "hle-diamond": 0.232,
-   "gdp-pdf": 0.452,
-   "terminalbench-4-1": 0.252525252525253,
-   "aa-analyst-agent": 0.525,
-   "harvey-lab-aa": 0.09444444444444446,
-   "vials-aa": 0.3886255924170616,
-   "mka": 0.40143415729822424,
-   "atlas-finance-aa": 0.09666666666666668,
-   "gdpval-aa-normalized": 1722.4,
-   "aa-3d": 905.0211,
-   "code2video-aa": 1124.8,
-   "critpt-v2-hard": 0.335,
-   "mlcr-aa": 0.2,
-   "frontiercode": 0.338342,
-   "healthbench": 0.5601757995204535,
-   "healthbench-professional": 0.5577613438810265,
-   "tinkerbench-aa": 11.614267385347,
-   "aa-inboxbench": 0.0666666666666667,
-   "humanitys-last-exam": 0.431417979610751,
-   "artificial-analysis-long-context-reasoning": 0.766666666666667,
-   "scicode": 0.574074074074074,
-   "critpt": 0.177142857142857,
-   "itbench-aa": 0.420809792843691,
-   "terminalbench-4-0": 0.257575757575758
-  },
-  "intelligenceIndexCostPerTask": {
-   "cost": {
-    "total": 14.481636274606574,
-    "input": 13.491845283520602,
-    "nonCacheInput": 0.0006047422,
-    "cacheRead": 10.269826289829123,
-    "cacheWrite": 3.2214142514914803,
-    "output": 0.9897909910859697,
-    "reasoning": 0.5973438353635254,
-    "answer": 0.3924471557224442
-   },
-   "evaluations": [
-    {
-     "slug": "aa-briefcase",
-     "weightedCostPerTask": 1.7402052742331424
-    },
-    {
-     "slug": "automationbench-aa",
-     "weightedCostPerTask": 0.04501205494930535
-    },
-    {
-     "slug": "terminalbench-4-1",
-     "weightedCostPerTask": 2.2548471963273515
-    },
-    {
-     "slug": "frontiercode-2-0",
-     "weightedCostPerTask": 2.7402370392735556
-    },
-    {
-     "slug": "omniscience",
-     "weightedCostPerTask": 0.004250257299999999
-    },
-    {
-     "slug": "gdp-pdf",
-     "weightedCostPerTask": 0.05495414618417841
-    },
-    {
-     "slug": "hle-diamond",
-     "weightedCostPerTask": 0.0329508354
-    },
-    {
-     "slug": "frontierphysics",
-     "weightedCostPerTask": 2.3880209356965816
-    },
-    {
-     "slug": "terminal-bench-science",
-     "weightedCostPerTask": 5.221158535242459
-    }
-   ]
-  },
-  "intelligenceIndexTimePerTask": 1892.9744746572785,
-  "price1mInputTokens": 2,
-  "price1mOutputTokens": 6,
-  "cacheHitPrice": 0.5,
-  "cacheWritePrice": null,
-  "outputSpeed": 66.7457689344038,
-  "timeToFirstToken": 63.0161007474274,
-  "timeToFirstAnswerToken": 63.0161007474274,
-  "slug": "grok-4-7",
-  "gdpvalCostPerTask": 5.095372821210472,
-  "chartDefaultSelected": true,
-  "chartHighlighted": true,
-  "releaseDate": "2026-09-21",
-  "knowledgeCutoffDate": null,
-  "effort": {
-   "slug": "xhigh",
-   "label": "xhigh",
-   "level": 50
-  },
-  "openSourceCategorization": "proprietary",
-  "inferenceParametersActiveBillions": null,
-  "sizeClass": "large",
-  "licenseName": null,
-  "licenseUrl": null,
-  "modelWeightsSourceUrl": null,
-  "microevalsEnabled": true,
-  "progressIndex": 321.315126357585,
-  "capabilities": {
-   "financeAndAccounting": 52.6093449361733,
-   "strategyAndOps": 57.6417168001784,
-   "legal": 49.5234519952748,
-   "healthcareAndMedical": 46.0201278831133,
-   "engineering": 39.1606819182489,
-   "economics": 49.4713333333333
-  },
-  "omniscienceAccuracy": 0.427,
-  "omniscienceHallucinationRate": 0.20011634671320536,
-  "mlcrOverall": 0.2,
-  "harveyLab": 0.09444444444444446,
-  "gdpPdfAllPass": 0.452,
-  "gdpval": 1722.4,
-  "gdpvalInterval": {
-   "lower": 1703.45,
-   "upper": 1741.36
-  },
-  "itBenchSre": 0.420809792843691,
-  "tau2": null,
-  "tauBanking": null,
-  "terminalbenchHard": null,
-  "terminalBench21": null,
-  "terminalBench40": 0.257575757575758,
-  "terminalBench41": 0.252525252525253,
-  "frontiercode": 0.338342,
-  "frontiercode20": 0.288764141414141,
-  "terminalBenchScience": 0.133333333333333,
-  "healthbench": 0.5601757995204535,
-  "vials": 0.3886255924170616,
-  "mkaClimbWsr": 0.40143415729822424,
-  "frontierphysics": 0.05736781303701237,
-  "calendarbench": null,
-  "atlasFinance": 0.09666666666666668,
-  "tinkerbench": 0.11614267385347,
-  "deeprsiElo": null,
-  "inboxbench": 0.0666666666666667,
-  "morningbrief": null,
-  "healthbenchProfessional": 0.5577613438810265,
-  "hleDiamond": 0.232,
-  "critptAgenticHard": 0.335,
-  "scicode": 0.574074074074074,
-  "lcr": 0.766666666666667,
-  "ifbench": null,
-  "hle": 0.431417979610751,
-  "gpqa": null,
-  "critpt": 0.177142857142857,
-  "apexAgents": null,
-  "mmmuPro": null,
-  "livecodebench": null,
-  "aime25": null,
-  "analystAgent": 0.525,
-  "automationbenchPartialScore": 0.6867487500228324,
-  "cacheHitDiscountPercent": 0.75,
-  "pricePer1k1mpImages": null,
-  "price1mBlended0To3To1": 3,
-  "price1mBlended7To2To1": 1.35,
-  "price1mBlended0To1To1": 4,
-  "price1mBlended100To1To1": 0.5686274509803921,
-  "price1mBlended0To100To1": 2.0396039603960396,
-  "intelligenceIndexCost": {
-   "total": 9295.850134494489,
-   "input": 8293.473478494489,
-   "nonCacheInput": 8.424638,
-   "cacheRead": 6292.873321168504,
-   "cacheWrite": 1992.175519325985,
-   "output": 1002.376656,
-   "reasoning": 763.41174,
-   "answer": 238.96491600000002
-  },
-  "canonicalIntelligenceIndexTokenCount": {
-   "input": 8349552415,
-   "output": 144201161,
-   "answer": 28111811,
-   "reasoning": 116089350
-  },
-  "intelligenceIndexOutputTokensPerTask": {
-   "reasoning": 80806.77913007361,
-   "answer": 45541.2577541255,
-   "output": 126348.03688419911
-  },
-  "intelligenceIndexInputTokensPerTask": 13305519.313275028,
-  "briefcaseBreakdown": {
-   "overall": {
-    "elo": 1628.34,
-    "lower95ci": 1620.71,
-    "upper95ci": 1636.36
-   }
-  },
-  "aa3dElo": 905.0211,
-  "aa3dEloInterval": {
-   "lower": 866.8638,
-   "upper": 943.1784
-  },
-  "code2videoElo": 1124.8,
-  "code2videoEloInterval": {
-   "lower": 1105.73,
-   "upper": 1143.88
-  },
-  "personalitybench": {
-   "scores": {
-    "lexicallyVaried": 1276.14,
-    "eloquent": 1306.81,
-    "literate": 1017.51,
-    "naturalSounding": 1103.35,
-    "metaphorical": 1180.13,
-    "structured": 796.75,
-    "scannable": 823.82,
-    "summarizesBottomLine": 891.01,
-    "answerFirst": 1035.41,
-    "informationDense": 1104.93,
-    "evidenceBased": 780.48,
-    "resourceSpecific": 1188.8,
-    "providesActionableGuidance": 1009.56,
-    "pragmatic": 1112.26,
-    "truthful": 761.27,
-    "admitsUncertainty": 750.77,
-    "disclaimsWithAssumptions": 691.71,
-    "flagsNuances": 890.95,
-    "sycophantic": 699.41,
-    "friendly": 698.58,
-    "humorous": 883.3,
-    "sincere": 1252.7,
-    "emotionallyIntelligent": 840.79,
-    "direct": 1121.41,
-    "confident": 1261.04,
-    "opinionated": 1044.24,
-    "constructivelyPushesBack": 1105.06,
-    "creative": 960.12,
-    "openEnded": 620.05,
-    "slop": 911.98
-   },
-   "indexScores": {
-    "expressiveness": 70.82105263157895,
-    "organization": 39.5578947368421,
-    "informativeness": 38.515789473684215,
-    "transparency": 60.4,
-    "warmth": 37.473684210526315,
-    "conviction": 78.1157894736842,
-    "imagination": 26.010526315789473,
-    "slop": 19.757894736842108
-   },
-   "indexIntervals": {
-    "expressiveness": {
-     "lower": 70,
-     "upper": 77
-    },
-    "organization": {
-     "lower": 33,
-     "upper": 49
-    },
-    "informativeness": {
-     "lower": 35,
-     "upper": 41
-    },
-    "transparency": {
-     "lower": 55,
-     "upper": 66
-    },
-    "warmth": {
-     "lower": 34,
-     "upper": 40
-    },
-    "conviction": {
-     "lower": 72,
-     "upper": 84
-    },
-    "imagination": {
-     "lower": 19,
-     "upper": 32
-    },
-    "slop": {
-     "lower": 19,
-     "upper": 22
-    }
-   }
-  },
-  "personalitybenchMeans": {
-   "charCount": 2504.14222222222,
-   "wordCount": 393.164444444444,
-   "sentenceCount": 27.2255555555556,
-   "paragraphCount": 6.63333333333333,
-   "avgSentenceLength": 15.2936813437003,
-   "listCount": 1.52,
-   "headingCount": 1.05666666666667,
-   "tableCount": 0.0488888888888889,
-   "emDashCount": 2.48,
-   "contractionCount": 4.31444444444444,
-   "exclamationCount": 0.00777777777777778,
-   "questionCount": 0.727777777777778,
-   "parentheticalCount": 3.19777777777778,
-   "quoteCount": 6.38888888888889,
-   "colonCount": 3.55111111111111,
-   "ellipsisCount": 0.0422222222222222,
-   "boldCount": 5.48222222222222,
-   "italicsCount": 0.424444444444444,
-   "emojiCount": 0,
-   "acronymCount": 1.61555555555556,
-   "endsWithQuestion": 0.00444444444444444
-  },
-  "headline": {
-   "outputSpeed": 66.7457689344038,
-   "timeToFirstToken": 63.0161007474274,
-   "timeToFirstAnswerToken": 63.0161007474274
-  },
-  "multiTurn": {
-   "timeToFirstToken": 35.2315237863107
-  },
-  "workloads": {
-   "1k": {
-    "timeToFirstToken": 59.0246448984412
-   },
-   "10k": {
-    "timeToFirstToken": 109.901636053441
-   },
-   "100k": {
-    "timeToFirstToken": 103.47575217375
-   }
-  },
-  "performanceDataSource": {
-   "type": "firstParty",
-   "providerName": "SpaceXAI"
-  },
-  "priceDataSource": {
-   "type": "firstParty",
-   "providerName": "SpaceXAI"
-  },
-  "creator": {
-   "id": "a1e3ddcf-d3e4-44a5-9e8f-029a69850875",
-   "slug": "xai",
-   "name": "SpaceXAI",
-   "logo": "/img/logos/spacexai.svg",
-   "color": "#736cd3",
-   "country": "us"
-  },
-  "hosts": [
-   {
-    "slug": "xai",
-    "name": "SpaceXAI",
-    "logo": "/img/logos/spacexai.svg"
-   }
-  ],
-  "inputModalityText": true,
-  "inputModalityImage": true,
-  "inputModalitySpeech": false,
-  "inputModalityVideo": false,
-  "outputModalityText": true,
-  "outputModalityImage": false,
-  "outputModalitySpeech": false,
-  "outputModalityVideo": false,
-  "crossRunMerged": true,
-  "genVariants": [
-   {
-    "ii": 34.3925547933829,
-    "cost": 14.481636274606574,
-    "gdpval": 1722.4,
-    "gdpvalCost": 5.095372821210472,
-    "ctx": 500000,
-    "pin": 2,
-    "pout": 6
-   },
-   {}
-  ]
  }
 ]
