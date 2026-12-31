@@ -56,7 +56,7 @@ METRIC_ORDER = ("coding", "intelligence", "agentic")
 # that is not effort at all "(Reasoning)", "(Non-reasoning)", "(Jan '25)".
 # Only the effort component is stripped; the rest identifies a genuinely
 # different configuration and must survive.
-EFFORT = re.compile(r"^(minimal|low|medium|high|xhigh|max)(\s+effort)?$", re.I)
+EFFORTS = frozenset({"minimal", "low", "medium", "high", "xhigh", "max"})
 # The dict-repr form AA's own displayLabel carries on some agent runs --
 # "Codex - GPT-6 Luna (max) ({'reasoning_effort': 'max'})". The inner value
 # is the same effort word the other two shapes carry; a typo'd key or a
@@ -66,45 +66,43 @@ EFFORT_DICT = re.compile(
     r"'(minimal|low|medium|high|xhigh|max)'\s*\}$", re.I)
 
 
+def is_effort(part):
+    """Whether `part` is one effort word, bare or followed by "effort"."""
+    word, *rest = part.lower().split() or [""]
+    return word in EFFORTS and rest in ([], ["effort"])
+
+
+def _groups(name):
+    """Each (text before a "(...)" group, the group's comma-parts), then (the
+    rest, None).
+
+    A "(" with no ")" after it opens no group, so the walk stops there: linear
+    in the parens' count, where a regex backtracks for ~54 s on a crafted name
+    of ~80k (#47). The text loses the whitespace before its group, which a kept
+    group renders back as one space and an emptied group takes with it.
+    """
+    i = 0
+    while (p := name.find("(", i)) != -1 and (close := name.find(")", p + 1)) != -1:
+        yield name[i:p].rstrip(), [part.strip() for part in name[p + 1:close].split(",")]
+        i = close + 1
+    yield name[i:], None
+
+
 def _effort_scan(name):
-    r"""-> (segments, found): one linear scan over `name`'s groups.
+    """-> (segments, found): the name re-rendered without its effort words.
 
-    The next "(" that has a ")" after it opens a group, its content is split
-    on commas, effort words are pulled out and everything else is kept. A "("
-    with no ")" after it can never open a group, so the scan stops there and
-    the rest is kept verbatim -- which is what keeps a pathological name
-    (a capture-crafted name of ~80k parens takes ~54 s under regex
-    backtracking) linear instead of quadratic in the parens' count.
-
-    `segments` is the name re-rendered without the effort words: the leading
-    text, then for each group either its kept remainder with the one-space
-    lead-in a kept group renders back with, or nothing when the group was
-    all-effort and takes its whitespace with it (same as the regex's \s*
-    prefix). The scan appends the tail unconditionally, so `segments[0]`
-    always exists. `found` carries every effort word in order of appearance.
+    `segments` is the leading text, then each group's kept remainder, nothing
+    for an all-effort group; `segments[0]` always exists. `found` carries every
+    effort word in order of appearance.
     """
     found = []
     out = []
-    i = 0
-    while True:
-        p = name.find("(", i)
-        if p == -1:
-            break
-        close = name.find(")", p + 1)
-        if close == -1:
-            break
-        # The reader between the previous match and the group: one space is
-        # what a kept group renders back with, and an all-effort group takes
-        # the whitespace with it (same as the regex's \s* prefix).
-        lead = p
-        while lead > i and name[lead - 1].isspace():
-            lead -= 1
-        out.append(name[i:lead])
+    for text, parts in _groups(name):
+        out.append(text)
         kept = []
-        for part in name[p + 1:close].split(","):
-            part = part.strip()
+        for part in parts or ():
             dict_effort = EFFORT_DICT.match(part)
-            if EFFORT.match(part):
+            if is_effort(part):
                 found.append(part)
             elif dict_effort:
                 found.append(dict_effort.group(1))
@@ -112,8 +110,6 @@ def _effort_scan(name):
                 kept.append(part)
         if kept:
             out.append(" (" + ", ".join(kept) + ")")
-        i = close + 1
-    out.append(name[i:])
     return out, found
 
 
@@ -157,59 +153,23 @@ def display_name(name):
     - otherwise the dict part REWRITES to its bare effort word;
     - anything else survives verbatim, case included.
 
-    Group and whitespace rules are _effort_scan's (a kept group renders with
-    a one-space lead, an emptied group takes its whitespace with it, a "("
-    with no ")" after it stops the scan and keeps the rest verbatim), and the
-    walk stays #47-linear. Case-insensitive like EFFORT/EFFORT_DICT, on both
-    the dict key and the effort word the drop compares.
+    Case-insensitive on both the dict key and the effort word the drop compares.
     """
-    # Pass 1: the effort words the name carries as PLAIN parts, normalized
-    # the way split_effort normalizes them ("Max Effort" and "max" are one
-    # word). The drop test reads all of them, wherever they sit, so a dict
-    # group before its plain twin drops all the same.
-    plain = set()
-    i = 0
-    while True:
-        p = name.find("(", i)
-        if p == -1:
-            break
-        close = name.find(")", p + 1)
-        if close == -1:
-            break
-        for part in name[p + 1:close].split(","):
-            part = part.strip()
-            if EFFORT.match(part):
-                plain.add(part.lower().replace(" effort", ""))
-        i = close + 1
-    # Pass 2: render. Two linear walks, never a regex over the whole name --
-    # that shape has been measured at ~54 s.
+    # The plain effort words, normalized the way split_effort normalizes them.
+    plain = {part.lower().replace(" effort", "") for _, parts in _groups(name)
+             for part in parts or () if is_effort(part)}
     out = []
-    i = 0
-    while True:
-        p = name.find("(", i)
-        if p == -1:
-            break
-        close = name.find(")", p + 1)
-        if close == -1:
-            break
-        lead = p
-        while lead > i and name[lead - 1].isspace():
-            lead -= 1
-        out.append(name[i:lead])
+    for text, parts in _groups(name):
+        out.append(text)
         kept = []
-        for part in name[p + 1:close].split(","):
-            part = part.strip()
+        for part in parts or ():
             dict_effort = EFFORT_DICT.match(part)
-            if EFFORT.match(part) or dict_effort is None:
+            if is_effort(part) or dict_effort is None:
                 kept.append(part)
-            elif dict_effort.group(1).lower() in plain:
-                pass  # the plain part already says it; the dict echo drops
-            else:
+            elif dict_effort.group(1).lower() not in plain:
                 kept.append(dict_effort.group(1))
         if kept:
             out.append(" (" + ", ".join(kept) + ")")
-        i = close + 1
-    out.append(name[i:])
     return "".join(out).strip()
 
 
@@ -722,8 +682,6 @@ def merge_captures(base: list, detail: list) -> list:
 # in it would execute when the page opens, and a __DATA__ in it would splice
 # the JSON payload out of its template slot. The read is the chokepoint every
 # sink is downstream of, so it accepts that one shape and refuses the rest.
-CAPTURE_STAMP_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
-
 # fetch_aa.py writes the stamp beside the capture it stamps, and this build
 # reads that capture from RAW and AGENTS_RAW -- so the capture is present
 # exactly when one of these input files sits beside the stamp.
@@ -772,14 +730,11 @@ def read_capture_stamp(stamp_path: pathlib.Path) -> str:
         # Still fail-closed, but the designed refusal rather than a
         # traceback: the offending bytes themselves are the content named.
         raise _stamp_refusal(stamp_path, repr(raw)) from None
-    valid = CAPTURE_STAMP_RE.fullmatch(value) is not None
-    if valid:
-        # The writer can only emit a real calendar date, so a date-shaped
-        # non-date (2026-13-99) is refused too.
-        try:
-            dt.date.fromisoformat(value)
-        except ValueError:
-            valid = False
+    # The round trip accepts only the writer's own form of a real calendar date.
+    try:
+        valid = dt.date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        valid = False
     if not valid:
         raise _stamp_refusal(stamp_path, repr(value))
     return value
@@ -1072,18 +1027,13 @@ def render_main_tbody(rows):
                 if metric_of(row, "parameters") and id(row) in front_sets["parameters"]:
                     params += " " + _tag("parameter frontier", "tag f")
                 cells.append(f'<td class="n">{params}</td>')
-        pin = _dispute_cell(row, "pin", lambda v: "$" + js_number(v))
-        pout = _dispute_cell(row, "pout", lambda v: "$" + js_number(v))
-        cells.append(
-            f'<td class="n{" dispute" if pin is not None else ""}">'
-            + (pin if pin is not None
-               else (EM_DASH if row["pin"] is None else "$" + js_number(row["pin"])))
-            + "</td>")
-        cells.append(
-            f'<td class="n{" dispute" if pout is not None else ""}">'
-            + (pout if pout is not None
-               else (EM_DASH if row["pout"] is None else "$" + js_number(row["pout"])))
-            + "</td>")
+        for field in ("pin", "pout"):
+            price = _dispute_cell(row, field, lambda v: "$" + js_number(v))
+            cells.append(
+                f'<td class="n{" dispute" if price is not None else ""}">'
+                + (price if price is not None
+                   else (EM_DASH if row[field] is None else "$" + js_number(row[field])))
+                + "</td>")
         cells.append(
             "<td class=\"n\">"
             + (EM_DASH if row["tps"] is None else js_number(row["tps"]))
