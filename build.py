@@ -49,21 +49,21 @@ METRIC_ORDER = ("coding", "intelligence", "agentic")
 # cost axis, and estimating the missing half is off the table.
 
 
-# AA encodes the effort knob in the model name; there is no field for it. The
-# trailing parenthetical is one of four things -- a bare effort level "(high)",
+# AA's coding and detail records can carry effort.slug, but the leaderboard
+# omits it. Read the name for a bare effort level "(high)",
 # an effort clause inside a config list "(Adaptive Reasoning, Max Effort)",
 # AA's dict-repr display label "('reasoning_effort': 'max')", or something
 # that is not effort at all "(Reasoning)", "(Non-reasoning)", "(Jan '25)".
 # Only the effort component is stripped; the rest identifies a genuinely
 # different configuration and must survive.
-EFFORTS = frozenset({"minimal", "low", "medium", "high", "xhigh", "max"})
+EFFORTS = frozenset({"minimal", "low", "medium", "high", "xhigh", "max", "persistent"})
 # The dict-repr form AA's own displayLabel carries on some agent runs --
 # "Codex - GPT-6 Luna (max) ({'reasoning_effort': 'max'})". The inner value
 # is the same effort word the other two shapes carry; a typo'd key or a
 # non-effort value must NOT match.
 EFFORT_DICT = re.compile(
     r"^\{\s*'reasoning_effort'\s*:\s*"
-    r"'(minimal|low|medium|high|xhigh|max)'\s*\}$", re.I)
+    r"'(minimal|low|medium|high|xhigh|max|persistent)'\s*\}$", re.I)
 
 
 def is_effort(part):
