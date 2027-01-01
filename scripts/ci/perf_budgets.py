@@ -50,14 +50,10 @@ Measurement JSON (``--measure [--out FILE]``, schema_version 1):
   script added to the page context before navigation, so the load window
   covers the entire initial script run. GATED ONLY FOR HOVER: the
   load/filter/sort journeys' mutation counts carry the rendered
-  frontier-table rows (fillFrontiers appends one tr with 8 td per
-  frontier row per metric), and frontier sizes are properties of the
-  capture's geometry, not of code -- so those three are measured and
-  reported, never gated (issue #112). Hover's count is tooltip work
-  only and is row- and frontier-independent; it stays absolute.
-- long_task_count: main-thread tasks longer than 50 ms during the window
-  (PerformanceObserver 'longtask'); takeRecords() is drained at read
-  time so nothing still queued escapes the count. Interaction journeys
+  frontier rows, a property of the capture and not of code, so those
+  three are reported, never gated (issue #112). Hover's is tooltip work.
+- long_task_count: main-thread tasks with more than 50 ms of CPU time
+  during the window, from the browser's trace. Interaction journeys
   count only tasks starting inside the interaction span -- from the
   counter reset to the page clock taken after the last event -- so a
   background task landing outside it cannot pollute the count; the load
@@ -77,7 +73,7 @@ Measurement JSON (``--measure [--out FILE]``, schema_version 1):
 sets #count part-way through its synchronous run, so settle alone does
 not bound the load window: the budgetable counters are read only after a
 fixed quiet beat following settle, once the initial render has fully
-completed and longtask delivery has flushed.
+completed.
 
 Journeys:
 - load: a warm-up navigation, then the measured navigation -> settled.
@@ -371,7 +367,7 @@ build = _load_build()
 
 
 _INIT_SCRIPT = """\
-window.__perf = {added: 0, removed: 0, tasks: [], spans: [], entry: null};
+window.__perf = {added: 0, removed: 0, spans: [], entry: null};
 new MutationObserver((mutations) => {
   for (const m of mutations) {
     if (m.type === 'childList') {
@@ -380,15 +376,6 @@ new MutationObserver((mutations) => {
     }
   }
 }).observe(document, {childList: true, subtree: true});
-const taskObserver = new PerformanceObserver((list) => {
-  for (const e of list.getEntries()) {
-    if (e.duration > 50) {
-      window.__perf.tasks.push({d: e.duration, s: e.startTime});
-    }
-  }
-});
-taskObserver.observe({type: 'longtask', buffered: true});
-window.__perfObs = taskObserver;
 document.addEventListener('pointermove', () => {
   const entry = performance.now();
   Promise.resolve().then(() => {
@@ -404,19 +391,13 @@ document.addEventListener('pointermove', () => {
 
 _JS_READ = """() => {
   const p = window.__perf;
-  if (window.__perfObs) {
-    for (const e of window.__perfObs.takeRecords()) {
-      if (e.duration > 50) p.tasks.push({d: e.duration, s: e.startTime});
-    }
-  }
-  return {added: p.added, removed: p.removed, tasks: p.tasks,
-          spans: p.spans};
+  performance.mark('perf-epoch');
+  return {added: p.added, removed: p.removed, spans: p.spans};
 }"""
 
 _JS_RESET = """() => {
   window.__perf.added = 0;
   window.__perf.removed = 0;
-  window.__perf.tasks = [];
   window.__perf.spans = [];
   return performance.now();
 }"""
@@ -445,8 +426,26 @@ def _chromium_executable():
 
 def _new_page(browser):
     page = browser.new_page(viewport=VIEWPORT)
+    browser.start_tracing(page=page, categories=[
+        'disabled-by-default-devtools.timeline', 'blink.user_timing'])
     page.context.add_init_script(_INIT_SCRIPT)
     return page
+
+
+def _long_tasks(trace):
+    """Start times, on the page clock, of the page's tasks over 50 ms of CPU.
+
+    CPU time and not duration: on a busy machine a short task that loses its
+    core for a while lasts long, and the page has no part in that.
+    """
+    events = json.loads(trace)['traceEvents']
+    epoch = [e for e in events if e['name'] == 'perf-epoch'][-1]
+    tasks = [e for e in events if e['name'] == 'RunTask' and 'dur' in e
+             and (e['pid'], e['tid']) == (epoch['pid'], epoch['tid'])]
+    if not any('tdur' in e for e in tasks):
+        raise RuntimeError('the trace gives no CPU time for any page task')
+    return [(e['ts'] - epoch['ts']) / 1000 + epoch['args']['data']['startTime']
+            for e in tasks if e.get('tdur', 0) > 50_000]
 
 
 def _read_counters(page, t0=-1.0, t_end=_INF):
@@ -458,7 +457,8 @@ def _read_counters(page, t0=-1.0, t_end=_INF):
     post-interaction quiet beat cannot pollute the count.
     """
     read = page.evaluate(_JS_READ)
-    tasks = [t for t in read['tasks'] if t0 <= t['s'] <= t_end]
+    trace = page.context.browser.stop_tracing()
+    tasks = [start for start in _long_tasks(trace) if t0 <= start <= t_end]
     return {'added': read['added'], 'removed': read['removed'],
             'tasks': tasks, 'spans': read['spans']}
 
@@ -557,14 +557,16 @@ def _run_hover(browser, uri):
     return mutated, len(read['tasks']), float(sum(read['spans']))
 
 
-def _journey_record(metrics, walls):
-    """{"dom_nodes_mutated": int, "long_task_count": int,
-    "wall_ms_median": float} from run 1's counters and the median wall."""
-    mutated, long_tasks = metrics
+def _journey_record(runs):
+    """One journey's record from its (dom_nodes_mutated, long_tasks, ms) runs.
+
+    The fewest long tasks of any run: a busy machine also adds CPU time to a
+    task, but never removes any, and a regression shows in every run.
+    """
     return {
-        'dom_nodes_mutated': mutated,
-        'long_task_count': long_tasks,
-        'wall_ms_median': float(statistics.median(walls)),
+        'dom_nodes_mutated': runs[0][0],
+        'long_task_count': min(run[1] for run in runs),
+        'wall_ms_median': float(statistics.median(run[2] for run in runs)),
     }
 
 
@@ -594,25 +596,17 @@ def measure_journeys(browser, uri):
     """Every journey's record, measured against an already-open browser.
 
     The same protocol measure() uses -- MEASURE_RUNS fresh-page runs per
-    journey, budgetable metrics from run 1, walls the median (report
-    only). `browser` must be launched the way measure() launches its own
-    (``--js-flags=--expose-gc`` included): the journeys place the load's
-    garbage collection through window.gc(), which the flag is what
-    provides.
+    journey, folded by _journey_record. `browser` must be launched the way
+    measure() launches its own (``--js-flags=--expose-gc`` included), since the
+    journeys place the load's garbage collection through window.gc().
     """
-    load_walls = []
-    load_read = None
-    for _ in range(MEASURE_RUNS):
-        wall_ms, read = _run_load(browser, uri)
-        load_walls.append(wall_ms)
-        if load_read is None:
-            load_read = read
-    if load_read is None:
+    loads = [_run_load(browser, uri) for _ in range(MEASURE_RUNS)]
+    if not loads:
         raise RuntimeError('the load journey measured no run')
     return {
-        'load': _journey_record(
-            (load_read['added'] + load_read['removed'],
-             len(load_read['tasks'])), load_walls),
+        'load': _journey_record([
+            (read['added'] + read['removed'], len(read['tasks']), wall_ms)
+            for wall_ms, read in loads]),
         'filter': _click_journey(browser, uri, '#fSup'),
         'sort': _click_journey(browser, uri, "#tbl th[data-k='ii']"),
         'hover': _hover_journey(browser, uri),
@@ -652,25 +646,11 @@ def measure():
 
 
 def _click_journey(browser, uri, selector):
-    metrics = None
-    walls = []
-    for _ in range(MEASURE_RUNS):
-        run = _run_click(browser, uri, selector)
-        if metrics is None:
-            metrics = (run[0], run[1])
-        walls.append(run[2])
-    return _journey_record(metrics, walls)
+    return _journey_record([_run_click(browser, uri, selector) for _ in range(MEASURE_RUNS)])
 
 
 def _hover_journey(browser, uri):
-    metrics = None
-    walls = []
-    for _ in range(MEASURE_RUNS):
-        run = _run_hover(browser, uri)
-        if metrics is None:
-            metrics = (run[0], run[1])
-        walls.append(run[2])
-    return _journey_record(metrics, walls)
+    return _journey_record([_run_hover(browser, uri) for _ in range(MEASURE_RUNS)])
 
 
 def _parser():

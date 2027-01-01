@@ -1910,6 +1910,16 @@ class PerfBudgetTests(unittest.TestCase):
             "(path: head exceeds base) -- make the page meet the budget "
             "again; re-seeding a budget is the lead's explicit call")
 
+    def test_a_script_that_burns_cpu_is_one_long_task_in_load_and_in_click(self):
+        # pylint: disable=protected-access
+        page = pathlib.Path(self._page_dir.name) / "burn.html"
+        page.write_text("""<b id="count">1</b><button onclick="burn()">x</button><script>
+            function burn() { for (let i = window.sum = 0; i < 1e8; i++) window.sum += i % 7; }
+            burn();</script>""", encoding="utf-8")
+        _, load = perf_budgets._run_load(self.browser, page.as_uri())
+        _, click, _ = perf_budgets._run_click(self.browser, page.as_uri(), "button")
+        self.assertEqual((len(load["tasks"]), click), (1, 1))
+
     def _fixture_measurement(self, root, models, agents):
         """Build a fixture page under `root` (never out/) and measure it
         through the harness: {code_bytes, gated journey metrics}."""
@@ -1998,11 +2008,8 @@ class PerfBudgetTests(unittest.TestCase):
             build.RAW, build.AGENTS_RAW = (root / "models.json",
                                            root / "coding-agents.json")
             try:
-                # The class browser is already live (playwright's sync
-                # API refuses a second instance in one thread), so the
-                # proof drives the harness's own runners against the
-                # 686-built page and its own gate -- the same functions
-                # `--check` runs, without a second sync_playwright.
+                # Playwright's sync API refuses a second instance in one
+                # thread, so this drives the functions `--check` runs.
                 with tempfile.TemporaryDirectory(
                         prefix=".gate-686-build-", dir=build.ROOT) as bld:
                     page = pathlib.Path(bld) / "frontier-models.html"
@@ -2032,23 +2039,14 @@ class PerfBudgetTests(unittest.TestCase):
             "survive -- a budget moved with the data")
 
 
-# The pin crowd test_pinned_names_stay_labelled_on_every_chart pins on the
-# intelligence chart: a count large enough to exhaust the clear slots, so the
-# clamp fallback is the only option. A property of the test's own fixture --
-# never of the ambient capture.
+# The pin crowd of test_pinned_names_stay_labelled_on_every_chart: enough to
+# exhaust the clear slots, so the clamp fallback is the only option.
 PIN_CROWD = 40
 
 # The row count of PerfBudgetTests' deterministic fixture capture.
-# Measured on this box, 8 runs: code_bytes 78687 against the committed 79700;
-# long_task_count maxima load 1 / filter 1 / sort 1 / hover 0 against the
-# committed 2 / 2 / 2 / 1; hover dom_nodes_mutated 32 against the committed
-# 40 -- every budget met with margin, the load journey still crossing the
-# 50 ms threshold so the long-task family keeps gating. 58 rows (the
-# decoupling proof's large size) also passes but occasionally pushes hover's
-# single long task onto its budget of 1, so the reference page sits at the
-# largest size probed that keeps the tightest budget clear. A property of
-# the gate's own page -- never of the ambient capture. Re-measure before
-# changing.
+# The largest size probed that keeps hover's budget of one long task clear
+# while the load still crosses the 50 ms threshold. A property of the gate's own
+# page -- never of the ambient capture. Re-measure before changing.
 _PERF_FIXTURE_MODELS = 40
 
 

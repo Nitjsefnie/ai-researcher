@@ -59,6 +59,27 @@ def test_code_bytes_excludes_row_regions_with_lf_or_crlf(newline):
         chrome.replace(b"\n", newline))
 
 
+def _trace(*tasks):
+    epoch = {"name": "perf-epoch", "pid": 1, "tid": 1, "ts": 900_000, "args": {"data": {"startTime": 500.0}}}
+    return json.dumps({"traceEvents": [{"name": "RunTask", "pid": 1, "tid": 1, **task} for task in tasks] + [epoch]})
+
+
+def test_long_tasks_counts_cpu_time_of_the_page_and_not_duration():
+    burning = {"ts": 600_000, "dur": 90_000, "tdur": 80_000}
+    trace = _trace(burning, {"ts": 700_000, "dur": 386_000, "tdur": 9_000}, {**burning, "tid": 2})
+    assert perf._long_tasks(trace) == [200.0]  # pylint: disable=protected-access
+
+
+def test_a_journey_takes_the_fewest_long_tasks_of_its_runs():
+    record = perf._journey_record([(5, 3, 9.0), (6, 2, 1.0), (7, 3, 4.0)])  # pylint: disable=protected-access
+    assert record == {"dom_nodes_mutated": 5, "long_task_count": 2, "wall_ms_median": 4.0}
+
+
+def test_a_trace_without_cpu_times_is_refused():
+    with pytest.raises(RuntimeError, match="no CPU time"):
+        perf._long_tasks(_trace({"ts": 600_000, "dur": 90_000}))  # pylint: disable=protected-access
+
+
 @pytest.mark.parametrize("failure", [False, True])
 def test_measure_owns_driver_and_browser_temp(tmp_path, monkeypatch, failure):
     """Exercise measure's wiring without importing or installing Playwright."""
@@ -182,9 +203,7 @@ def test_valid_document_loads(tmp_path):
 
 
 def test_report_only_byte_counts_are_unknown_fields_in_a_budget(tmp_path):
-    # bytes.raw / bytes.gzip are dominated by the capture: the ratchet
-    # must refuse to budget them, exactly like wall_ms_median
-    # (data-coupled leaves never enter the document).
+    # bytes.raw and bytes.gzip follow the capture, so no budget takes them.
     payload = _document()
     payload["bytes"]["raw"] = 248000
     with pytest.raises(ValueError, match="unknown field: raw"):
@@ -192,9 +211,7 @@ def test_report_only_byte_counts_are_unknown_fields_in_a_budget(tmp_path):
 
 
 def test_load_dom_budget_is_an_unknown_field(tmp_path):
-    # The load journey's mutation count carries the capture's frontier
-    # geometry (fillFrontiers' frontier rows): it is measured and
-    # reported, never gated.
+    # The load's mutation count follows the capture's frontier rows.
     payload = _document()
     payload["journeys"]["load"]["dom_nodes_mutated"] = 8700
     with pytest.raises(ValueError,
@@ -265,9 +282,7 @@ def test_float_budget_refused(tmp_path):
 
 
 def test_integral_float_budget_refused(tmp_path):
-    # 1.0 is a whole number but not the canonical spelling: a budget
-    # is an integer in the document, exactly like the thresholds doc's
-    # one-decimal-place rule for coverage numbers.
+    # 1.0 is a whole number but not the canonical spelling.
     payload = _document()
     payload["journeys"]["filter"]["long_task_count"] = 1.0
     with pytest.raises(ValueError, match="must be an integer"):
@@ -378,10 +393,7 @@ def test_gate_below_budget_passes():
 
 
 def test_gate_ignores_report_only_metrics():
-    # wall_ms_median rides along in every measurement journey and is
-    # never gated -- even a huge wall cannot produce a finding. The
-    # load/filter/sort DOM counts are the same class of report-only
-    # number: measured, reported, never judged.
+    # wall_ms_median and the load/filter/sort DOM counts are never judged.
     measurement = _measurement(**{"journeys.load.wall_ms_median": 99999.0},
                                **{"journeys.load.dom_nodes_mutated": 999999},
                                **{"journeys.filter.dom_nodes_mutated": 9999},
@@ -428,17 +440,11 @@ def test_gate_missing_code_bytes_field_is_loud():
 
 
 def test_check_with_missing_budgets_fails_closed(tmp_path, capsys):
-    # A --check whose budgets path does not exist must refuse with exit 2
-    # and a line naming the path -- never measure first and never pass
-    # for want of a document.
+    # A missing budgets path refuses with exit 2 and a line naming it.
     missing = tmp_path / "absent.json"
     assert perf.main(["--check", "--budgets", str(missing)]) == 2
     captured = capsys.readouterr()
-    # The message prefix and the file's basename, not raw-path
-    # containment: on Windows the OSError line renders the path
-    # repr-escaped (backslashes doubled), so the full path as spelled
-    # here cannot be matched portably. The basename survives both
-    # spellings.
+    # The basename: on Windows the OSError line doubles the path's backslashes.
     assert "cannot read budgets" in captured.err
     assert missing.name in captured.err
 
@@ -506,10 +512,7 @@ def test_build_page_strips_the_stamp_and_restores_everything(
         monkeypatch):
     # white-box: the stamp/OUT restore contract IS the test
     # pylint: disable=protected-access
-    # _build_page: the page it writes is the canonical stamp-less build
-    # whatever the environment carried, and the environment + build.OUT
-    # are restored afterwards -- both arms of each conditional. The temp
-    # output lives under the repo root: build.main() prints
+    # The temp output lives under the repo root: build.main() prints
     # OUT.relative_to(ROOT), which refuses an outside path.
     old_out = build.OUT
     with tempfile.TemporaryDirectory(
@@ -529,9 +532,6 @@ def test_build_page_strips_the_stamp_and_restores_everything(
 
 
 def test_measure_journeys_refuses_a_run_count_of_zero(monkeypatch):
-    # the load journey's defensive guard: a harness configured to take
-    # no runs has measured nothing, and must say so loudly rather than
-    # fabricate a record
     monkeypatch.setattr(perf, "MEASURE_RUNS", 0)
     with pytest.raises(RuntimeError, match="measured no run"):
         perf.measure_journeys(None, "file:///unused")
