@@ -390,17 +390,11 @@ def empty_columns(rows):
             if all(r[column] in (None, "") for r in rows if r["kind"] == kind)]
 
 
-def marker_free(text):
-    """Captured text as HTML that can carry no template marker."""
-    return html.escape(text).replace("_", "&#95;")
-
-
 def coding_benchmarks(agents):
-    """The benchmarks the captured runs were scored on, as AA's rows name them,
-    in HTML that can carry no template marker."""
+    """The benchmarks the captured runs were scored on, as AA's rows name them, in HTML."""
     names = dict.fromkeys(name for a in agents for e in a.get("evals") or ()
                           if (name := nested_text(e, "evaluationDatasetSlug")))
-    return marker_free(", ".join(names)) or EM_DASH
+    return html.escape(", ".join(names)) or EM_DASH
 
 
 def metric_of(row, metric):
@@ -902,13 +896,6 @@ METRIC_LABELS = {
 # order -- the order the script's Set-union preserves for ties.
 VIEW_ORDER = ("coding", "intelligence", "parameters", "agentic")
 
-# A marker in a rendered tbody would be spliced by a substitution that runs
-# after the tbody replacements -- "__DATA__" in a name would have the JSON
-# payload written into its cell -- so a build carrying one refuses, naming
-# the marker, the same fail-red culture as the stamp and commit-shape
-# validations.
-TEMPLATE_MARKERS = ("__DATA__", "__PROVENANCE__", "__CAPTURED__", "__TBODY_")
-
 
 def frontier_layer(rows, metric):
     """The frontier in the page's display order: cost ascending, score
@@ -1056,25 +1043,8 @@ def render_main_tbody(rows):
 
 
 def render_static_tbodies(rows):
-    """Both static tbody strings, in template order, guarded.
-
-    A captured string carrying a template marker would be spliced by a
-    substitution that runs after the tbody replacements -- so a build
-    carrying one refuses here rather than shipping a page with a marker
-    left in it, exactly as the stamp read refuses a stamp-shaped attack.
-    """
-    rendered = (("the frontier table", render_frontier_tbody(rows)),
-                ("the full table", render_main_tbody(rows)))
-    for name, tbody in rendered:
-        for marker in TEMPLATE_MARKERS:
-            if marker in tbody:
-                raise SystemExit(
-                    f"the static {name} carries the template marker "
-                    f"{marker} -- a captured string reached the rendered "
-                    "tbody and the later substitutions would splice it; "
-                    "refusing to build"
-                )
-    return rendered[0][1], rendered[1][1]
+    """Both static tbody strings, in template order."""
+    return render_frontier_tbody(rows), render_main_tbody(rows)
 
 
 def main(*, generation_state: bytes | None | EllipsisType = ...):
@@ -1157,16 +1127,11 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
     # whole bytes concatenated models-then-agents -- a reader holding the
     # committed data directory can verify it today, with no workflow change.
     # The source commit renders only when the build's environment carries one.
-    # Replaced FIRST so the payload, still inserted last, can never be
-    # re-substituted by a captured string carrying this marker.
     digest = hashlib.sha256()
     for capture in (RAW, AGENTS_RAW):
         digest.update(capture.read_bytes())
     commit = os.environ.get("AI_RESEARCHER_AA_SOURCE_COMMIT") or os.environ.get("AA_SOURCE_COMMIT") or ""
-    # Only a SHA-shaped value renders. The env is build-machine input, and a
-    # value carrying a template marker would otherwise be spliced by the
-    # later __CAPTURED__/__DATA__ substitutions -- anything else renders
-    # nothing, exactly as if the variable were unset.
+    # Only a SHA-shaped value renders; anything else counts as unset.
     if not re.fullmatch(r"[0-9a-f]{7,40}", commit, re.I):
         commit = ""
     commit_note = (f" Source commit <code>{html.escape(commit)}</code>."
@@ -1179,28 +1144,27 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
                    "concatenated in that order.")
     provenance = ("Capture <code>" + digest.hexdigest() + "</code> &mdash; sha256 over "
                   + inputs_note + commit_note)
-    # No value substituted before the payload can carry a marker: the stamp is
-    # a validated date, the commit a validated SHA, the counts are numbers,
-    # marker_free escapes the underscores of the benchmark and evaluation
-    # names, and render_static_tbodies refuses a marker. The payload,
-    # which captured strings flow through, goes in LAST.
+    # One pass fills every slot of the page, so no value, a captured string
+    # carrying a marker included, is ever searched for markers itself.
     frontier_tbody, main_tbody = render_static_tbodies(rows)
-    # Resolve the adjacent state/provenance slots in one pass over the page.
-    footer_note = (generation_hold_note(RAW.parent, generation_state)
-                   + "</p>\n    <p>" + provenance)
-    OUT.write_text(TEMPLATE.replace("__GENERATION_HOLD__</p>\n    <p>__PROVENANCE__", footer_note)
-                   .replace("__CAPTURED__", captured)
-                   .replace("__CODING_BENCHMARKS__", coding_benchmarks(agents))
-                   .replace("__EVALS__", marker_free(stats["evals"]))
-                   .replace("__TOTAL__", str(stats["total"]))
-                   .replace("__PLOTTED__", str(stats["plotted"]))
-                   .replace("__CODING_RUNS__", str(stats["metricCounts"]["coding"]))
-                   .replace("__AGENTIC_MODELS__", str(stats["metricCounts"]["agentic"]))
-                   .replace("__SIZED_MODELS__", str(stats["parameterCount"]))
-                   .replace("__TBODY_FRONTIER__", frontier_tbody)
-                   .replace("__TBODY_MAIN__", main_tbody)
-                   .replace("__DATA__", payload),
-                   encoding="utf-8")
+    slots = {
+        "CAPTURED": captured,
+        "PLOTTED": str(stats["plotted"]),
+        "TOTAL": str(stats["total"]),
+        "CODING_RUNS": str(stats["metricCounts"]["coding"]),
+        "AGENTIC_MODELS": str(stats["metricCounts"]["agentic"]),
+        "SIZED_MODELS": str(stats["parameterCount"]),
+        "CODING_BENCHMARKS": coding_benchmarks(agents),
+        "EVALS": html.escape(stats["evals"]),
+        "TBODY_FRONTIER": frontier_tbody,
+        "TBODY_MAIN": main_tbody,
+        "GENERATION_HOLD": generation_hold_note(RAW.parent, generation_state),
+        "PROVENANCE": provenance,
+        "DATA": payload,
+    }
+    page = list[str](TEMPLATE.split("__"))
+    page[1::2] = [slots[name] for name in page[1::2]]
+    OUT.write_text("".join(page), encoding="utf-8")
     dep = sum(1 for r in intelligence_rows if r["dep"])
     print(f"wrote {OUT.relative_to(ROOT)}")
     print(f"  {stats['plotted']} models plotted "

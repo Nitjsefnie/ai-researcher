@@ -286,7 +286,7 @@ class SourceFieldTests(unittest.TestCase):
         section = _build_in_temp_dir().split('<section id="coding">')[1].split("</p>")[0]
         self.assertEqual([name for name in names if name not in section], [])
         hostile = [{"evals": [{"evaluationDatasetSlug": "<b>__DATA__"}]}]
-        self.assertEqual(build.coding_benchmarks(hostile), "&lt;b&gt;&#95;&#95;DATA&#95;&#95;")
+        self.assertEqual(build.coding_benchmarks(hostile), "&lt;b&gt;__DATA__")
         self.assertEqual(build.coding_benchmarks([{}]), build.EM_DASH)
 
 
@@ -370,8 +370,6 @@ class GeneratedArtifactTests(unittest.TestCase):
         )
 
     def test_remote_strings_are_inert_in_the_inline_json_script(self):
-        # No template marker here: a build refuses one outright
-        # (test_a_template_marker_in_a_captured_string_refuses_the_build).
         lower = "</script><script>document.documentElement.dataset.auditLower=1</script>"
         mixed = "</ScRiPt><ScRiPt>document.documentElement.dataset.auditMixed=1</sCrIpT>"
         upper = "</SCRIPT><SCRIPT>document.documentElement.dataset.auditUpper=1</SCRIPT>"
@@ -610,10 +608,7 @@ class StaticTableRenderTests(unittest.TestCase):
             "Alpha Agent - Fixture Model (high) ",      # ...not name order
         ])
 
-    def test_a_template_marker_in_a_captured_string_refuses_the_build(self):
-        # A captured string carrying a template marker would be spliced by
-        # the payload substitution that runs after the tbody replacement --
-        # the build must fail red rather than splice it into the page.
+    def test_a_template_marker_in_a_captured_string_is_plain_text(self):
         model = model_fixture()
         model["name"] = "Marker __DATA__ Model (high)"
         with tempfile.TemporaryDirectory(prefix=".issue-97-build-",
@@ -622,8 +617,7 @@ class StaticTableRenderTests(unittest.TestCase):
             raw, agents_raw = root / "models.json", root / "coding-agents.json"
             output = root / "frontier-models.html"
             raw.write_text(json.dumps([model]), encoding="utf-8")
-            # the coding axis needs a row of its own, or the empty-axis
-            # guard fires before the marker guard ever runs
+            # the coding axis needs a row, or the empty-axis guard refuses
             agents_raw.write_text(json.dumps([{
                 "id": "marker-agent", "displayLabel": "Marker Agent (high)",
                 "agentName": "Marker Agent",
@@ -634,11 +628,12 @@ class StaticTableRenderTests(unittest.TestCase):
             old_raw, old_agents, old_out = build.RAW, build.AGENTS_RAW, build.OUT
             try:
                 build.RAW, build.AGENTS_RAW, build.OUT = raw, agents_raw, output
-                with self.assertRaises(SystemExit) as raised:
-                    with contextlib.redirect_stdout(io.StringIO()):
-                        build.main()
-                self.assertIn("__DATA__", str(raised.exception))
-                self.assertFalse(output.exists())
+                with contextlib.redirect_stdout(io.StringIO()):
+                    build.main()
+                page = output.read_text(encoding="utf-8")
+                self.assertEqual(page.count("const DATA = {"), 1)
+                self.assertIn('<td class="name">Marker __DATA__ Model (high) ', page)
+                self.assertIn('"name":"Marker __DATA__ Model (high)"', page)
             finally:
                 build.RAW, build.AGENTS_RAW, build.OUT = old_raw, old_agents, old_out
 
@@ -716,8 +711,6 @@ class CaptureStampTests(unittest.TestCase):
         self.assertIn("<script>alert(1)</script>", message)
 
     def test_a_payload_placeholder_stamp_is_refused_naming_file_format_and_content(self):
-        # __DATA__ in the stamp would be replaced by the JSON payload itself,
-        # splicing the payload (quotes included) out of its template slot.
         with self.assertRaises(SystemExit) as raised:
             self.build_with_stamp("__DATA__")
 
