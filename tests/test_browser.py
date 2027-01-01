@@ -305,7 +305,7 @@ class BrowserInteractionTests(unittest.TestCase):
         names = ", ".join(name for _, _, name in COMPOSITION)
         page = self._capture_page("disputed")
         self.assertIn(f"Intelligence Index v{VERSION} comprises {names}. The",
-                      page.locator("p:has(#evals)").inner_text())
+                      page.locator(".foot p").first.inner_text())
         page.close()
 
     def test_non_frontier_points_pin_a_visible_name_on_capability_charts(self):
@@ -2380,7 +2380,7 @@ class DisputeBrowserTests(unittest.TestCase):
 
     def test_the_footer_without_a_recorded_composition_names_no_version(self):
         page = self._loaded_page()
-        self.assertIn("Intelligence Index comprises —. The", page.locator("p:has(#evals)").inner_text())
+        self.assertIn("Intelligence Index comprises —. The", page.locator(".foot p").first.inner_text())
         page.close()
 
     def test_disputed_points_and_connector_render_per_chart(self):

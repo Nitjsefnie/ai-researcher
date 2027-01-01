@@ -197,8 +197,8 @@ literals. The browser tests are what cover those.
 The page carries a second ratchet: **performance budgets** in
 `.github/perf-budgets.json`, and every budgeted number is code-only. The
 page's budgeted byte count is `code_bytes` — the page's weight once every
-build-time-rendered row region (the `const DATA` payload and the two static
-tbody bodies) is excised — so capture growth moves nothing the ratchet gates.
+build-time-rendered data region (the `const DATA` payload, the two static
+tbody bodies and the text of each `data-built` element) is excised — so capture growth moves nothing the ratchet gates.
 Of the reader journeys (load, filter, sort, hover) only hover's DOM mutation
 count and every journey's long-task count are gated; the load/filter/sort DOM
 counts are measured and reported by `scripts/ci/perf_budgets.py --measure`

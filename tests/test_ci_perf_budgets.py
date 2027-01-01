@@ -49,10 +49,12 @@ perf = _load("perf_budgets")
 def test_code_bytes_excludes_row_regions_with_lf_or_crlf(newline):
     raw = (b'const DATA = {"rows":[1,2]};\n(function(){\n'
            b'<table id="fTable"><tbody>frontier rows</tbody></table>\n'
-           b'<table id="tbl"><tbody>all rows</tbody></table>\n')
+           b'<table id="tbl"><tbody>all rows</tbody></table>\n'
+           b'<div class="v" data-built>103 of 322</div><span data-built></span>\n')
     chrome = (b'const DATA = ;\n(function(){\n'
               b'<table id="fTable"></table>\n'
-              b'<table id="tbl"></table>\n')
+              b'<table id="tbl"></table>\n'
+              b'<div class="v" data-built></div><span data-built></span>\n')
     assert perf.code_bytes(raw.replace(b"\n", newline)) == len(
         chrome.replace(b"\n", newline))
 
@@ -114,11 +116,8 @@ def test_measure_owns_driver_and_browser_temp(tmp_path, monkeypatch, failure):
 
 
 def _document():
-    """A valid budgets document: maxima over every gated metric.
-
-    The load/filter/sort records carry NO dom_nodes_mutated budget --
-    those counts are measured and reported only.
-    """
+    """A valid budgets document: maxima over every gated metric. The
+    load/filter/sort DOM counts are measured and reported only."""
     return {
         "schema_version": 1,
         "bytes": {"code_bytes": 72000},
