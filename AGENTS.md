@@ -331,7 +331,10 @@ or hand-fix JSON — when:
   fails to decompress or parse; or the records change schema or share no
   dispute-capable field with the leaderboard — each message naming the page
   URL, or the data file's path where one was read;
-- the Coding Agent Index falls below `CODING_ROW_FLOOR` paired rows.
+- the Coding Agent Index falls below `CODING_ROW_FLOOR` paired rows;
+- a look-back run (`--cross-run-lookback`) would leave the capture with more
+  than a quarter (`MAX_MODEL_LOSS`) fewer models than the previous one. A hand
+  run without that flag takes a real cut.
 
 A model value the leaderboard and detail routes disagree on is never one of
 these: precedence resolves it, silently and always.

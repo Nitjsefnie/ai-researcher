@@ -138,15 +138,12 @@ PAGE_WINDOW_SECONDS = (PAGE_ATTEMPTS - 1) * FETCH_TIMEOUT_SECONDS + sum(PAGE_BAC
 # a retry: both looks are published, both are kept when they disagree.
 DISPUTE_LOOK_SPACING_SECONDS = 180
 
+# One run may remove this share of the models; the presence layer holds a lost one for one run only (#569).
+MAX_MODEL_LOSS = 0.25
+
 # Fields that NEVER go red and never identify a generation: AA's speed and
-# latency family re-samples every hour BY DESIGN (median/quartile output
-# speed, time-to-first-token, end-to-end latency, and the timescale chart
-# data built from them), so two looks of the SAME generation routinely
-# disagree on them and a dispute raised on that movement would hold the
-# page red permanently. The set is hardcoded and never widened silently:
-# a new speed-shaped field starts as a generation-identity difference that
-# never reds (it is not dispute-capable) and joins this set only by a
-# reviewed change to this constant.
+# latency family re-samples every hour, so two looks of the SAME generation
+# disagree on them. A new speed-shaped field joins only by a reviewed change.
 NEVER_RED_FIELDS = frozenset({
     "endToEndResponseTime",
     "intelligenceIndexTimePerTask",
@@ -1102,6 +1099,9 @@ def capture(cached_base: str | None, cached_detail: str | None,
     if prev_records is not None:
         # A hold freezes rendered speeds, including canonical absence.
         models = carry_detail_fills(models, prev_records, universe | HELD_SPEED_FIELDS if rendering_hold else universe, detail)
+        if len(models) < len(prev_records) * (1 - MAX_MODEL_LOSS):
+            sys.exit(f"{URL}: the capture holds {len(models)} models, the previous one {len(prev_records)} -- re-read AA "
+                     f"by hand before losing over {MAX_MODEL_LOSS:.0%}; a run without --cross-run-lookback takes a real cut")
     return Capture(models, host, index.version, generations, disputed, cross_run,
                    revisit_action,
                    detail_withheld=withheld[0], evaluation_withheld=withheld[1],
