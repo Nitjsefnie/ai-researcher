@@ -3,6 +3,7 @@
 import json
 import pathlib
 import sys
+from contextlib import nullcontext
 
 import pytest
 
@@ -253,6 +254,16 @@ def test_cross_run_presence_sees_union_as_served_evidence(tmp_path, monkeypatch)
     assert "genVariants" not in retired_now
     current_now = next(r for r in captured.models if r["slug"] == "current")
     assert json.dumps(current_now) == json.dumps(previous[1])
+
+
+@pytest.mark.parametrize("left,verdict", [(22, pytest.raises(SystemExit, match="holds 22 models, the previous one 30")), (23, nullcontext())])
+def test_a_second_short_read_that_loses_over_a_quarter_of_the_models_refuses(tmp_path, monkeypatch, left, verdict):
+    """The first short read holds the lost models as disputed, so the second is the one that would drop them."""
+    full = leaderboard() + [dict(leaderboard()[1], id=f"id-{n}", slug=f"m{n}", name=f"M{n}") for n in range(28)]
+    held = capture_pages(tmp_path, monkeypatch, short := full[:left], short, [detail_record()], full).models
+    assert len(held) == len(full)
+    with verdict:
+        assert len(capture_pages(tmp_path, monkeypatch, short, short, [detail_record()], held).models) == left
 
 
 def test_cross_run_generation_revisit_keeps_union_through_hold_and_exit(tmp_path, monkeypatch):
