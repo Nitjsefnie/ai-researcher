@@ -1820,24 +1820,11 @@ perf_budgets = _load_perf_budgets()
 
 
 class PerfBudgetTests(unittest.TestCase):
-    """The CI gate for the tighten-only perf ratchet.
+    """The CI gate for the tighten-only budgets in .github/perf-budgets.json.
 
-    This class runs only in the browser cell, so this is where CI enforces the committed
-    budgets in .github/perf-budgets.json on every pull request. Nothing
-    about the journeys or the verdict is re-implemented here: the
-    journeys come from the harness's own runners
-    (scripts/ci/perf_budgets.py) and the verdict from its own gate, so
-    this class and `perf_budgets.py --check` share one runner and one
-    gate logic and cannot drift on those; the capture behind each is
-    deliberately different -- this class's fixed fixture, the CLI's the
-    checkout's own.
-
-    The gated page is built from this class's own DETERMINISTIC fixture
-    capture, never the ambient data/: budgets measure code cost and must
-    be capture-size-invariant, but AA's rollout size moves the scale
-    underneath a page built from the ambient capture. The fixture is
-    byte-identical every run, so the gate judges ONE fixed workload against
-    the committed ceilings, whatever AA ships.
+    The journeys and the verdict are scripts/ci/perf_budgets.py's own, so this
+    class and its `--check` cannot drift. The gated page is built from a fixed
+    fixture capture, never the ambient data/, so AA's volume moves nothing.
     """
 
     @classmethod
@@ -2125,13 +2112,13 @@ class ZeroScoreBrowserTests(unittest.TestCase):
             prefix=".issue-146-browser-", dir=build.ROOT)
         data = pathlib.Path(cls._dir.name) / "data"
         data.mkdir()
-        # An Intelligence Index of 0.0 puts the page's only model on the
-        # intelligence frontier carrying a zero score.
+        # The page's only model is on the frontier with a zero score.
         (data / "aa-raw-models.json").write_text(
             json.dumps([test_build.model_fixture(intelligence=0.0, gdpval=-120.5)]),
             encoding="utf-8")
         (data / "aa-raw-coding-agents.json").write_text(
-            json.dumps([test_build.agent_fixture()]), encoding="utf-8")
+            json.dumps([{**test_build.agent_fixture(), "isUnavailable": True,
+                         "model": {"isReasoning": True}}]), encoding="utf-8")
         (data / "captured-at.txt").write_text("2026-10-04\n", encoding="utf-8")
         build.RAW = data / "aa-raw-models.json"
         build.AGENTS_RAW = data / "aa-raw-coding-agents.json"
@@ -2179,6 +2166,19 @@ class ZeroScoreBrowserTests(unittest.TestCase):
             # a negative GDPval-AA Elo on its frontier has no $/point either
             row = page.locator("#fTable tbody tr", has_text="GDPval-AA").first
             self.assertEqual(row.locator("td").all_text_contents()[3:6], ["-120.5", "$8.00", "—"])
+        finally:
+            page.close()
+
+    def test_reasoning_only_keeps_a_reasoning_run_and_names_its_missing_api(self):
+        page = self.browser.new_page()
+        try:
+            page.goto(build.OUT.as_uri())
+            page.locator("#fReas").click()
+            row = page.locator("#tbl tbody tr", has_text="Fixture Agent")
+            self.assertEqual(row.locator("td.name .tag").all_text_contents(), ["no public API"])
+            page.locator("#svg-coding circle.pt").first.hover()
+            tip = page.locator("#tip-coding .trow").all_text_contents()
+            self.assertEqual(tip[-1], "Public APInone")
         finally:
             page.close()
 

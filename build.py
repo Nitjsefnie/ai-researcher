@@ -337,13 +337,10 @@ def build_agent_rows(agents, models):
         run_model = nested_text(a, "display", "model")
         release = nested_text(a, "model", "release", "shortName")
         rows.append({
-            # The reader-facing name, same as model rows: the dict-form
-            # effort text is decoded out of it, and the RAW label survives
-            # only in the capture.
+            # The names and the compact chart label, as on model rows.
             "name": display_name(label),
             "base": base,
             "eff": eff,
-            # The compact chart label, same as model rows.
             "label": display_label(label),
             "kind": "agent",
             "agent": a.get("agentName") or None,
@@ -362,9 +359,11 @@ def build_agent_rows(agents, models):
             },
             "params": None,
             "open": weights.get(run_model, weights.get(release)),
-            "dep": bool(a.get("isUnavailable")),
+            "dep": False,
             "est": False,
-            "reas": False,
+            # Null for a run over several models or a router.
+            "reas": bool((a.get("model") or {}).get("isReasoning")),
+            "noApi": bool(a.get("isUnavailable")),  # AA's legend: "No publicly available API"
             "lic": None,
             "ctx": None,
             "rel": None,
@@ -995,6 +994,8 @@ def render_main_tbody(rows):
         cells = ['<tr>', f'<td class="name">{html.escape(row["name"])} ']
         if row["dep"]:
             cells.append(_tag("vendor-retired", "tag"))
+        if row.get("noApi"):
+            cells.append(_tag("no public API", "tag"))
         cells.append("</td>")
         cells.append(f"<td>{html.escape(show_text(row['creator']))}</td>")
         for metric in METRIC_ORDER:
@@ -1617,11 +1618,9 @@ const DATA = __DATA__;
   const strokeOf = r => unknownWeights(r) ? colourOf(r) : "var(--surface-1)";
   const weightsOf = r => unknownWeights(r) ? "not published"
                        : (r.open ? (r.lic || "open") : "proprietary");
-  // Secondary tooltip rows shared by every chart, so one record reads the
-  // same wherever it is hovered; the chart's own metric rows come first.
-  // Each value goes through show(), so a field the record does not carry
-  // renders as the em dash, never blank; Context is dispute-capable and
-  // shows the same red pair the table cell does, agreeing keys single.
+  // The tooltip rows every chart shares, after its own metric rows. show()
+  // renders an absent value as the em dash; Context is dispute-capable and
+  // shows the red pair the table cell does, agreeing keys single.
   const secondaryRows = r => {
     const dCtx=disputedOf(r,"ctx");
     return [
@@ -2202,6 +2201,7 @@ const DATA = __DATA__;
       lines.push([key==="parameters" ? "On parameter frontier" : "On frontier",
                   plot.front.has(hit.r) ? "yes" : "no — superseded"]);
       if(hit.r.dep) lines.push(["Vendor status","retired"]);
+      if(hit.r.noApi) lines.push(["Public API","none"]);
       for(const [k,v,d] of lines){
         const row=document.createElement("div"); row.className="trow";
         const a=document.createElement("span"); a.textContent=k;
@@ -2313,8 +2313,8 @@ const DATA = __DATA__;
       const nameTd=document.createElement("td");
       nameTd.className="name";
       nameTd.appendChild(document.createTextNode(r.name+" "));
-      if(r.dep){const s=document.createElement("span");
-        s.className="tag"; s.textContent="vendor-retired"; nameTd.appendChild(s);}
+      if(r.dep||r.noApi){const s=document.createElement("span");
+        s.className="tag"; s.textContent=r.dep?"vendor-retired":"no public API"; nameTd.appendChild(s);}
       tr.appendChild(nameTd);
       add(show(r.creator));
       for(const key of Object.keys(METRICS)){

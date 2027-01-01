@@ -233,8 +233,6 @@ class AgentRowTests(unittest.TestCase):
         self.assertIsNone(rows[0]["params"])
 
     def test_the_lab_is_the_model_maker_not_the_harness_vendor(self):
-        # A Claude Code run on GLM-5.2 files under Z.ai; the lab filter groups
-        # by who made the model being measured.
         rows = build.build_agent_rows([agent_fixture()], [model_fixture()])
 
         self.assertEqual(rows[0]["creator"], "Fixture Lab")
@@ -255,6 +253,18 @@ class AgentRowTests(unittest.TestCase):
         agent = agent_fixture(model="spiffy-blimp350")
 
         self.assertIsNone(build.build_agent_rows([agent], [model_fixture()])[0]["open"])
+
+    def test_a_run_is_reasoning_only_when_its_model_is_marked_so(self):
+        for model in ({"isReasoning": True}, {"isReasoning": False}, None):
+            rows = build.build_agent_rows([{**agent_fixture(), "model": model}], [])
+            self.assertIs(rows[0]["reas"], model == {"isReasoning": True})
+
+    def test_a_run_without_a_public_api_says_so_and_is_not_called_retired(self):
+        for unavailable in (True, False):
+            rows = build.build_agent_rows([{**agent_fixture(), "isUnavailable": unavailable}], [])
+            _, main = build.render_static_tbodies(rows)
+            self.assertEqual('<span class="tag">no public API</span>' in main, unavailable)
+            self.assertNotIn("vendor-retired", main)
 
     def test_a_run_without_a_cost_is_dropped_rather_than_plotted_at_zero(self):
         self.assertEqual(
@@ -453,15 +463,8 @@ class StaticCountsTests(unittest.TestCase):
 
 
 class StaticTableRenderTests(unittest.TestCase):
-    """build.py renders both table bodies into the page.
-
-    The static rows must be the page's own default-state render -- the same
-    cells the JS `fillTable`/`fillFrontiers` produce, from the same
-    formatters -- so the browser drift test holds them equal cell-for-cell
-    at load time. These unit tests pin the pieces exactly: escaping,
-    em-dashes, tags, V8-exact rounding, the default sort and the marker
-    guard that refuses to splice a captured string into the template.
-    """
+    """The static rows are the page's own default-state render: the browser
+    drift test holds them equal to the JS render cell for cell."""
 
     def test_a_full_row_renders_the_exact_cells_the_page_renders(self):
         rows = build.build_rows([model_fixture()])
@@ -511,10 +514,7 @@ class StaticTableRenderTests(unittest.TestCase):
         ))
 
     def test_missing_values_render_as_the_em_dash(self):
-        # A model with no parameters, prices, speed, context or release date:
-        # every absent column renders the page's em dash -- never blank.
-        model = model_fixture(parameters=None)
-        rows = build.build_rows([model])
+        rows = build.build_rows([model_fixture(parameters=None)])
         _, main = build.render_static_tbodies(rows)
 
         self.assertEqual(main, (
