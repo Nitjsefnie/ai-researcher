@@ -390,12 +390,17 @@ def empty_columns(rows):
             if all(r[column] in (None, "") for r in rows if r["kind"] == kind)]
 
 
+def marker_free(text):
+    """Captured text as HTML that can carry no template marker."""
+    return html.escape(text).replace("_", "&#95;")
+
+
 def coding_benchmarks(agents):
     """The benchmarks the captured runs were scored on, as AA's rows name them,
     in HTML that can carry no template marker."""
     names = dict.fromkeys(name for a in agents for e in a.get("evals") or ()
                           if (name := nested_text(e, "evaluationDatasetSlug")))
-    return html.escape(", ".join(names)).replace("_", "&#95;") or EM_DASH
+    return marker_free(", ".join(names)) or EM_DASH
 
 
 def metric_of(row, metric):
@@ -1137,11 +1142,8 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
             if r["params"] is not None and r["metrics"]["intelligence"] is not None
         ),
     }
-    # A rendered axis with nothing on it means the capture moved under us (a
-    # renamed field, a dropped cost slug), and an empty scatter would read as
-    # "nothing qualifies". metricCounts covers the three score/cost axes,
-    # parameterCount the fourth. guard_empty_axes holds or refuses from the
-    # route evidence fetch_aa.py recorded beside the capture (issue #441).
+    # An empty axis means the capture moved under us (a renamed field, a
+    # dropped cost slug); guard_empty_axes holds or refuses (issue #441).
     rendered = {**stats["metricCounts"], "parameters": stats["parameterCount"]}
     guard_empty_axes([axis for axis, n in rendered.items() if not n],
                      read_route_evidence(RAW.parent))
@@ -1154,8 +1156,7 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
     # Provenance. The content hash is a sha256 over the two capture files,
     # whole bytes concatenated models-then-agents -- a reader holding the
     # committed data directory can verify it today, with no workflow change.
-    # The source commit is known only to the build's caller, so it renders
-    # only when the environment carries one; unset renders nothing extra.
+    # The source commit renders only when the build's environment carries one.
     # Replaced FIRST so the payload, still inserted last, can never be
     # re-substituted by a captured string carrying this marker.
     digest = hashlib.sha256()
@@ -1179,8 +1180,9 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
     provenance = ("Capture <code>" + digest.hexdigest() + "</code> &mdash; sha256 over "
                   + inputs_note + commit_note)
     # No value substituted before the payload can carry a marker: the stamp is
-    # a validated date, the commit a validated SHA, coding_benchmarks escapes
-    # its underscores and render_static_tbodies refuses a marker. The payload,
+    # a validated date, the commit a validated SHA, the counts are numbers,
+    # marker_free escapes the underscores of the benchmark and evaluation
+    # names, and render_static_tbodies refuses a marker. The payload,
     # which captured strings flow through, goes in LAST.
     frontier_tbody, main_tbody = render_static_tbodies(rows)
     # Resolve the adjacent state/provenance slots in one pass over the page.
@@ -1189,6 +1191,12 @@ def main(*, generation_state: bytes | None | EllipsisType = ...):
     OUT.write_text(TEMPLATE.replace("__GENERATION_HOLD__</p>\n    <p>__PROVENANCE__", footer_note)
                    .replace("__CAPTURED__", captured)
                    .replace("__CODING_BENCHMARKS__", coding_benchmarks(agents))
+                   .replace("__EVALS__", marker_free(stats["evals"]))
+                   .replace("__TOTAL__", str(stats["total"]))
+                   .replace("__PLOTTED__", str(stats["plotted"]))
+                   .replace("__CODING_RUNS__", str(stats["metricCounts"]["coding"]))
+                   .replace("__AGENTIC_MODELS__", str(stats["metricCounts"]["agentic"]))
+                   .replace("__SIZED_MODELS__", str(stats["parameterCount"]))
                    .replace("__TBODY_FRONTIER__", frontier_tbody)
                    .replace("__TBODY_MAIN__", main_tbody)
                    .replace("__DATA__", payload),
@@ -1238,7 +1246,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div><div class="k">Source</div><div class="v">Artificial Analysis</div></div>
       <div><div class="k">Metric &middot; y</div><div class="v">Coding Agent &middot; Intelligence &middot; GDPval-AA v2.1 Elo</div></div>
       <div><div class="k">Metric &middot; x</div><div class="v">Matched $ / task &middot; total parameters</div></div>
-      <div><div class="k">Models plotted</div><div class="v" id="mStat">&mdash;</div></div>
+      <div><div class="k">Models plotted</div><div class="v" data-built>__PLOTTED__ of __TOTAL__</div></div>
       <div><div class="k">Captured</div><div class="v">__CAPTURED__</div></div>
     </div>
   </div>
@@ -1247,9 +1255,9 @@ TEMPLATE = r"""<!DOCTYPE html>
     <b>Cost per task is measured, not quoted.</b> It is what Artificial Analysis actually spent running the
     model through each index &mdash; input, cached reads, output and reasoning tokens included &mdash; so a
     verbose reasoning model costs more than its per-token price suggests. That is also why the plot is
-    smaller than the full catalogue: AA lists <span id="cTotal">&mdash;</span> models, while complete
-    score-and-cost pairs cover <span id="cCoding">&mdash;</span> agent runs for Coding, <span id="cPlot">&mdash;</span>
-    models for Intelligence and <span id="cAgentic">&mdash;</span> for GDPval-AA v2.1; <span id="cParams">&mdash;</span>
+    smaller than the full catalogue: AA lists <span data-built>__TOTAL__</span> models, while complete
+    score-and-cost pairs cover <span data-built>__CODING_RUNS__</span> agent runs for Coding, <span data-built>__PLOTTED__</span>
+    models for Intelligence and <span data-built>__AGENTIC_MODELS__</span> for GDPval-AA v2.1; <span data-built>__SIZED_MODELS__</span>
     models have both Intelligence Index and total parameters. Everything else is absent rather than estimated.
   </div>
 
@@ -1298,7 +1306,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 
   <section id="coding">
     <h2>1 &middot; Coding Agent Index</h2>
-    <p class="sub">__CODING_BENCHMARKS__, equally weighted. The unit here is an
+    <p class="sub"><span data-built>__CODING_BENCHMARKS__</span>, equally weighted. The unit here is an
       <b>agent plus a model</b> &mdash; Claude Code on Opus 5 (xhigh) is a different row from Codex on the
       same model &mdash; because the harness is part of what is being measured. Score and cost are both
       AA's, read off one run, so nothing is reweighted to put them on the same axis.
@@ -1435,7 +1443,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </section>
 
   <div class="foot">
-    <p>Sourced entirely from Artificial Analysis. Intelligence Index<span id="evals"></span>.
+    <p>Sourced entirely from Artificial Analysis. Intelligence Index<span data-built>__EVALS__</span>.
       The Coding Agent Index carries its own measured cost per task, and the Intelligence Index
       cost is AA's own total. Model rows combine the leaderboard and detail corpus; shared models
       use leaderboard values, with detail fills. Detail-only models can lag a generation
@@ -1461,7 +1469,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 const DATA = __DATA__;
 (function(){
   "use strict";
-  const R = DATA.rows, S = DATA.stats;
+  const R = DATA.rows;
   const $ = id => document.getElementById(id);
   const fmtCost = v => v >= 1 ? "$" + v.toFixed(2) : "$" + v.toFixed(3);
   const fmtParams = v => v == null ? "—" : v >= 1000 ? (v/1000).toFixed(v%1000?1:0)+"T"
@@ -1477,14 +1485,6 @@ const DATA = __DATA__;
   // becomes the space a markdown renderer folds it to inside a cell.
   const mdCell = s => String(s).replace(/\\/g, "\\\\").replace(/\|/g, "\\|")
     .replace(/`/g, "\\`").replace(/\r?\n/g, " ");
-
-  $("mStat").textContent = S.plotted + " of " + S.total;
-  $("cTotal").textContent = S.total;
-  $("cPlot").textContent  = S.plotted;
-  $("cCoding").textContent = S.metricCounts.coding;
-  $("cAgentic").textContent = S.metricCounts.agentic;
-  $("cParams").textContent = S.parameterCount;
-  $("evals").textContent  = S.evals;
 
   // An empty lab (some coding-agent runs do not name one) is not a category:
   // skip it here so no blank entry reaches the dropdown, and show() renders

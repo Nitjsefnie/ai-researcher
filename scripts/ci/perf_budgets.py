@@ -27,8 +27,8 @@ Measurement JSON (``--measure [--out FILE]``, schema_version 1):
   couple the ratchet to AA's data volume (issue #112).
 - bytes.code_bytes: the page's weight once every build-time-rendered
   ROW REGION is excised -- the code and chrome only, byte-identical
-  across same-code/different-data builds. Three regions carry
-  capture-shaped bytes and all three are sliced from the built page
+  across same-code/different-data builds. Four kinds of region carry
+  capture-shaped bytes and all are sliced from the built page
   text itself (never recomputed from build functions):
 
     1. the DATA blob: the span from the ``const DATA = `` marker to
@@ -37,14 +37,12 @@ Measurement JSON (``--measure [--out FILE]``, schema_version 1):
     2. the #fTable tbody region: from the first ``<tbody`` after
        ``id="fTable"`` through its ``</tbody>``;
     3. the #tbl tbody region: from the first ``<tbody`` after
-       ``id="tbl"`` through its ``</tbody>``.
+       ``id="tbl"`` through its ``</tbody>``;
+    4. the text of every element marked ``data-built``: the counts,
+       the index composition and the benchmarks the prose states.
 
-  The tbody regions are the static tables issue #97 ships so the data
-  is readable without JavaScript; the data-derived bytes OUTSIDE the
-  three regions are all fixed-width at any capture size -- the footer's
-  capture digest, four fixed-width capture-date strings and the 40-hex
-  source-commit stamp (present only when the build environment carries
-  one) -- so none of them scales with the capture. code_bytes is the
+  The data-derived bytes OUTSIDE these regions are all fixed-width (the
+  digest, the capture dates, the source-commit stamp). code_bytes is the
   page's ONLY budgeted byte count, seeded at the measured value exactly
   (builds are byte-deterministic).
 - dom_nodes_mutated: total added+removed nodes over childList mutation
@@ -135,6 +133,7 @@ import io
 import json
 import math
 import os
+import re
 import statistics
 import sys
 import tempfile
@@ -163,6 +162,7 @@ GATED_JOURNEY_METRICS = {
 _DATA_START = b'const DATA = '
 _DATA_END = b';\n(function(){'
 _TABLE_IDS = ('fTable', 'tbl')
+_BUILT_TEXT = re.compile(rb'<[^<>]* data-built>([^<]*)<')
 # The browser suite's readiness signal (tests/test_browser.py), verbatim.
 SETTLED = "document.getElementById('count').textContent !== '—'"
 MEASURE_RUNS = 3
@@ -283,8 +283,8 @@ def load_budgets(path=BUDGETS):
 def _row_regions(raw):
     """The byte spans of the page's build-time-rendered row data.
 
-    Three regions carry capture-shaped bytes (see the module
-    docstring): the DATA blob and the two static tbody bodies. Every
+    The module docstring lists the regions; none overlaps another, since
+    the blob and the tbodies escape every captured ``<``. Every
     marker is ASCII and sliced from the page bytes deterministically;
     the caller excises them to weigh the code alone.
     """
@@ -299,13 +299,13 @@ def _row_regions(raw):
         tbody_at = raw.index(b'<tbody', table_at)
         tbody_end = raw.index(b'</tbody>', tbody_at) + len(b'</tbody>')
         spans.append((tbody_at, tbody_end))
-    return spans
+    return spans + [match.span(1) for match in _BUILT_TEXT.finditer(raw)]
 
 
 def code_bytes(raw):
     """The page's weight once every row region is excised (bytes).
 
-    total - DATA blob - #fTable tbody - #tbl tbody; byte-identical
+    total - DATA blob - #fTable tbody - #tbl tbody - data-built text; byte-identical
     across same-code/different-data builds of the NORMAL page, which is
     the property that decouples the budget from AA's capture volume
     (issue #112), which is what lets the budget track the CODE the page

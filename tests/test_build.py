@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+from html import unescape
 from html.parser import HTMLParser
 from _methodology import WEIGHTS
 import build
@@ -435,6 +436,22 @@ class GeneratedArtifactTests(unittest.TestCase):
         self.assertEqual(row["rel"], exact)
         # The fallback carries its hostile string through the same escaping.
         self.assertIn(("model", upper), rows)
+
+
+class StaticCountsTests(unittest.TestCase):
+    def test_the_stated_counts_and_composition_are_in_the_html(self):
+        page = _build_in_temp_dir()
+        start = page.index("const DATA = ") + len("const DATA = ")
+        stats = json.JSONDecoder().raw_decode(page[start:])[0]["stats"]
+        text = " ".join(unescape(re.sub(r"<[^<>]*>", "", page[:start])).split())
+        counts = stats["metricCounts"]
+        for stated in (
+                f"Models plotted{stats['plotted']} of {stats['total']}",
+                f"AA lists {stats['total']} models, while complete score-and-cost pairs cover {counts['coding']} "
+                f"agent runs for Coding, {stats['plotted']} models for Intelligence and {counts['agentic']} for "
+                f"GDPval-AA v2.1; {stats['parameterCount']} models have both",
+                f"Intelligence Index{stats['evals']}."):
+            self.assertIn(stated, text)
 
 
 class StaticTableRenderTests(unittest.TestCase):
@@ -1711,30 +1728,12 @@ class DisplayNameRowTests(unittest.TestCase):
 class SplitEffortScalingTests(unittest.TestCase):
     """A pathological name must degrade to fast processing.
 
-    Driving the EFFORT regex over the whole name is the hazard: a "(" with
-    no ")" to its right makes `[^)]*\\)` scan to the end of the string and
-    backtrack -- O(parens x remaining length), measured ~62x CPU for 8x the
-    groups at the sizes below (18 s for one 20,000-group name). A crafted
-    capture carrying such a name passes every schema check and lands in
-    `split_effort` through `build_rows`, so the hourly refresh runs it ~680
-    times and can time out.
-
-    The pin is a growth ratio, not a wall-clock number: CPU time (immune to
-    other processes on the box) for a pathological name at N and 8N, with a
-    40x ceiling. A linear scan ratios ~8-12x here; a quadratic scan ratios
-    ~47-70x across repeated runs. The absolute ceiling on the large block
-    is a belt-and-suspenders gross-regression trip, not the mechanism.
-
-    The measurement is CALIBRATED against the host's clock: each size is
-    timed as k repeats inside one block, with k doubled until the smaller
-    size's total clears CLOCK_FLOOR -- well above the coarsest tick in the
-    CI fleet (Windows process_time ~15.6 ms), whose hosts read a bare
-    microsecond-scale sample as 0.0 and would turn the ratio into a
-    ZeroDivisionError. Both sizes run the SAME k, so the totals' ratio is
-    the per-operation ratio and the ceiling comparison is unchanged. A
-    clock that cannot resolve even the calibrated smaller block fails
-    loudly naming the clock -- never a division by zero -- and that path
-    is pinned with an injected zero-returning clock.
+    The hazard is a regex over the whole name: a "(" with no ")" to its right
+    scans to the end and backtracks, and a crafted capture carrying such a
+    name passes every schema check. The pin is the CPU-time growth from N to
+    8N groups, ceiling 40x: a linear scan grows ~8-12x, a quadratic ~47-70x.
+    Both sizes run the same k repeats, doubled until the smaller total clears
+    CLOCK_FLOOR, above the coarsest clock tick in the CI fleet (~15.6 ms).
     """
 
     SIZES = (2500, 20000)
