@@ -113,7 +113,11 @@ and nothing but the refresh workflow sets it for you. Build with
 AI_RESEARCHER_AA_SOURCE_COMMIT="$(git rev-parse HEAD)" python3 build.py
 ```
 
-immediately before committing, and change no build input afterwards. CI (the
+immediately before committing, and change no build input afterwards. When the
+change touches no line a refresh rewrites (data, tables, dates, counts) and none
+next to one, pass the SHA the committed page already names instead: an hourly
+refresh then usually merges without a conflict. Rebuild if the merged page fails
+the check. CI (the
 `page` job) refuses a committed page that lacks the stamp or differs from its
 own stamp-less rebuild.
 
