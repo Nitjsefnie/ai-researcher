@@ -444,8 +444,7 @@ class BuildProvenanceTests(unittest.TestCase):
     def test_a_malformed_source_commit_renders_no_stamp_and_no_marker_splice(self):
         # AI_RESEARCHER_AA_SOURCE_COMMIT is build-machine input, so only SHA-shaped values
         # (7-40 hex chars) render. Anything else must be treated exactly like
-        # an unset variable -- otherwise a value carrying a template marker
-        # would be spliced by the later __CAPTURED__/__DATA__ substitutions.
+        # an unset variable.
         malformed = "__CAPTURED__ <script>__DATA__</script>"
         with tempfile.TemporaryDirectory(prefix=".issue-49-build-",
                                          dir=build.ROOT) as tmp:
