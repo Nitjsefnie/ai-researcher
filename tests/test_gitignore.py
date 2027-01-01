@@ -1,38 +1,16 @@
 """Pins the invariant: the paths the refresh commits are git-trackable.
 
-The refresh workflow's commit step `git add`s its data paths. The
-deny-by-default .gitignore's data block names those paths back with `!`
-rules, and a missing one makes the add exit 1: nothing is committed, the
-publish is skipped, and the hour stays red. Without a pin the same rot
-stays available: any edit that re-hides a committed path breaks the hour
-the same silent way -- `git status` will not tell you (an ignored file
-never appears on it), and the workflow only reds at the commit step, a
-full capture and a green suite later.
+The .gitignore denies by default, so a data path its `!` rules miss makes the
+refresh's `git add` exit 1, a full capture and a green suite later: nothing is
+committed and the hour stays red.
 
-So the pin: every path the refresh's commit step names is NOT ignored.
-`git check-ignore -q` exits 0 exactly when the ignore rules hide a path
-(regardless of whether the file exists) and 1 when it is trackable, so
-the verdict is that call's exit code. The verbose form is run only on
-the failure path, to name the matching rule in the assertion message --
-and ONLY there, because with `--verbose` git exits 0 even when the
-matched pattern is a negation (the path is NOT ignored), so `-v` can
-never deliver the verdict itself (observed under git 2.47.3: a
-`!/data/aa-raw-models.json` rule matching the data block's own path still
-exited 0).
+`git check-ignore -q` exits 0 exactly when the ignore rules hide a path,
+whether or not the file exists, so that exit code is the verdict. With
+`--verbose` git also exits 0 on a matching negation, so `-v` only names the
+rule on the failure path.
 
-The path list is derived, not a hand-copied twin of the workflow's: the
-commit step is located by name and its `git add` commands are parsed,
-so a path the workflow starts adding joins this pin without a second
-edit -- the review corpus's shared-literal lesson. A parse that names no
-path is a failure (vacuity guard), never an empty pass.
-
-The suite runs in a real checkout, so this is cheap. The suite never
-writes into data/ (fixture rules) -- this file only evaluates the ignore
-rules against pathnames, which `git check-ignore` does without the files
-existing. The workflow-side proof (a committed path `git add`ing
-cleanly and staging) was performed by hand against the real checkout and
-reproduced in a scratch clone; in-suite it would dirty data/, which the
-fixture rules forbid.
+The path list is parsed from the workflow's own commit step, so a path it
+starts adding joins this pin; a parse that names no path fails.
 """
 import pathlib
 import re

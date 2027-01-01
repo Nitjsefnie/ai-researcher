@@ -130,7 +130,7 @@ def page(records, rich_name):
     return f"<p>{CITED}</p><script>self.__next_f.push([1,{json.dumps(payload)}])</script>"
 
 
-def capture_pages(tmp_path, monkeypatch, first, second, detail, prev=None, state=None):
+def capture_pages(tmp_path, monkeypatch, first, second, detail, prev=None, state=None, release_page=None):
     base = tmp_path / "base.html"
     detail_path = tmp_path / "detail.html"
     methodology = tmp_path / "methodology.html"
@@ -142,7 +142,7 @@ def capture_pages(tmp_path, monkeypatch, first, second, detail, prev=None, state
         base.write_text(page(second, "initialModels"), encoding="utf-8")
 
     monkeypatch.setattr(fetch_aa, "_sleep", next_look)
-    return fetch_aa.capture(str(base), str(detail_path), str(methodology), prev, state)
+    return fetch_aa.capture(str(base), str(detail_path), str(methodology), prev, state, release_page=release_page)
 
 
 @pytest.mark.parametrize("first_ii,second_ii,detail_ii,generations,filled", [

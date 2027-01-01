@@ -97,7 +97,12 @@ records against the leaderboard's 207 when measured), some of them another
 effort variant than the leaderboard lists under the slug. `fetch_aa.py` fetches
 both and gap-fills one level deep, pairing by record `id`, never by slug: a
 leaderboard record takes fills only from the detail record carrying its own
-`id`, and one with no `id` takes none. AA caches each route separately, so a
+`id`, and one with no `id` takes none. Only `releaseDate` and `licenseName`
+(`scripts/release_facts.py`) belong to the release rather than to an effort setting, so a
+record without one takes it from AA's records of the same `release.slug`, unless
+those disagree; for releases still lacking one, each run reads the detail pages
+of up to `PAGES_PER_RUN` (2), and an unreadable one only warns. AA
+caches each route separately, so a
 capture can straddle an update; the detail corpus is the measured-stale side,
 and per-route timestamps do NOT identify it (a detail page regenerated later
 still embeds the older corpus, so comparing dates picks the wrong side). Hence
