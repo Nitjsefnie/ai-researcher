@@ -1335,15 +1335,9 @@ class MergeCapturesTests(unittest.TestCase):
 
 
 class SplitEffortTests(unittest.TestCase):
-    """What `split_effort` may strip.
+    """Strip only the effort component of a name (AGENTS.md "Effort levels").
 
-    AA encodes the effort knob in the model name and there is no field for it
-    (AGENTS.md "Effort levels"), so the strip is load-bearing: only the effort
-    component may go -- `(Adaptive Reasoning, Max Effort)` keeps its config
-    list -- while `(Reasoning)`, `(Non-reasoning)` and date snapshots like
-    `(Jan '25)` identify genuinely different models and must survive. Every
-    expected pair below is what the split must return, whatever its
-    implementation.
+    Reasoning modes and date snapshots identify distinct models.
     """
 
     def test_only_the_effort_component_is_stripped_from_a_config_list(self):
@@ -1366,13 +1360,19 @@ class SplitEffortTests(unittest.TestCase):
             build.split_effort("Model (Jan '25)"), ("Model (Jan '25)", None))
 
     def test_every_bare_effort_level_is_stripped_as_the_label(self):
-        for level in ("minimal", "low", "medium", "high", "xhigh", "max"):
+        for level in ("minimal", "low", "medium", "high", "xhigh", "max", "persistent"):
             for written in (level, level + " effort", level.upper(),
                             level.capitalize() + " EFFORT"):
                 with self.subTest(level=level, written=written):
                     self.assertEqual(
                         build.split_effort(f"Model ({written})"),
                         ("Model", level))
+
+    def test_the_persistent_effort_level_is_stripped_as_the_label(self):
+        self.assertEqual(build.split_effort("Model (Persistent)"), ("Model", "persistent"))
+        self.assertEqual(
+            build.split_effort("Model ({'reasoning_effort': 'persistent'})"),
+            ("Model", "persistent"))
 
     def test_an_all_effort_group_disappears_whole(self):
         # Every part of the parenthetical is an effort word, so nothing is

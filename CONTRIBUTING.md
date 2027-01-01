@@ -78,7 +78,8 @@ That is fine in both directions.
   still on the frontier. That is a finding to report in the PR, not a bug to
   make quiet.
 
-- **Effort levels live in the model name**, because AA has no field for them.
+- **Read effort levels from the name.** AA's detail and coding pages can
+  carry `effort.slug` on a model, but the leaderboard omits it.
   Only the effort component may be stripped — `(Adaptive Reasoning, Max
   Effort)` → `(Adaptive Reasoning)`. `(Reasoning)`, `(Non-reasoning)` and date
   snapshots like `(Jan '25)` identify genuinely different models and must

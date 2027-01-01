@@ -398,8 +398,9 @@ disagreed with the live chart under a lab filter).
 
 ### Effort levels
 
-AA encodes the effort knob in the model name; there is no field for it. Only
-the effort component is stripped — `(Adaptive Reasoning, Max Effort)` →
+AA's detail and coding pages can carry `effort.slug` on a model, but the
+leaderboard omits it. Read the effort level from the name and strip only
+the effort component — `(Adaptive Reasoning, Max Effort)` →
 `(Adaptive Reasoning)`, while `(Reasoning)`, `(Non-reasoning)` and date
 snapshots like `(Jan '25)` identify genuinely different models and must survive.
 
