@@ -164,11 +164,13 @@ def within_tolerance(value, head_value):
 def reconcile_tree(head, fresh, keys) -> Any:
     """The fresh tree with sub-threshold speed cells overwritten by HEAD's.
 
-    Walks both trees jointly, position by position. A speed key present
-    numerically on BOTH sides is reconciled (within_tolerance); anything
-    else -- a key missing or re-typed on either side, a fresh-only subtree,
-    a fresh-only list tail -- is left verbatim, so a structural change
-    commits by simply falling out of the overwrite.
+    Walks both trees jointly: a list item carrying a record id is paired with
+    the item of that id, since AA reorders its records from hour to hour, any
+    other item by position. A speed key present numerically on BOTH sides is
+    reconciled (within_tolerance); anything else -- a key missing or re-typed
+    on either side, a fresh-only subtree, a fresh-only list item -- is left
+    verbatim, so a structural change commits by simply falling out of the
+    overwrite.
     """
     if isinstance(fresh, dict) and isinstance(head, dict):
         reconciled = {}
@@ -181,8 +183,12 @@ def reconcile_tree(head, fresh, keys) -> Any:
                 reconciled[key] = reconcile_tree(head[key], value, keys)
         return reconciled
     if isinstance(fresh, list) and isinstance(head, list):
-        return ([reconcile_tree(h, v, keys) for h, v in zip(head, fresh)]
-                + fresh[len(head):])
+        def ident(item):
+            return build.record_id(item) if isinstance(item, dict) else None
+
+        partners = {ident(item) or n: item for n, item in enumerate(head)}
+        return [reconcile_tree(partners.get(ident(item) or n), item, keys)
+                for n, item in enumerate(fresh)]
     return fresh
 
 

@@ -58,6 +58,12 @@ def head_serving(*captures: bytes):
         yield
 
 
+def verdict(head: bytes, fresh: bytes) -> tuple[int, str]:
+    with head_serving(head, FIXTURE_AGENTS), \
+         mock.patch.object(capture_gate, "read_fresh_captures", return_value=(fresh, FIXTURE_AGENTS)):
+        return run_gate()
+
+
 def churn(models: bytes) -> bytes:
     """The same capture, different formatting and sorted object keys, so
     nothing parsed changes and nothing rendered can change."""
@@ -162,11 +168,7 @@ class CaptureGateTests(unittest.TestCase):
         parsed[0]["carriedDetailFills"] = ["parameters", "licenseName"]
         marked = json.dumps(parsed).encode("utf-8")
         for head, fresh in ((FIXTURE_MODELS, marked), (marked, FIXTURE_MODELS)):
-            with head_serving(head, FIXTURE_AGENTS), \
-                    mock.patch.object(capture_gate, "read_fresh_captures",
-                                      return_value=(fresh, FIXTURE_AGENTS)):
-                code, out = run_gate()
-            self.assertEqual((code, out), (0, "false\n"))
+            self.assertEqual(verdict(head, fresh), (0, "false\n"))
 
     def test_a_rendered_change_is_a_change(self):
         with head_serving(rendered_field_changed(FIXTURE_MODELS), FIXTURE_AGENTS):
@@ -176,30 +178,28 @@ class CaptureGateTests(unittest.TestCase):
 
     def test_sub_threshold_speed_drift_is_not_a_change(self):
         # A sub-25% re-sample of a rendered speed field is jitter, not
-        # news -- the gate must agree with diff_aa's --speed-tol or the
-        # repo keeps producing commits whose own subject says "nothing the
-        # page renders". 100 -> 110 tokens/sec sits inside one ladder rung;
-        # the page compares equal.
+        # news: the gate must agree with diff_aa's --speed-tol.
         head = with_tps(FIXTURE_MODELS, 100.0)
         fresh = with_tps(FIXTURE_MODELS, 110.0)
-        with head_serving(head, FIXTURE_AGENTS), \
-             mock.patch.object(capture_gate, "read_fresh_captures",
-                               return_value=(fresh, FIXTURE_AGENTS)):
-            code, out = run_gate()
+        self.assertEqual(verdict(head, fresh), (0, "false\n"))
 
-        self.assertEqual((code, out), (0, "false\n"))
+    def test_a_reordered_capture_with_the_same_speeds_is_not_a_change(self):
+        # AA serves the same records in another order from hour to hour.
+        parsed = json.loads(FIXTURE_MODELS)
+        rendered = [m for m in parsed if build.metric_record(m, "intelligence") is not None]
+        for number, model in enumerate(parsed):
+            model["id"] = f"id-{number}"
+        for speed, model in zip((100.0, 110.0), rendered):
+            model["outputSpeed"] = speed
+        head, fresh = (json.dumps(records).encode() for records in (parsed, parsed[::-1]))
+        self.assertEqual(verdict(head, fresh), (0, "false\n"))
 
     def test_a_threshold_speed_move_is_a_change(self):
         # 100 -> 150 tokens/sec is a 50% relative move: past the differ's
         # threshold, a different rendered cell, news.
         head = with_tps(FIXTURE_MODELS, 100.0)
         fresh = with_tps(FIXTURE_MODELS, 150.0)
-        with head_serving(head, FIXTURE_AGENTS), \
-             mock.patch.object(capture_gate, "read_fresh_captures",
-                               return_value=(fresh, FIXTURE_AGENTS)):
-            code, out = run_gate()
-
-        self.assertEqual((code, out), (0, "true\n"))
+        self.assertEqual(verdict(head, fresh), (0, "true\n"))
 
     def test_a_speed_field_vanishing_commits(self):
         # A structural presence change commits even on a speed field:
@@ -211,12 +211,7 @@ class CaptureGateTests(unittest.TestCase):
             if m.get("outputSpeed") == 110.0:
                 del m["outputSpeed"]
         fresh = json.dumps(parsed, indent=1).encode()
-        with head_serving(head, FIXTURE_AGENTS), \
-             mock.patch.object(capture_gate, "read_fresh_captures",
-                               return_value=(fresh, FIXTURE_AGENTS)):
-            code, out = run_gate()
-
-        self.assertEqual((code, out), (0, "true\n"))
+        self.assertEqual(verdict(head, fresh), (0, "true\n"))
 
     def test_raw_only_churn_is_not_a_change(self):
         # The gate this script replaces compared raw bytes and voted true on
@@ -278,12 +273,7 @@ class CaptureGateTests(unittest.TestCase):
         # must still vote true when the capture carries genVariants, so the
         # dispute handling can never swallow news.
         disputed = disputed_capture(FIXTURE_MODELS)
-        with head_serving(rendered_field_changed(disputed), FIXTURE_AGENTS), \
-             mock.patch.object(capture_gate, "read_fresh_captures",
-                               return_value=(disputed, FIXTURE_AGENTS)):
-            code, out = run_gate()
-
-        self.assertEqual((code, out), (0, "true\n"))
+        self.assertEqual(verdict(rendered_field_changed(disputed), disputed), (0, "true\n"))
 
     def test_the_mask_never_touches_hex_outside_the_provenance_prose(self):
         # A 64-hex string anywhere else -- a sha in a payload string, a
@@ -640,6 +630,11 @@ class ReconcileSpeedTests(unittest.TestCase):
             capture_gate.reconcile_tree([{"x": 1.0}],
                                         [{"x": 1.1}, {"x": 2.0}], {"x"}),
             [{"x": 1.0}, {"x": 2.0}])
+        # A record whose id HEAD lacks: kept verbatim.
+        self.assertEqual(
+            capture_gate.reconcile_tree([{"id": "a", "x": 1.0}],
+                                        [{"id": "b", "x": 1.1}, {"id": "a", "x": 1.2}], {"x"}),
+            [{"id": "b", "x": 1.1}, {"id": "a", "x": 1.0}])
         # A key present in HEAD but missing fresh is simply absent -- the
         # fresh tree is never given values it did not have.
         self.assertEqual(
@@ -675,12 +670,7 @@ class OscillationTests(unittest.TestCase):
         # exactly what the per-cell comparison guarantees.
         head = with_tps(FIXTURE_MODELS, 101.0)
         fresh = with_tps(FIXTURE_MODELS, 101.0 * 1.27)
-        with head_serving(head, FIXTURE_AGENTS), \
-             mock.patch.object(capture_gate, "read_fresh_captures",
-                               return_value=(fresh, FIXTURE_AGENTS)):
-            code, out = run_gate()
-
-        self.assertEqual((code, out), (0, "true\n"))
+        self.assertEqual(verdict(head, fresh), (0, "true\n"))
 
 
 # --- a zero score is a legal AA publication ----------------------------------
@@ -720,12 +710,7 @@ class ZeroScoreCaptureGateTests(unittest.TestCase):
 
     def test_a_zero_score_capture_builds_and_answers_false(self):
         models = zero_score_capture(FIXTURE_MODELS)
-        with head_serving(models, FIXTURE_AGENTS), \
-             mock.patch.object(capture_gate, "read_fresh_captures",
-                               return_value=(models, FIXTURE_AGENTS)):
-            code, out = run_gate()
-
-        self.assertEqual((code, out), (0, "false\n"))
+        self.assertEqual(verdict(models, models), (0, "false\n"))
 
     def test_an_unexpected_build_crash_carries_its_traceback(self):
         # An unexpected exception carries the traceback on stderr, so the
