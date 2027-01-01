@@ -38,6 +38,7 @@ import typing
 import fetch_http
 import fetch_aa_parse
 import fetch_gdpval
+import release_facts
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ci"))
 download = importlib.import_module("download")
@@ -73,16 +74,14 @@ URL = "https://artificialanalysis.ai/leaderboards/models"
 # the per-route generation timestamps do not identify the stale one -- a detail
 # page regenerated later still embeds the older corpus (issue #200). So the
 # leaderboard publishes every value it carries, and the detail route fills only
-# the omitted fields of the record with its own id (issue #520). capture also
+# the omitted fields of the record with its own id (issue #520), but for the
+# facts every variant of a release shares (release_facts). capture also
 # keeps detail-only models (issue #266): the page's records whose slug and id
 # no look lists (none when measured); their values can lag.
 MODEL_DETAIL_URL = "https://artificialanalysis.ai/models/{slug}"
 # The Coding Agent Index. This is a DIFFERENT AA product from the
 # leaderboard's `codingIndex` field: it scores agent+model+harness
-# combinations (Claude Code - Opus 5 (xhigh), Codex - GPT-6 Astra (max))
-# rather than bare models. It is the only /agents/* route carrying a
-# benchmark; the other six are marketing comparison pages with no index
-# and no cost.
+# combinations (Claude Code - Opus 5 (xhigh), Codex - GPT-6 Astra (max)).
 AGENTS_URL = "https://artificialanalysis.ai/agents/coding-agents"
 # The Intelligence Index composition -- the evaluations, their weights and
 # cost-breakdown slugs -- and its live version are read from THIS page (issues
@@ -119,23 +118,18 @@ FETCH_TIMEOUT_SECONDS = 25
 # Against refresh.yml's timeout-minutes: 30 (1800 s), sized for a FULL run:
 # checkout, installs, browser suite, build, commit, publish. A page fetch ends
 # by 65 + 25 = 90 s (the last attempt may start at 65 s and stall 25 s). The
-# capture's worst case is nine fetches at that bound (the methodology
-# page, two spaced leaderboard looks, the detail page, the coding agents, and
-# the GDPval-AA page and data, fetch_gdpval.AUTH_ATTEMPTS times), 810 s, plus
-# the dispute-look spacing wait and AUTH_REREAD_SECONDS (180 s each): 1170 s,
+# capture's worst case is eleven fetches at that bound (the methodology page,
+# two leaderboard looks, the detail page, release_facts' two, the agents, and
+# the GDPval-AA page and data, fetch_gdpval.AUTH_ATTEMPTS times), 990 s, plus
+# the dispute-look spacing wait and AUTH_REREAD_SECONDS (180 s each): 1350 s,
 # if every fetch succeeds slowly; transport exhaustion exits in one page bound,
 # GDPval-AA's after a re-read. These are per-attempt BOUNDS: a slow-drip body
 # can exceed a timeout.
 PAGE_ATTEMPTS, PAGE_BACKOFF_SECONDS = 3, download.BACKOFF_SECONDS
 PAGE_WINDOW_SECONDS = (PAGE_ATTEMPTS - 1) * FETCH_TIMEOUT_SECONDS + sum(PAGE_BACKOFF_SECONDS * 2 ** k for k in range(PAGE_ATTEMPTS - 1))
 
-# Issue #208: AA's two routes can serve two different generations of the
-# corpus at once, and a single leaderboard read takes whichever half is
-# cached at that instant. So each run reads the leaderboard TWICE, this
-# many seconds apart -- far enough that the two reads land on different
-# Vercel cache generations when a window is live -- plus the detail page.
-# The spacing is a lower bound on how long an update stays detectable, not
-# a retry: both looks are published, both are kept when they disagree.
+# Each run reads the leaderboard TWICE, this many seconds apart, so the reads
+# land on different cache generations while AA updates (issue #208).
 DISPUTE_LOOK_SPACING_SECONDS = 180
 
 # One run may remove this share of the models; the presence layer holds a lost one for one run only (#569).
@@ -912,7 +906,8 @@ def capture(cached_base: str | None, cached_detail: str | None,
             cached_methodology: str | None,
             prev_records: list | None = None,
             revisit_state: dict | None = None, *,
-            gdpval_loader: typing.Callable[[], fetch_gdpval.Evaluation | None] | None = None) -> Capture:
+            gdpval_loader: typing.Callable[[], fetch_gdpval.Evaluation | None] | None = None,
+            release_page: typing.Callable[[str], list[dict]] | None = None) -> Capture:
     """Fetch the routes fresh, parse each from its own bytes, and merge.
 
     The methodology page is read FIRST, so an unreadable composition fails
@@ -955,6 +950,7 @@ def capture(cached_base: str | None, cached_detail: str | None,
 
     With prev_records, a final carry_detail_fills pass restores withheld
     detail enrichment without changing any layer's decisions or corpora.
+    release_facts fills around it, this run's values before carried ones.
 
     Issue #441 records which reads joined no generation. A disputed run's
     detail or evaluation read matching neither look is withheld
@@ -1096,13 +1092,14 @@ def capture(cached_base: str | None, cached_detail: str | None,
             models, cross_run = cross_run_presence_merge(
                 models, prev_records or [], held_corpora)
             disputed = True
+    models = release_facts.share(models, detail)
     if prev_records is not None:
         # A hold freezes rendered speeds, including canonical absence.
         models = carry_detail_fills(models, prev_records, universe | HELD_SPEED_FIELDS if rendering_hold else universe, detail)
         if len(models) < len(prev_records) * (1 - MAX_MODEL_LOSS):
             sys.exit(f"{URL}: the capture holds {len(models)} models, the previous one {len(prev_records)} -- re-read AA "
                      f"by hand before losing over {MAX_MODEL_LOSS:.0%}; a run without --cross-run-lookback takes a real cut")
-    return Capture(models, host, index.version, generations, disputed, cross_run,
+    return Capture(release_facts.complete(models, release_page), host, index.version, generations, disputed, cross_run,
                    revisit_action,
                    detail_withheld=withheld[0], evaluation_withheld=withheld[1],
                    fetched=fetched, composition=tuple(index.composition), cited=tuple(cited))
@@ -1173,7 +1170,10 @@ def main() -> None:
                      if args.cross_run_lookback else None)
     captured = capture(args.html, args.detail_html, args.methodology_html, prev_records, revisit_state,
                        gdpval_loader=lambda: fetch_gdpval.fetch(args.gdpval_html, args.gdpval_data, fetch_html, flight_payload,
-                                                                UA, FETCH_TIMEOUT_SECONDS, _sleep, PAGE_WINDOW_SECONDS))
+                                                                UA, FETCH_TIMEOUT_SECONDS, _sleep, PAGE_WINDOW_SECONDS),
+                       # A cached detail page stands for the whole detail route.
+                       release_page=None if args.detail_html else
+                       lambda slug: read_models([], None, MODEL_DETAIL_URL.format(slug=slug)))
     models = captured.models
     priced, dropped = check_cost_breakdown(models)
     confirm_composition(captured, read_index_composition(OUT.parent))

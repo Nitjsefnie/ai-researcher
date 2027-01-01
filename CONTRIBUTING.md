@@ -483,6 +483,13 @@ record carrying its own `id` (`build.record_id`), never by slug, and a record
 with no `id` takes none (issue #520). They go one level deep: the split runs
 *through* the cost object (the leaderboard drops its `evaluations`), so a
 key-level merge would let a surviving stub shadow the complete breakdown.
+`releaseDate` and `licenseName` (`scripts/release_facts.py`) belong to the release, so
+after the cross-run layers a record lacking one takes it by `release.slug`
+(issue #566): from this run's detail read, then, after the look-back carry, from
+the other records of its release, then from the detail pages of up to
+`PAGES_PER_RUN` plotted releases that still lack one, picked by the
+hour. A value a source's own variants disagree on is not taken, and an
+unreadable page prints a `::warning::` and costs only its values.
 Detail-only models (membership is leaderboard ∪ detail corpus by slug and
 record `id`, issue #266): leaderboard-only speed stays absent; `creator.name`,
 when a string on a mapping, fills an absent `modelCreatorName`; retired values

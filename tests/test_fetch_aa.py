@@ -329,15 +329,7 @@ class CaptureWithheldTests(unittest.TestCase):
 
 
 class WindowMarkerSpanTests(unittest.TestCase):
-    """The evidence filename is a three-leg contract, and each leg has a
-    test on its own side -- but nothing held the legs together. The producer
-    writes beside OUT under build.ROUTE_EVIDENCE_NAME, the build layer's
-    reader opens that name (test_the_route_evidence_is_recorded_every_hour
-    holds those two legs to the literal name), and the deny-by-default
-    .gitignore must carry the negation for the same name or the evidence is
-    invisible to git. A rename on any leg fails a span test instead of
-    silently orphaning the other two (issue #217).
-    """
+    """The producer, build.py's reader and .gitignore's negation name one file (issue #217)."""
 
     def test_producer_consumer_and_gitignore_share_one_evidence_name(self):
         # Passes as written against the shipped code -- the pin exists so a
@@ -589,16 +581,8 @@ def detail_payload(**record_overrides: object) -> str:
 class CaptureGapFillWiringTests(unittest.TestCase):
     """Issue #200: capture() reads both routes and merges them under one rule.
 
-    On shared models the detail route is a GAP FILL: it supplies the fields
-    the leaderboard does not ship and loses every field it does carry. The merge
-    rule lives in build.merge_captures (pinned there), but only the capture
-    function is what CALLS it with a detail host computed from THIS
-    leaderboard's own rows -- a call site no unit test observes, which is
-    exactly the gap a refactor could delete silently. These pins drive
-    fetch_aa.capture() over two cached pages: the returned Capture names the
-    host it widened from and the index version the costs belong to, and the
-    merged corpus carries the leaderboard's value wherever the two routes
-    differ.
+    The rule is build.merge_captures', pinned there; these pins drive the
+    call to it, with a detail host computed from this leaderboard's own rows.
     """
 
     @contextlib.contextmanager
@@ -693,14 +677,8 @@ class CaptureGapFillWiringTests(unittest.TestCase):
 class AtomicCaptureWritesTests(unittest.TestCase):
     """Issue #66: capture writes must not leave a half-written capture.
 
-    fetch_aa.py wrote the captures with a bare write_text: a crash mid-write
-    (ENOSPC, a killed runner) left a truncated file where the previous good
-    capture -- the one the page builds from, committed and trusted -- used
-    to be. write_atomic stages the text in a temp file in the destination's
-    own directory and os.replace()s it into place, so the swap is atomic and
-    the previous capture survives every failure. The failure is injected at
-    the write boundary itself (os.replace raising), and the observable is
-    the pre-existing capture on disk staying byte-identical.
+    The failure is injected at the write boundary (os.replace raising), and
+    the capture already on disk must stay byte-identical.
     """
 
     @contextlib.contextmanager
@@ -851,11 +829,7 @@ class LoudUrlopenStub:
 class TransportErrorTests(unittest.TestCase):
     """Issue #66: raw transport errors must exit guarded, not as tracebacks.
 
-    fetch_html let URLError, HTTPError and socket.timeout escape raw: the
-    hourly refresh logged a traceback and the workflow page showed the
-    stack, instead of the one actionable line every schema-change refusal
-    produces. The boundary itself -- urllib.request.urlopen -- is stubbed
-    here, never an internal function, and the stub refuses unmodeled URLs
+    urllib.request.urlopen is stubbed, and the stub refuses unmodeled URLs,
     so no test can reach the real network.
     """
 
@@ -978,16 +952,9 @@ def flaky(*events):
 
 class PageFetchRetryTests(unittest.TestCase):
     """Issue #154: a transient upstream answer -- a 429, a 5xx, a timeout,
-    a dropped connection -- on any page the capture fetches is retried a
-    bounded number of times with backoff before the capture gives up, so
-    one momentary 500 (run 37113891861) fails an attempt, not the hour.
-
-    Every page comes through LoudUrlopenStub (unmodeled URLs raise rather
-    than touch the network) and the sleep seam is a recorder, so no test
-    really sleeps. The retry is the ONLY level left (issue #200 removed the
-    pair-level disagreement loop above it): a refusal here still ends the
-    capture, which is what keeps a hard-down site failing fast inside the
-    single bound documented beside fetch_aa's constants.
+    a dropped connection -- on any page is retried a bounded number of times
+    with backoff; a refusal ends the capture. Every page comes through
+    LoudUrlopenStub and the sleep seam is a recorder, so no test sleeps.
     """
 
     DETAIL_URL = fetch_aa.MODEL_DETAIL_URL.format(slug="detail-host-model")
